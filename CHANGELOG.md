@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.4.1] - 2026-11-30
+
+### 🚀 Features
+
+- *(ai)* No automatic translation for a revert (D36)
+
+### 🐛 Bug Fixes
+
+- *(ai)* Fold the write proposal columns into its create migration
+
+### 📚 Documentation
+
+- *(ai)* A revert is never translated
+
 ## [3.4.0] - 2026-11-27
 
 ### 🚀 Features
