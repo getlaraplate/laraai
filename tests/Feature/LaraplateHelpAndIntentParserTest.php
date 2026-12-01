@@ -91,6 +91,7 @@ it('parses llm search intent including date filters', function (): void {
                 ],
             ],
             'query_expansion' => ['must' => 'expanded laravel modules'],
+            'variants' => [],
         ]);
 
     $parser = new LlmQueryIntentParser($llm);
@@ -113,6 +114,7 @@ it('falls back to original query and null date range when intent is sparse', fun
             'keywords' => [],
             'filters' => ['date_range' => 'invalid'],
             'query_expansion' => ['must' => ''],
+            'variants' => [],
         ]);
 
     $parser = new LlmQueryIntentParser($llm);
@@ -130,6 +132,7 @@ it('returns null date range when filter entries are all invalid', function (): v
             'keywords' => ['x'],
             'filters' => ['date_range' => []],
             'query_expansion' => [],
+            'variants' => [],
         ]);
 
     $parser = new LlmQueryIntentParser($llm);

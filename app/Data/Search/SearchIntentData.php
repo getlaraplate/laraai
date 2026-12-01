@@ -19,6 +19,12 @@ final class SearchIntentData
     #[SchemaProperty(description: 'The most important search terms of the query.')]
     public array $keywords = [];
 
+    /**
+     * @var list<string>
+     */
+    #[SchemaProperty(description: 'Up to 3 short alternative keyword queries naming related people, places, organizations, events or synonyms the person did not write.', required: false)]
+    public array $variants = [];
+
     #[SchemaProperty(description: 'The filters the query asks for.', required: false)]
     public SearchFilters $filters;
 

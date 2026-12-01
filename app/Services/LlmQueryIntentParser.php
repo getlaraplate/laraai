@@ -41,6 +41,10 @@ final readonly class LlmQueryIntentParser implements IQueryIntentParser
             'query' => [
                 'expanded' => $expanded,
             ],
+            'variants' => array_map(
+                static fn (string $variant): array => ['query' => $variant, 'source' => 'model'],
+                $intent['variants'],
+            ),
         ];
     }
 

@@ -39,6 +39,7 @@ use Modules\AI\Observers\PurgeAssistantDataOfDeletedUserObserver;
 use Modules\AI\Observers\PurgeDeletedConversationObserver;
 use Modules\AI\Search\AiSearchStrategyResolver;
 use Modules\AI\Search\MediaAnalysisSearchContributor;
+use Modules\AI\Search\RerankerVariantAnchorScorer;
 use Modules\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
 use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
 use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationService;
@@ -55,6 +56,7 @@ use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
 use Modules\AI\Services\Assistance\Writes\AssistantWriteBudget;
 use Modules\AI\Services\Assistance\Writes\WriteProposalService;
 use Modules\AI\Services\ChatService;
+use Modules\AI\Services\CrossEncoderService;
 use Modules\AI\Services\DiscoveryTranslatableModelClassNames;
 use Modules\AI\Services\Documentation\Chunking\SplitterFactory;
 use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
@@ -70,9 +72,11 @@ use Modules\Core\Filament\ResourceSchemaContributorRegistry;
 use Modules\Core\Models\Media;
 use Modules\Core\Models\User;
 use Modules\Core\Overrides\ModuleServiceProvider;
+use Modules\Core\Search\Contracts\IReranker;
 use Modules\Core\Search\Contracts\ISearchMaintenanceGuard;
 use Modules\Core\Search\Contracts\ISearchStrategyResolver;
 use Modules\Core\Search\Contracts\ITextEmbedder;
+use Modules\Core\Search\Contracts\IVariantAnchorScorer;
 use Modules\Core\Search\Contracts\IVectorProfileProvider;
 use Modules\Core\Search\Contracts\IVectorSearchAvailability;
 use Modules\Core\Search\SearchableContributorRegistry;
@@ -272,5 +276,10 @@ class AIServiceProvider extends ModuleServiceProvider
         // commands that embed outside a search.
         $this->app->singleton(ISearchStrategyResolver::class, AiSearchStrategyResolver::class);
         $this->app->singleton(ITextEmbedder::class, SearchEmbedder::class);
+
+        // The anchor of the query variants of a `deep` search: the cross-encoder, bound to this class only,
+        // so `IReranker` stays Core's heuristic one everywhere else.
+        $this->app->when(RerankerVariantAnchorScorer::class)->needs(IReranker::class)->give(CrossEncoderService::class);
+        $this->app->singleton(IVariantAnchorScorer::class, RerankerVariantAnchorScorer::class);
     }
 }

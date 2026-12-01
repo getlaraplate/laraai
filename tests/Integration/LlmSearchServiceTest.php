@@ -86,6 +86,7 @@ it('extracts the intent of a query from what the model answers', function (): vo
         'keywords' => ['climate', 'effects'],
         'filters' => ['date_range' => ['from' => '2025-01-01']],
         'query_expansion' => ['must' => 'effects of climate change on agriculture'],
+        'variants' => [],
     ])->and($provider->getRecorded()[0]->structuredClass)->toBe(SearchIntentData::class);
 });
 
@@ -96,6 +97,7 @@ it('keeps the raw query when the intent has no expansion, and no filter when it 
         'keywords' => ['climate'],
         'filters' => [],
         'query_expansion' => ['must' => 'climate change effects'],
+        'variants' => [],
     ]);
 });
 
@@ -106,8 +108,25 @@ it('reads an intent that names only keywords, and keeps the raw query', function
         'keywords' => ['climate'],
         'filters' => [],
         'query_expansion' => ['must' => 'climate change effects'],
+        'variants' => [],
     ]);
 });
+
+it('reads the query variants the model proposes, keeping the non-empty ones in order and at most three', function (): void {
+    $intent = llmSearchServiceAnswering([json_encode([
+        'keywords' => ['iran'],
+        'variants' => ['Teheran', '  ', ' Stretto di Hormuz ', 'Khamenei', 'Ayatollah'],
+    ], JSON_THROW_ON_ERROR)])->extractSearchIntent('iran');
+
+    expect($intent['variants'])->toBe(['Teheran', 'Stretto di Hormuz', 'Khamenei']);
+});
+
+it('returns no variants when the answer names none or the model fails', function (array $replies): void {
+    expect(llmSearchServiceAnswering($replies)->extractSearchIntent('iran')['variants'])->toBe([]);
+})->with([
+    'no variants key' => [['{"keywords":["iran"]}']],
+    'the provider is down' => [[]],
+]);
 
 it('degrades to the raw query when intent extraction fails', function (array $replies): void {
     $intent = llmSearchServiceAnswering($replies)->extractSearchIntent('climate change effects');
