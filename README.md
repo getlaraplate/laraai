@@ -37,7 +37,7 @@ The AI Module provides artificial intelligence capabilities for embeddings gener
 - 💬 AI Chat with conversation history and streaming
 - 📚 RAG (Retrieval-Augmented Generation) for FAQ/documentation
 - 🛠️ Assistant tools: reads under the user's permissions, writes as proposals the user confirms, figures, charts and relation maps as requests the backend emits and a client renders
-- 🧠 Conversation memory with automatic summarization
+- 🧠 Conversation memory: a window of recent turns, off by default
 - 🛡️ In-app assistance guardrails: policy, input and output limits, a deterministic injection classifier, tool results checked before the model reads them
 - 🔄 Event-driven architecture for seamless integration
 - 🎯 Zero dependencies from Core/Cms modules (Core never depends on AI)
@@ -76,7 +76,7 @@ php artisan module:install AI
 
 The AI module configuration is automatically mapped as `ai.*` when the module is active. Configuration file: `Modules/AI/config/config.php`.
 
-Feature switches and tuning are runtime settings managed from Filament > Settings, not env vars: `features.{embeddings,translation,faq,contextual_suggestions,moderation}.enabled` (seeded off: they need a configured provider), `features.chat.enabled` (the in-app assistant, seeded off) and `features.chat.summary.enabled`, `features.faq.{max_documents,min_similarity,format_citations}`, `features.faq.read.rate_per_minute` (config only, default 120: the per-user limit of `GET /app/crud/detail/{module}/documentation`) and `features.faq.search.rate_per_minute` (config only, default 60: the per-user limit of `GET /app/crud/search/{module}/documentation`, the documentation passages of the command palette; see [docs/SEARCH_AND_TRANSLATION.md](docs/SEARCH_AND_TRANSLATION.md)), `features.faq.splitter.*`, the `features.moderation.*` thresholds and `features.moderation.queue` (the queue of the moderation jobs, read when a job is dispatched), `features.text_generation.{enabled,max_output_chars,cache_ttl_seconds}` and `features.text_generation.rate_limit.{max,per_seconds}` (seeded off, 500, 0, 60 and 60), `features.faq.vector_store` (`elasticsearch` or `filesystem`, seeded `elasticsearch`) and `features.faq.policy_classification_version` (seeded `in-app-docs-v1`), `features.media_analysis.enabled` (seeded off) and `features.media_analysis.near_duplicate_distance` (0 = off; see *Near-duplicate images*), the relevance judge `features.rag.judge.{enabled,max_rounds,min_sources,excerpt_chars}` and its model `features.rag.judge.model` (seeded off, 3, 3 and 600; see *Relevance judge*), `features.search_orchestration.enabled` and `features.search_orchestration.timeout` (seeded on and 10 seconds; see *Search modes and the AI overlay*), and the model of each AI feature, `features.*.model` (value `provider:model`, choices refreshed from the providers by `ai:models:refresh`, nightly or from the setting row; see `docs/rag/AI_MODEL_SELECTION_DEVELOPER.md`). Settings are listed without the module prefix (the module is a column) and read from config as `ai.<name>`. A value managed by a setting has no env variable: its default lives in code.
+Feature switches and tuning are runtime settings managed from Filament > Settings, not env vars: `features.{embeddings,translation,faq,contextual_suggestions,moderation}.enabled` (seeded off: they need a configured provider), `features.chat.enabled` (the in-app assistant, seeded off) and `features.chat.summary.enabled`, `features.faq.{max_documents,min_similarity,format_citations}`, `features.faq.read.rate_per_minute` (config only, default 120: the per-user limit of `GET /app/crud/detail/{module}/documentation`) and `features.faq.search.rate_per_minute` (config only, default 60: the per-user limit of `GET /app/crud/search/{module}/documentation`, the documentation passages of the command palette; see [docs/SEARCH_AND_TRANSLATION.md](docs/SEARCH_AND_TRANSLATION.md)), `features.faq.splitter.*`, the `features.moderation.*` thresholds and `features.moderation.queue` (the queue of the moderation jobs, read when a job is dispatched), `features.text_generation.{enabled,max_output_chars,cache_ttl_seconds}` and `features.text_generation.rate_limit.{max,per_seconds}` (seeded off, 500, 0, 60 and 60), `features.faq.vector_store` (`elasticsearch` or `filesystem`, seeded `elasticsearch`) and `features.faq.policy_classification_version` (seeded `in-app-docs-v1`), `features.media_analysis.enabled` (seeded off) and `features.media_analysis.near_duplicate_distance` (0 = off; see *Near-duplicate images*), conversation memory `features.chat.history.{enabled,turns}` (seeded off and 6; see *Conversation Memory*), the relevance judge `features.rag.judge.{enabled,max_rounds,min_sources,excerpt_chars}` and its model `features.rag.judge.model` (seeded off, 3, 3 and 600; see *Relevance judge*), `features.search_orchestration.enabled` and `features.search_orchestration.timeout` (seeded on and 10 seconds; see *Search modes and the AI overlay*), and the model of each AI feature, `features.*.model` (value `provider:model`, choices refreshed from the providers by `ai:models:refresh`, nightly or from the setting row; see `docs/rag/AI_MODEL_SELECTION_DEVELOPER.md`). Settings are listed without the module prefix (the module is a column) and read from config as `ai.<name>`. A value managed by a setting has no env variable: its default lives in code.
 
 ```env
 # AI Features
@@ -133,6 +133,14 @@ AI_FAQ_VECTOR_STORE_PATH=            # Filesystem store file (default: storage/a
 AI_FAQ_ES_INDEX=laraplate_rag_docs   # Elasticsearch index name when the vector store is elasticsearch
 AI_FAQ_QUERY_LOG_INDEX=laraplate_rag_queries   # Elasticsearch index of the documentation query log (ai:create-rag-query-index); the switch, the question mode and the retention are the settings features.faq.query_logging.* in Filament
 # (AI_FAQ_ES_EMBEDDING_DIMS was removed: the RAG vector length is the active embedding profile's `dimensions`)
+
+# In-app assistant runs (Neuron workflows)
+AI_TOOLS_SEARCH_THRESHOLD=30         # Above this many tools in one turn, the entity tools wait behind Neuron's tool_search (local keyword search, no model call); 0 = every tool offered directly
+AI_TOOLS_SEARCH_TOP_N=5              # Tools one tool_search returns
+AI_CHAT_SUMMARIZATION_MAX_TOKENS=0   # Tokens a turn's conversation (question, tool calls and results) may reach before Neuron's Summarization replaces the older messages with a summary; 0 = off (the context window drops the oldest)
+AI_CHAT_SUMMARIZATION_MESSAGES_TO_KEEP=5  # Latest messages of a turn never summarized
+AI_RAG_RETRIEVAL_TOOL_ENABLED=false  # Let the model search the user documentation itself during the answer (search_documentation, Neuron's RetrievalTool), besides the retrieval before it
+AI_RAG_RETRIEVAL_TOOL_MAX_RUNS=3     # Documentation searches one turn may make
 
 ```
 
@@ -247,6 +255,20 @@ Off by default. The setting `features.media_analysis.near_duplicate_distance` (c
 
 The documentation indexes (`ai:index-rag-docs`) are not affected by any of these.
 
+### Upgrading to durable assistant turns (v3.4)
+
+The turns of the assistant run durably on three new tables (`ai_assistant_turns`, `ai_agent_messages`,
+`ai_agent_workflow_records`, migration `2026_10_06_000000_create_ai_agent_persistence_tables`), and
+`ai_write_proposals` gains `turn_id` and `tool_call_id` in its create migration. A fresh install or
+`php artisan migrate:fresh --seed` needs nothing else. An existing database:
+
+| Database | What to do |
+|----------|------------|
+| Migrated with v3.4.0, which shipped the same tables and columns in a migration dated `2026_11_27_000000` | nothing to create: rename its row in `migrations` so the dated file is not run again, `UPDATE migrations SET migration = '2026_10_06_000000_create_ai_agent_persistence_tables' WHERE migration = '2026_11_27_000000_create_ai_agent_persistence_tables';` |
+| Migrated before v3.4.0 | `php artisan migrate` creates the three tables; add `turn_id` (nullable uuid, foreign key to `ai_assistant_turns.id`, null on delete), `tool_call_id` (nullable string) and the index `(turn_id, status)` to `ai_write_proposals`, or migrate fresh |
+
+Seed the AI module for the conversation memory settings (`features.chat.history.*`).
+
 ### Module Priority
 
 The AI module has priority **999** (loaded after Core and Cms) to ensure proper event listener registration order.
@@ -262,7 +284,14 @@ a user clicks. The instance keeps only what a user's own request or setting crea
 -   the user's **conversations**: messages with their citations, proposals and objects (the request behind a
     figure, a chart or a relation map and the title the assistant gave it; the computed figures and the records of a
     map are not stored), summaries and title;
+-   nothing about the user **across conversations**. With conversation memory on (off by default), the assistant
+    re-reads the recent messages of the same conversation before answering; it stores nothing new for that.
 -   **contextual suggestions** (off by default): the page and the action they are about, pruned after 7 days.
+-   the **runs of the assistant's turns**: each message is a durable Neuron run (`ai_assistant_turns`, with its
+    records in `ai_agent_workflow_records` and its working conversation in `ai_agent_messages`: the question, the
+    tool calls and what they returned, the answer). It is what lets a turn paused on a write resume once the user
+    decides; it is never replayed to a later turn, and it is pruned with the turn 7 days after its last change
+    (`AssistantTurn::RETENTION_DAYS`, `model:prune`). The write proposals stay: they are the audit record.
 
 A deleted conversation takes its messages, summaries and title with it, and a deleted user takes their
 conversations and suggestions. Details, the wire contract and the purge rules:
@@ -365,11 +394,10 @@ The AI Module includes built-in features such as:
     - `GET /app/ai/capabilities` lists the types in `features.objects` and the ceilings in `limits.aggregate`. See [docs/rag/ASSISTANT_WIDGETS_DEVELOPER.md](docs/rag/ASSISTANT_WIDGETS_DEVELOPER.md).
 
 -   **Conversation Memory:**
-    - Automatic summarization after N messages
-    - Key facts extraction
-    - Summary snapshots for history
-    - Opt-in/opt-out per conversation
-    - "Forget" functionality
+    - Off by default (`features.chat.history.enabled`): the assistant reads the last `features.chat.history.turns` turns (6) of the same conversation before answering, as data in its authorized context. Only the questions and answers the user saw, never tool results; refused turns and instruction-like texts are left out
+    - Per conversation: `memory_enabled`, changed with `POST /app/crud/update/ai/conversations/{id}/memory`; `GET /app/ai/capabilities` returns `features.history`
+    - Nothing is remembered across conversations: memory of the user is not provided. Threat model and reasons: [docs/rag/ASSISTANT_HISTORY_SECURITY_REVIEW.md](docs/rag/ASSISTANT_HISTORY_SECURITY_REVIEW.md)
+    - `MemoryService` (summaries and key facts) is kept but not called by the assistant
 
 -   **Guardrails (in-app assistance):**
     - `AssistanceGuardrailPipeline` checks the input, the retrieved context, the citations and the output, fail-closed, with the limits `ai.features.guardrails.in_app_*`; they are mandatory and have no switch
@@ -554,7 +582,7 @@ The locked retrieval direction is documented in `docs/superpowers/specs/2026-07-
 
 - [x] **Chat System** - Protected in-app assistant: a JSON answer, or the run as an event stream, the answer sent whole
 - [x] **RAG/FAQ** - Documentation indexing and question answering
-- [x] **Memory/Summarization** - Automatic conversation summarization
+- [x] **Conversation memory** - Recent turns of the same conversation, off by default
 - [x] **Guardrails** - In-app assistance guardrails and a deterministic injection classifier (the optional Lakera and LLM injection check, `GuardrailsService`, was removed 2026-10-07: nothing called it)
 - [x] **Contextual Suggestions** - Proactive AI suggestions with rate limiting
 - [x] **Governed assistant writes** - Write proposals the person confirms outside the model, over Core approvals (the earlier ActionRequest/risk-classification path was retired 2026-10-07)
