@@ -64,3 +64,25 @@ it('says whether the query asks for recent results', function (): void {
     expect($parser->parse('latest reports')['recent'])->toBeTrue()
         ->and($parser->parse('reports')['recent'])->toBeFalse();
 });
+
+it('maps the variants of the model to variants with the source model', function (): void {
+    $llm = Mockery::mock(LlmSearchService::class);
+    $llm->shouldReceive('extractSearchIntent')->andReturn([
+        'keywords' => ['iran'],
+        'filters' => [],
+        'query_expansion' => [],
+        'variants' => ['Teheran', 'Stretto di Hormuz'],
+    ]);
+
+    expect(new LlmQueryIntentParser($llm)->parse('iran')['variants'])->toBe([
+        ['query' => 'Teheran', 'source' => 'model'],
+        ['query' => 'Stretto di Hormuz', 'source' => 'model'],
+    ]);
+});
+
+it('has no variants when the model gave none', function (): void {
+    $llm = Mockery::mock(LlmSearchService::class);
+    $llm->shouldReceive('extractSearchIntent')->andReturn(['keywords' => [], 'filters' => [], 'query_expansion' => []]);
+
+    expect(new LlmQueryIntentParser($llm)->parse('iran')['variants'])->toBe([]);
+});
