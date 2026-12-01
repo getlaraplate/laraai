@@ -31,6 +31,11 @@ class LlmSearchService
     public const int MAX_RETRIES = 0;
 
     /**
+     * The most query variants the intent keeps, in the order the model gave them.
+     */
+    public const int MAX_VARIANTS = 3;
+
+    /**
      * @param  (Closure(string): ChatAgent)|null  $chatAgentFactory  builds the agent from its system prompt
      */
     public function __construct(
@@ -68,7 +73,7 @@ class LlmSearchService
     /**
      * Extract search intent (keywords, filters, expanded query) from a user query.
      *
-     * @return array{keywords: list<string>, filters: array<string, mixed>, query_expansion: array{must: string}}
+     * @return array{keywords: list<string>, filters: array<string, mixed>, query_expansion: array{must: string}, variants: list<string>}
      */
     public function extractSearchIntent(string $query): array
     {
@@ -93,6 +98,17 @@ class LlmSearchService
         $date_range = $intent?->filters->date_range?->toArray();
         $expanded = mb_trim($intent->query_expansion->must ?? '');
 
+        $variants = [];
+
+        foreach ($intent->variants ?? [] as $variant) {
+            // @phpstan-ignore function.alreadyNarrowedType (the model reply is not checked item by item)
+            $variant = is_string($variant) ? mb_trim($variant) : '';
+
+            if ($variant !== '') {
+                $variants[] = $variant;
+            }
+        }
+
         return [
             'keywords' => array_values(array_filter(
                 $intent->keywords ?? [],
@@ -103,6 +119,7 @@ class LlmSearchService
             'query_expansion' => [
                 'must' => $expanded !== '' ? $expanded : $query,
             ],
+            'variants' => array_slice($variants, 0, self::MAX_VARIANTS),
         ];
     }
 
@@ -160,12 +177,14 @@ You are a search intent extraction system. Given a user query, extract structure
 An example of the information:
 {
   "keywords": ["keyword1", "keyword2"],
+  "variants": [],
   "filters": {"date_range": null},
   "query_expansion": {"must": "expanded query text"}
 }
 
 Rules:
 - keywords: the most important search terms
+- variants: up to 3 short alternative keyword queries in the language of the query, naming related people, places, organizations, events or synonyms the person did not write; never a reformulation of the same words; empty when none fits
 - query_expansion.must: an expanded/reformulated version of the query for better search results
 - filters.date_range: null unless the query explicitly mentions dates
 PROMPT;
