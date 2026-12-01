@@ -17,6 +17,7 @@ it('maps LLM intent to contract format', function (): void {
         'keywords' => ['climate', 'change', 'global warming'],
         'filters' => ['date_range' => null],
         'query_expansion' => ['must' => 'climate change global warming effects'],
+        'variants' => [],
     ]);
 
     $parser = new LlmQueryIntentParser($llm);
@@ -33,6 +34,7 @@ it('falls back to original query when expansion is missing', function (): void {
         'keywords' => [],
         'filters' => [],
         'query_expansion' => [],
+        'variants' => [],
     ]);
 
     $parser = new LlmQueryIntentParser($llm);
@@ -47,6 +49,7 @@ it('keeps the interval the rules read and asks the model only when they read non
         'keywords' => ['reports'],
         'filters' => ['date_range' => ['from' => '2019-01-01', 'to' => '2019-12-31']],
         'query_expansion' => [],
+        'variants' => [],
     ]);
 
     $parser = new LlmQueryIntentParser($llm);
@@ -57,7 +60,7 @@ it('keeps the interval the rules read and asks the model only when they read non
 
 it('says whether the query asks for recent results', function (): void {
     $llm = Mockery::mock(LlmSearchService::class);
-    $llm->shouldReceive('extractSearchIntent')->andReturn(['keywords' => [], 'filters' => [], 'query_expansion' => []]);
+    $llm->shouldReceive('extractSearchIntent')->andReturn(['keywords' => [], 'filters' => [], 'query_expansion' => [], 'variants' => []]);
 
     $parser = new LlmQueryIntentParser($llm);
 
@@ -82,7 +85,7 @@ it('maps the variants of the model to variants with the source model', function 
 
 it('has no variants when the model gave none', function (): void {
     $llm = Mockery::mock(LlmSearchService::class);
-    $llm->shouldReceive('extractSearchIntent')->andReturn(['keywords' => [], 'filters' => [], 'query_expansion' => []]);
+    $llm->shouldReceive('extractSearchIntent')->andReturn(['keywords' => [], 'filters' => [], 'query_expansion' => [], 'variants' => []]);
 
     expect(new LlmQueryIntentParser($llm)->parse('iran')['variants'])->toBe([]);
 });
