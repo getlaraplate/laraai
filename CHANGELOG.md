@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.5.0] - 2026-12-03
+
+### 🚀 Features
+
+- *(search)* Let the intent parser propose query variants
+- *(search)* Anchor query variants on the cross-encoder
+
+### 🐛 Bug Fixes
+
+- *(db2)* Portable raw SQL in the missing translations command
+- *(search)* Read the intent variants without a redundant null coalesce
+- *(models)* Declare is_deleted on AssistantTurn
+
+### 🧪 Testing
+
+- *(db2)* Tag the Db2 group
+
 ## [3.4.1] - 2026-11-30
 
 ### 🚀 Features
