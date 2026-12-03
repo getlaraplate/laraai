@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\AI\Ai\Runs\AgentRunStorage;
 use Modules\AI\Enums\AITables;
 use Modules\AI\Enums\AssistantTurnStatus;
@@ -31,9 +32,10 @@ use Override;
  * @property array<string, array<string, mixed>>|null $call_answers
  * @property int|null $reply_message_id
  * @property int|null $follow_up_message_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property bool|null $is_deleted Whether the entity is deleted
  * @property-read Conversation|null $conversation
  * @property-read User|null $user
  */
