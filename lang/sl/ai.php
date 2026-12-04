@@ -6,6 +6,13 @@ return [
     'actions' => [
         'reanalyze' => 'Ponovno analiziraj',
     ],
+    'analysis' => [
+        'comparison' => 'Primerjava',
+        'contents' => 'vsebin',
+        'coverage' => 'Pokritost',
+        'no_content' => 'Za to perspektivo ni bila najdena nobena vsebina.',
+        'proposed' => 'predlagano',
+    ],
     'fields' => [
         'ai_analysis_model' => 'Model',
         'ai_analysis_status' => 'Stanje',

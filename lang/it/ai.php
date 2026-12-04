@@ -6,6 +6,13 @@ return [
     'actions' => [
         'reanalyze' => 'Rianalizza',
     ],
+    'analysis' => [
+        'comparison' => 'Confronto',
+        'contents' => 'contenuti',
+        'coverage' => 'Copertura',
+        'no_content' => 'Per questa prospettiva non è stato trovato alcun contenuto.',
+        'proposed' => 'proposta',
+    ],
     'fields' => [
         'ai_analysis_model' => 'Modello',
         'ai_analysis_status' => 'Stato',
