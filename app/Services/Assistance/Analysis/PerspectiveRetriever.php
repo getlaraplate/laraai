@@ -108,7 +108,8 @@ final readonly class PerspectiveRetriever
             $extra = $this->coverageRound($request, $source, $question, $locale, $perspective, $first, $hits, $found, $options, $limit, $anchored);
 
             if ($extra !== null) {
-                $hits = $extra;
+                [$hits, $extra_anchored] = $extra;
+                $anchored = $anchored && $extra_anchored;
                 $rounds = 2;
             }
         }
@@ -119,7 +120,7 @@ final readonly class PerspectiveRetriever
     /**
      * @param  list<ApplicationContentHit>  $hits  the hits kept by the first round
      * @param  array<string, ApplicationContentHit>  $found
-     * @return list<ApplicationContentHit>|null null when the round did not run or failed
+     * @return array{0: list<ApplicationContentHit>, 1: bool}|null the merged hits and whether the floor applied to the new ones; null when the round did not run or failed
      */
     private function coverageRound(
         Request $request,
@@ -140,9 +141,9 @@ final readonly class PerspectiveRetriever
             $keys[(string) $hit->recordKey] = $hit->recordKey;
         }
 
-        $names = $this->entityNames($request, $source, array_values($keys), $locale, $perspective->queries);
+        $names = $keys === [] ? [] : $this->entityNames($request, $source, array_values($keys), $locale, $perspective->queries);
 
-        if ($names === []) {
+        if ($keys === [] || $names === []) {
             return null;
         }
 
@@ -164,8 +165,10 @@ final readonly class PerspectiveRetriever
             return null;
         }
 
+        $more_anchored = true;
+
         if ($anchored) {
-            [$more] = $this->applyFloor($question, $more);
+            [$more, $more_anchored] = $this->applyFloor($question, $more);
         }
 
         $merged = [];
@@ -174,7 +177,7 @@ final readonly class PerspectiveRetriever
             $merged[$hit->id] ??= $hit;
         }
 
-        return array_slice(array_values($merged), 0, $limit);
+        return [array_slice(array_values($merged), 0, $limit), $more_anchored];
     }
 
     /**
@@ -255,7 +258,7 @@ final readonly class PerspectiveRetriever
     private function applyFloor(string $question, array $hits): array
     {
         if ($hits === []) {
-            return [[], true];
+            return [[], new AiServers()->rerank()->isConfigured()];
         }
 
         $scores = $this->scores($question, $hits);

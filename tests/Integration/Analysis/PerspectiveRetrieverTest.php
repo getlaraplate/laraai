@@ -217,3 +217,41 @@ it('leaves a failing perspective empty and the others intact', function (): void
         ->and($result[1]->hits)->toHaveCount(2)
         ->and($result[1]->perspective->proposed)->toBeTrue();
 });
+
+it('records the degradation when the first round is short and the floor cannot apply', function (bool $configured, bool $fails): void {
+    config()->set('ai.servers.rerank.url', $configured ? 'http://rerank.test' : '');
+    $retriever = perspectiveRetriever(
+        ['dazi' => [1], 'dazi+Acme' => [1, 5, 6]],
+        new ScriptedReranker(fail: $fails),
+        entities: [new EvidenceEntity('Acme', 'organizations', 4)],
+    );
+
+    $result = $retriever->retrieve($this->request, 'core.users', 'Q', 'en', perspectivePlan(
+        new PlannedPerspective('economia', 'Economia', false, ['dazi']),
+    ));
+
+    expect($result[0]->degraded)->toBe(['analysis_unanchored']);
+})->with([[false, false], [true, true]]);
+
+it('skips the entities call when no contents were found yet', function (): void {
+    $retriever = perspectiveRetriever(['dazi' => []], new ScriptedReranker, entities: [new EvidenceEntity('Acme', 'organizations', 4)]);
+
+    $result = $retriever->retrieve($this->request, 'core.users', 'Q', 'en', perspectivePlan(
+        new PlannedPerspective('economia', 'Economia', false, ['dazi']),
+    ));
+
+    expect($this->provider->entityCalls)->toBe([])
+        ->and($result[0]->rounds)->toBe(1)
+        ->and($result[0]->degraded)->toBe([]);
+});
+
+it('records the degradation for an empty first round with no rerank server', function (): void {
+    config()->set('ai.servers.rerank.url', '');
+    $retriever = perspectiveRetriever(['dazi' => []], new ScriptedReranker);
+
+    $result = $retriever->retrieve($this->request, 'core.users', 'Q', 'en', perspectivePlan(
+        new PlannedPerspective('economia', 'Economia', false, ['dazi']),
+    ));
+
+    expect($result[0]->degraded)->toBe(['analysis_unanchored']);
+});
