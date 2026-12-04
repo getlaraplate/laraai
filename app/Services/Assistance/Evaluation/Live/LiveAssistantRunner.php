@@ -36,7 +36,7 @@ final readonly class LiveAssistantRunner
 
         try {
             $conversation = Conversation::query()->create(['user_id' => $this->user->id, 'system_message' => null]);
-            $message = app(InAppAssistanceServiceInterface::class)->respond($conversation, $this->user, $case->query);
+            $message = app(InAppAssistanceServiceInterface::class)->respond($conversation, $this->user, $case->query, mode: $case->assistantMode());
             $turn = AssistantTurn::query()->where('reply_message_id', $message->id)->first();
             $messages = $turn instanceof AssistantTurn ? app(AgentRunStorage::class)->messageStore()->loadAll($turn->id) : [];
 

@@ -45,6 +45,29 @@ final readonly class LiveAssistantRun
         return $labels;
     }
 
+    /**
+     * The coverage of the perspectives of an analysis answer: empty for any other answer.
+     *
+     * @return list<mixed>
+     */
+    public function analysisPerspectives(): array
+    {
+        $analysis = $this->metadata['analysis'] ?? null;
+        $perspectives = is_array($analysis) ? ($analysis['perspectives'] ?? null) : null;
+
+        return is_array($perspectives) ? array_values($perspectives) : [];
+    }
+
+    /**
+     * Why the analysis did not answer, when the turn asked for it and was answered normally.
+     */
+    public function analysisUnavailableReason(): ?string
+    {
+        $reason = $this->metadata['analysis_unavailable'] ?? null;
+
+        return is_string($reason) && $reason !== '' ? $reason : null;
+    }
+
     public function proposalCount(): int
     {
         return is_array($this->metadata['proposals'] ?? null) ? count($this->metadata['proposals']) : 0;

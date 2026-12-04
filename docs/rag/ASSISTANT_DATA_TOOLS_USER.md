@@ -73,6 +73,16 @@ A bulk change always needs at least one filter; the assistant will not act on "e
 
 The application shows what the assistant may do for your account: which entities and operations, and which of them go to a reviewer after you confirm. The assistant is told the same list and refuses anything outside it. It only works on this application: requests outside it, or attempts to change its rules, are refused.
 
+## Analyzing a question by perspectives
+
+When your administrator turns it on, the assistant can answer a question by **perspectives** instead of with one general answer: for example "analyze how the articles on the new tariffs read from the economic and political points of view". Ask for the analysis mode in the assistant (the request carries `mode` `analysis`); an ordinary message is never analyzed on its own.
+
+- **What you get.** One short section per perspective, built only from the contents the assistant found for that perspective and cited with numbered references, a comparison of the perspectives, and a **coverage summary**: how many contents were found for each perspective, with the perspectives the assistant proposed itself marked as proposed. A perspective with no content says so instead of inventing a source.
+- **Which perspectives.** When your administrator configured perspectives for the content type, the assistant chooses the relevant ones and may add at most one of its own, marked as proposed. When none are configured, it proposes up to four, all marked as proposed.
+- **Same permissions.** Every content it reads and cites is one you may read, with the same permission and access rules as every other answer.
+- **It is off by default**, and it counts as **one deep search** of yours: if you have started too many deep searches in the last minute, the question is answered normally.
+- **When it cannot analyze.** If the analysis is off, rate limited, has no content source for the question or finds no content, the assistant answers the question normally, and the answer carries the reason (`analysis_unavailable`). With no rerank server the perspectives are searched with one query each and without the check against your request; the answer is stored with `analysis_unanchored` among its degradations.
+
 ## Approvals
 
 If you are an approver, you can ask the assistant to **list** the changes waiting for approval, optionally for a specific author ("what is waiting from Marco?"). Deciding on them, approving or rejecting, is done by you in the application: the assistant cannot do it for you.

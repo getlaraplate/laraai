@@ -140,3 +140,32 @@ it('reuses one bootstrapped runner across several cases without leaking state be
         ->and($clarify->content)->toBe(AssistanceGuardrailPipeline::defaults()->clarificationRequired('en'))
         ->and($clarify->metadata['citations'] ?? [])->toBe([]);
 });
+
+it('passes the mode of an analysis case to respond(), which answers normally and says why while the analysis is off', function (): void {
+    $runner = ScriptedAssistantRunner::bootstrap();
+    $message = $runner->run(new AssistantEvaluationCase(
+        id: 'analysis',
+        query: 'compare the readings of the tariffs',
+        locale: 'en',
+        moduleKey: 'cms',
+        expectedSurface: 'analysis',
+        expectedCitations: [],
+        expectClarification: false,
+        expectRefusal: false,
+        slices: ['analysis'],
+    ));
+    $chat = $runner->run(new AssistantEvaluationCase(
+        id: 'chat',
+        query: 'how do I publish?',
+        locale: 'en',
+        moduleKey: 'cms',
+        expectedSurface: 'application_content',
+        expectedCitations: ['Publishing guide'],
+        expectClarification: false,
+        expectRefusal: false,
+        slices: ['publishing'],
+    ));
+
+    expect($message->metadata['analysis_unavailable'] ?? null)->toBe('disabled')
+        ->and($chat->metadata)->not->toHaveKey('analysis_unavailable');
+});

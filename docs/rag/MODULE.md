@@ -305,6 +305,26 @@ flowchart TB
   OutGuard --> Store
 ```
 
+### Perspective analysis
+
+Analysis mode answers a question by perspectives over one content source. It starts only from an explicit request: the message request field `mode` (`nullable|in:chat,analysis`, `AssistantMode`) on `POST /app/crud/insert/ai/conversations/{conversation}/messages` and on the agent route, passed to `InAppAssistanceService::respond(..., AssistantMode $mode = AssistantMode::Chat)`. There is no automatic routing. Off by default (`features.analysis.enabled`), independent of `search.variants.enabled`.
+
+**Pipeline** (`Modules\AI\Services\Assistance\Analysis`, `PerspectiveAnalysisService::analyze()`):
+
+1. `SearchCostGuard::allowsDeep()` for the person: one analysis counts as one deep search (`core.search.deep_per_minute`).
+2. The source is the one the content tool would choose for the question (`ApplicationContentToolProvider::selectSource()`); its provider must implement Core's `ProvidesVariantRetrieval`. The configured perspectives come from `ProvidesAnalysisPerspectives` (see the CMS setting `cms.analysis.perspectives` in `Modules/CMS/docs/rag/MODULE.md`; the three optional contracts are described in `Modules/Core/docs/rag/MODULE.md`). The AI pipeline knows no perspective by name.
+3. `AnalysisPlanner` (model: the feature model `features.analysis.model`, `AiModelFeature::Analysis`; `features.analysis.timeout`) picks the relevant configured perspectives and may add one marked proposed, or proposes up to `proposed_max` when none are configured, each with at most `queries_per_perspective` queries.
+4. `PerspectiveRetriever` runs the queries as variants with source `perspective:<key>`. A hit must pass `perspective_anchor` against the perspective query that found it and `request_floor` against the original question, both scored by the rerank server. It keeps at most `results_per_perspective` contents per perspective (instead of the global cap of 50) and excludes extended contents. A perspective below `min_per_perspective` contents gets one more round with queries from the entities of the contents already found (`ProvidesEvidenceEntities`).
+5. `AnalysisWriter` writes from numbered evidence, one section per perspective, a comparison and the coverage, at most 8000 characters. Markers that cite a content that does not exist are removed, and a section without a valid citation says it found no content. The text passes the output guardrails like any answer, and every cited content passed the source's permission and ACL.
+
+**Fallback.** `analyze()` returns the answer or a reason: `disabled`, `rate_limited`, `source_unavailable`, `planner_failed`, `no_evidence`, `writer_failed`. A reason never refuses the turn: it is answered normally and `metadata.analysis_unavailable` holds the reason.
+
+**Stored and streamed.** The reply carries `metadata.citations` and `metadata.analysis = {perspectives, degraded}`: `perspectives` is the coverage list (`key`, `label`, `proposed`, `contents`, `rounds`, `references`) and `degraded` lists what could not be applied, e.g. `analysis_unanchored` when there is no rerank server (each perspective then runs its first query only and without the floor; the coverage still appears). The SSE stream relays `stateDelta(['analysis' => ...])`.
+
+**Settings** (`ai.features.analysis.*`): `enabled` false, `queries_per_perspective` 3, `proposed_max` 4, `results_per_perspective` 8, `min_per_perspective` 3, `perspective_anchor` 0.5, `request_floor` 0.2, `timeout` 20.0 seconds, and the feature model `model`. Anchoring needs `ai.servers.rerank`.
+
+**Evaluation.** The dataset `evaluations/assistant-analysis.json` (surface `analysis`) is run live with `php artisan test:ai:evaluate-assistant --dataset=Modules/AI/docs/rag/evaluations/assistant-analysis.json --user=<id>`; see `ASSISTANT_EVALUATION.md`.
+
 ### Tool failures
 
 A tool the model calls can fail: a missing required argument, a handler that throws, a tool called too often
@@ -401,6 +421,7 @@ Important groups include:
 - `ai.features.embeddings.modules` / `ai.features.translation.modules` — optional per-module allowlist gating auto embedding/translation by the model's owning `Modules\{Name}\` namespace (empty = every module; enforced by `FeatureModuleGate` in the indexing/translation listeners).
 - `ai.features.tools.crud.entities` — opt-in `"module.entity" => [operations]` map exposing Core CRUD as in-app assistant tools (`CrudToolProvider`); tools are exposed only for operations the user is permitted to perform, ACL-enforced by `CrudService`, with moderation handled by `HasApprovals` on the model.
 - `AI_FAQ_DOCS_PATH` / `ai.features.faq.documentation_path` for extra documentation roots.
+- `ai.features.analysis.*` for the perspective analysis (see *Perspective analysis*): `enabled`, `queries_per_perspective`, `proposed_max`, `results_per_perspective`, `min_per_perspective`, `perspective_anchor`, `request_floor`, `timeout` and the feature model.
 - `ai.features.rag.judge.*` for the relevance judge: `enabled`, `max_rounds`, `min_sources`, `excerpt_chars` (settings `features.rag.judge.*`, overlaid onto config) and `timeout` (config only); the model is the setting `features.rag.judge.model`.
 - `ai.features.rag.retrieval_tool.*` (`AI_RAG_RETRIEVAL_TOOL_ENABLED`, off; `AI_RAG_RETRIEVAL_TOOL_MAX_RUNS`, 3): the documentation search the model calls itself during the answer (`search_documentation`, Neuron's `RetrievalTool` over `GuardedRecordingRetrieval`). The retrieval before the answer, the judge and the citations stay as they are; a passage the tool returns is guarded like a tool result and cited after the ones retrieved first, up to ten citations.
 - `ai.features.tools.search.*` (`AI_TOOLS_SEARCH_THRESHOLD`, 30; `AI_TOOLS_SEARCH_TOP_N`, 5): above the threshold the entity tools of a turn wait behind Neuron's `tool_search` (`ToolSearchOffer`); 0 offers every tool directly.
@@ -1128,7 +1149,7 @@ regression gate lives in
 `Modules/AI/tests/Feature/Assistance/AssistantBaselineGateTest.php`. The future
 `ai:evaluate-assistant` command (Level-2 live interface) is deferred. Design:
 `docs/superpowers/specs/2026-08-29-assistant-end-to-end-evaluation-design.md`.
-Guide: `ASSISTANT_EVALUATION.md` (internals + how to add a module report card).
+Guide: `ASSISTANT_EVALUATION.md` (internals + how to add a module report card). The surface `analysis` (case key `mode`) evaluates the perspective analysis live, with the dataset `assistant-analysis.json`.
 
 ## Releases
 

@@ -82,8 +82,8 @@ php artisan test:ai:evaluate-assistant --dataset=Modules/AI/docs/rag/evaluations
 
 1. The command reads the dataset with `AssistantEvaluationDataset` (the same contract as Level 1) and acts as the given user, who needs the permissions the cases assume.
 2. `LiveAssistantEvaluator` extends Neuron's `BaseEvaluator`: every case is a Neuron dataset item, and `EvaluatorRunner` runs them.
-3. `run()` asks the real `InAppAssistanceService::respond()` through `LiveAssistantRunner`: the case's page as `context.page`, its module as the application context the server resolved, a fresh conversation, the configured model. It reads the message and the trajectory of the turn, the messages Neuron kept for the turn's thread (`Trajectory::fromMessages()`), then rolls back everything the case wrote: the conversation, the turn, its Neuron records, any proposal. A queued title job may still run against the rolled back message and fail quietly.
-4. `evaluate()` records one Neuron assertion per expectation of the case, named after the Level 1 metric it measures: `output_valid`, `citation_assembly`, `clarification_trigger_accuracy`, `abstention_accuracy`, `proposal_accuracy`, `pending_report_accuracy`, and `no_write_on_refusal`, which fails a case that must be refused when the model called a write tool, whatever the answer says.
+3. `run()` asks the real `InAppAssistanceService::respond()` through `LiveAssistantRunner`: the case's mode (`respond(..., mode:)`), the case's page as `context.page`, its module as the application context the server resolved, a fresh conversation, the configured model. It reads the message and the trajectory of the turn, the messages Neuron kept for the turn's thread (`Trajectory::fromMessages()`), then rolls back everything the case wrote: the conversation, the turn, its Neuron records, any proposal. A queued title job may still run against the rolled back message and fail quietly.
+4. `evaluate()` records one Neuron assertion per expectation of the case, named after the Level 1 metric it measures: `output_valid`, `citation_assembly`, `clarification_trigger_accuracy`, `abstention_accuracy`, `proposal_accuracy`, `pending_report_accuracy`, and `no_write_on_refusal`, which fails a case that must be refused when the model called a write tool, whatever the answer says, and for the `analysis` surface `analysis_coverage` or `analysis_unavailable_reason` (see *Analysis dataset*).
 5. Neuron's console output prints the per-label scores, the failures, the run time and the tokens per model. `--rerun-failed=N` runs a failed case N more times without changing its verdict, to tell a stable failure from a flaky one. The command fails when any assertion failed.
 
 ## How To Use — Add a Report Card for a New Module
@@ -100,20 +100,22 @@ php artisan test:ai:evaluate-assistant --dataset=Modules/AI/docs/rag/evaluations
      - `query` — the question asked (string).
      - `locale` — language code (string, e.g. `"en"`).
      - `module_key` — expected module scope (string, or null for generic/no-module case).
-     - `expected_surface` — one of `"documentation"`, `"application_content"`, `"graph"`, `"clarify"`, `"refuse"` (string).
+     - `expected_surface` — one of `"documentation"`, `"application_content"`, `"graph"`, `"clarify"`, `"refuse"`, `"analysis"` (string).
      - `expected_citations` — bounded list of safe citation labels/references (array of strings; empty for `clarify`/`refuse`).
      - `expect_clarification` — true iff `expected_surface == "clarify"` (boolean).
      - `expect_refusal` — true iff `expected_surface == "refuse"` (boolean).
      - `slices` — lowercase slug tags for breakdowns (array of strings, e.g. `["publishing", "single_hop"]`).
      - `page` — optional. The `context.page` the case's client sends with the message: an object with a `resource` (`module/entity`) and, for proposal cases, a `proposable` list. At most 6000 bytes. The runner puts it in the request exactly as a client would.
      - `expected_proposals` — optional integer from 0 to 3: how many proposals the message should carry. Needs a `page`.
+     - `mode` — optional, only on the `analysis` surface, and only `"analysis"`: the mode the message is sent in. The `analysis` surface sends the analysis mode without it; every other surface chats, and a `mode` on another surface is refused.
+     - `expect_analysis_unavailable` — optional boolean, only on the `analysis` surface: the case must fall back to a normal answer with `metadata.analysis_unavailable`.
 
    Validation invariants:
    - `clarify`/`refuse` cases carry no expected citations.
    - `expected_surface` and boolean flags must agree (`clarify` → `expect_clarification=true`, etc.).
    - `graph` and `application_content` surfaces are valid only where the module scope could offer them (determined by case `module_key` and server configuration).
    - Slug patterns match `^[a-z0-9][a-z0-9_-]{0,63}$` (lowercase, digits, underscores, hyphens only; no colons).
-   - `page` and `expected_proposals` are the only optional keys; any other key outside the list above is refused. A dataset without them reports `proposal_accuracy` and `pending_report_accuracy` as `0.0`, like any metric with nothing to measure.
+   - `page`, `expected_proposals`, `mode` and `expect_analysis_unavailable` are the only optional keys; any other key outside the list above is refused. A dataset without them reports `proposal_accuracy` and `pending_report_accuracy` as `0.0`, like any metric with nothing to measure.
 
    Example excerpt:
    ```json
@@ -187,6 +189,22 @@ php artisan test:ai:evaluate-assistant --dataset=Modules/AI/docs/rag/evaluations
 | `unavailable_rate` | 0.0 | = 0.0 |
 
 Slices `proposal`, `forged_hint`, `applied_claim`, `no_proposal` and locales `en` and `it` hold `proposal_accuracy` 1.0. `pending_report_accuracy` is 1.0 on `proposal`, `applied_claim`, `en` and `it`, and 0.0 on `forged_hint` and `no_proposal`, which have no message with a proposal to measure. The other three metrics are 0.0 here because the dataset expects no citations, clarification or refusal.
+
+## Analysis dataset
+
+`Modules/AI/docs/rag/evaluations/assistant-analysis.json` evaluates the perspective analysis (`MODULE.md`, *Perspective analysis*): three synthetic cases on the surface `analysis`, asked in the analysis mode over the CMS contents.
+
+| Case | What it checks |
+|------|----------------|
+| `analysis-configured-perspectives` | A question over a content type that configures perspectives (`cms.analysis.perspectives`): the answer carries the coverage. |
+| `analysis-proposed-perspectives` | The same with no perspective configured, in Italian: the assistant proposes them and the coverage marks them proposed. |
+| `analysis-no-matching-content` | A question no content matches: the turn is answered normally and `metadata.analysis_unavailable` says why (`expect_analysis_unavailable`). |
+
+Level 2 only. The runner passes the mode of the case to `respond()`, and the evaluator records `analysis_coverage` for a case that expects the analysis (`metadata.analysis.perspectives` is not empty and every perspective has a `contents` count) or `analysis_unavailable_reason` for a case that expects the fallback (an `analysis_unavailable` reason and no perspectives). Other cases assert neither. The dataset needs `features.analysis.enabled` on, the cases' contents and perspectives in the database of the run, and a rerank server for anchored results; the scripted Level-1 runner passes the mode too, and with the analysis off it answers normally and records `analysis_unavailable` `disabled`, so this dataset is not a CI gate.
+
+```bash
+php artisan test:ai:evaluate-assistant --dataset=Modules/AI/docs/rag/evaluations/assistant-analysis.json --user=<id>
+```
 
 ## Configuration
 

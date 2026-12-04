@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
 
 function assistantDatasetArray(array $o = []): array
@@ -67,3 +68,32 @@ it('rejects a case with a key outside the schema, a page that is a list or propo
     'a page that is a list' => [['page' => ['erp/orders']]],
     'proposals that are a string' => [['page' => ['resource' => 'erp/orders'], 'expected_proposals' => '1']],
 ]);
+
+it('reads the analysis surface with its mode and unavailable expectation', function (): void {
+    $arr = assistantDatasetArray();
+    $arr['cases'][0] = [...$arr['cases'][0], 'expected_surface' => 'analysis', 'expected_citations' => [], 'mode' => 'analysis', 'expect_analysis_unavailable' => true];
+
+    $case = AssistantEvaluationDataset::fromArray($arr)->cases[0];
+
+    expect($case->mode)->toBe(AssistantMode::Analysis)->and($case->expectAnalysisUnavailable)->toBeTrue();
+});
+
+it('rejects a mode on another surface, an unknown mode and a mode that is not a string', function (array $extra): void {
+    $arr = assistantDatasetArray();
+    $arr['cases'][0] = [...$arr['cases'][0], ...$extra];
+
+    expect(fn () => AssistantEvaluationDataset::fromArray($arr))->toThrow(InvalidArgumentException::class);
+})->with([
+    'a mode on another surface' => [['mode' => 'analysis']],
+    'an unknown mode' => [['expected_surface' => 'analysis', 'expected_citations' => [], 'mode' => 'deep']],
+    'a mode that is a number' => [['expected_surface' => 'analysis', 'expected_citations' => [], 'mode' => 1]],
+    'an unavailable expectation that is a string' => [['expected_surface' => 'analysis', 'expected_citations' => [], 'expect_analysis_unavailable' => 'yes']],
+]);
+
+it('loads the analysis dataset', function (): void {
+    $dataset = AssistantEvaluationDataset::fromFile(base_path('Modules/AI/docs/rag/evaluations/assistant-analysis.json'));
+
+    expect($dataset->cases)->toHaveCount(3)
+        ->and(array_map(static fn ($case): string => $case->expectedSurface, $dataset->cases))->toBe(['analysis', 'analysis', 'analysis'])
+        ->and(array_map(static fn ($case): bool => $case->expectAnalysisUnavailable, $dataset->cases))->toBe([false, false, true]);
+});

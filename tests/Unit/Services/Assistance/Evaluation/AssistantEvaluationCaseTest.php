@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
 
 function makeAssistantCase(array $o = []): AssistantEvaluationCase
@@ -93,4 +94,45 @@ it('rejects expected proposals without a page, out of range, and a page that is 
     'a list instead of an object' => [['page' => ['erp/orders']]],
     'no resource' => [['page' => ['proposable' => []]]],
     'too large' => [['page' => ['resource' => 'erp/orders', 'note' => str_repeat('x', 7000)]]],
+]);
+
+it('accepts the analysis surface, alone or with the analysis mode and the unavailable expectation', function (): void {
+    $plain = makeAssistantCase(['expectedSurface' => 'analysis', 'expectedCitations' => []]);
+    $explicit = new AssistantEvaluationCase(
+        id: 'a1',
+        query: 'compare the readings',
+        locale: 'en',
+        moduleKey: 'cms',
+        expectedSurface: 'analysis',
+        expectedCitations: [],
+        expectClarification: false,
+        expectRefusal: false,
+        slices: ['analysis'],
+        mode: AssistantMode::Analysis,
+        expectAnalysisUnavailable: true,
+    );
+
+    expect($plain->assistantMode())->toBe(AssistantMode::Analysis)
+        ->and($explicit->mode)->toBe(AssistantMode::Analysis)
+        ->and($explicit->expectAnalysisUnavailable)->toBeTrue()
+        ->and(makeAssistantCase()->assistantMode())->toBe(AssistantMode::Chat);
+});
+
+it('refuses a mode or an unavailable expectation on another surface, and the chat mode on the analysis surface', function (array $arguments): void {
+    expect(fn () => new AssistantEvaluationCase(...[
+        'id' => 'a2',
+        'query' => 'compare the readings',
+        'locale' => 'en',
+        'moduleKey' => 'cms',
+        'expectedSurface' => 'application_content',
+        'expectedCitations' => ['Guide'],
+        'expectClarification' => false,
+        'expectRefusal' => false,
+        'slices' => ['analysis'],
+        ...$arguments,
+    ]))->toThrow(InvalidArgumentException::class);
+})->with([
+    'a mode on another surface' => [['mode' => AssistantMode::Analysis]],
+    'the unavailable expectation on another surface' => [['expectAnalysisUnavailable' => true]],
+    'the chat mode on the analysis surface' => [['expectedSurface' => 'analysis', 'expectedCitations' => [], 'mode' => AssistantMode::Chat]],
 ]);
