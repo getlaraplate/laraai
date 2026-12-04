@@ -10,6 +10,7 @@ return [
         'comparison' => 'Vergleich',
         'contents' => 'Inhalte',
         'coverage' => 'Abdeckung',
+        'no_comparison' => 'Kein Inhalt stützt einen Vergleich der Perspektiven.',
         'no_content' => 'Für diese Perspektive wurde kein Inhalt gefunden.',
         'proposed' => 'vorgeschlagen',
     ],

@@ -139,3 +139,77 @@ it('returns null instead of throwing when the call fails or the answer is not an
     expect(analysisWriterAnswering([])->write('Domanda', 'it', [analysisEvidence('politica', [1])]))->toBeNull()
         ->and(analysisWriterAnswering(['not json'])->write('Domanda', 'it', [analysisEvidence('politica', [1])]))->toBeNull();
 });
+
+it('renumbers the markers in the order of the citations, so marker k names the k-th citation', function (): void {
+    $answer = analysisWriterAnswering([analysisWriterReply(
+        ['politica' => 'Prima [3] poi [1].', 'economia' => 'Condiviso [2].'],
+        'Confronto [1][3].',
+    )])->write('Domanda', 'it', [analysisEvidence('politica', [1, 2, 3]), analysisEvidence('economia', [3, 4])]);
+
+    expect($answer->text)->toContain('Prima [1] poi [2].')
+        ->and($answer->text)->toContain('Condiviso [3].')
+        ->and($answer->text)->toContain('Confronto [2][1].');
+
+    preg_match_all('/\[(\d+)\]/u', $answer->text, $matches);
+
+    foreach (array_unique(array_map(intval(...), $matches[1])) as $marker) {
+        expect($answer->citations[$marker - 1] ?? null)->not->toBeNull();
+    }
+
+    expect(array_column($answer->citations, 'reference'))->toBe(array_map(
+        static fn (int $key): string => ScriptedPerspectiveProvider::hit($key)->canonicalReference,
+        [3, 1, 2],
+    ));
+});
+
+it('removes the markers of the contents beyond the citation cap and empties a section left without one', function (): void {
+    $markers = implode(' ', array_map(static fn (int $n): string => "[{$n}]", range(1, 10)));
+    $answer = analysisWriterAnswering([analysisWriterReply(
+        ['politica' => "Testo {$markers}", 'economia' => 'Altro [11] e [12].'],
+        'Confronto [12].',
+    )])->write('Domanda', 'en', [analysisEvidence('politica', range(1, 10)), analysisEvidence('economia', [11, 12])]);
+
+    expect($answer->citations)->toHaveCount(10)
+        ->and($answer->text)->toContain('[10]')
+        ->and($answer->text)->not->toContain('[11]')->not->toContain('[12]')
+        ->and($answer->text)->toContain("## Economia\n" . __('ai.analysis.no_content', [], 'en'))
+        ->and($answer->text)->toContain("## Comparison\n" . __('ai.analysis.no_comparison', [], 'en'));
+});
+
+it('reads grouped markers as single ones and drops the numbers that name no content', function (): void {
+    $answer = analysisWriterAnswering([analysisWriterReply(
+        ['politica' => 'Insieme [2, 1].', 'economia' => 'Senza spazio [1,3] e oltre [3, 7].'],
+        'Confronto [1 2].',
+    )])->write('Domanda', 'it', [analysisEvidence('politica', [1, 2, 3]), analysisEvidence('economia', [4, 5])]);
+
+    expect($answer->text)->toContain('Insieme [1] [2].')
+        ->and($answer->text)->toContain('Senza spazio [2] [3] e oltre [3].')
+        ->and($answer->text)->toContain('Confronto [2] [1].')
+        ->and($answer->text)->not->toContain('[7]')
+        ->and($answer->text)->not->toContain(__('ai.analysis.no_content', [], 'it'));
+});
+
+it('says no content supports the comparison when the comparison cites nothing', function (): void {
+    $answer = analysisWriterAnswering([analysisWriterReply(['politica' => 'Testo [1].'], 'Nessuna fonte.')])
+        ->write('Domanda', 'en', [analysisEvidence('politica', [1])]);
+
+    expect($answer->text)->toContain("## Comparison\n" . __('ai.analysis.no_comparison', [], 'en'))
+        ->and(mb_substr_count($answer->text, __('ai.analysis.no_content', [], 'en')))->toBe(0);
+});
+
+it('keeps the text under the output limit of the guardrails when it is lower than its own', function (mixed $limit, int $expected): void {
+    config()->set('ai.features.guardrails.in_app_max_output_length', $limit);
+    $long = str_repeat('Una frase lunga che cita [1]. ', 400);
+    $answer = analysisWriterAnswering([analysisWriterReply(['politica' => $long, 'economia' => $long], $long)])
+        ->write('Domanda', 'it', [analysisEvidence('politica', [1, 2]), analysisEvidence('economia', [3])]);
+
+    expect(mb_strlen($answer->text))->toBeLessThanOrEqual($expected)
+        ->and(mb_strlen($answer->text))->toBeGreaterThan($expected - 200)
+        ->and($answer->text)->toEndWith("- Politica: 2 contenuti\n- Economia: 1 contenuti");
+})->with([
+    'lower' => [3000, 3000],
+    'numeric string' => ['2500', 2500],
+    'higher' => [20000, 8000],
+    'not numeric' => ['many', 8000],
+    'not set' => [null, 8000],
+]);

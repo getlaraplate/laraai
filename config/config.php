@@ -287,8 +287,8 @@ return [
             // model writes; `results_per_perspective` and `min_per_perspective` the contents kept per
             // perspective and the count under which one more round runs; `perspective_anchor` and
             // `request_floor` the rerank thresholds against the perspective query and the original request;
-            // `timeout` the seconds of the planning call (0 means no limit). The model is the setting
-            // `features.analysis.model`.
+            // `timeout` the seconds each of its two model calls, the planner and the writer, may take
+            // (0 means no limit). The model is the setting `features.analysis.model`.
             'enabled' => false,
             'queries_per_perspective' => 3,
             'proposed_max' => 4,

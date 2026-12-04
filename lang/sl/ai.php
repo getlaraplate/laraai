@@ -10,6 +10,7 @@ return [
         'comparison' => 'Primerjava',
         'contents' => 'vsebin',
         'coverage' => 'Pokritost',
+        'no_comparison' => 'Nobena vsebina ne podpira primerjave perspektiv.',
         'no_content' => 'Za to perspektivo ni bila najdena nobena vsebina.',
         'proposed' => 'predlagano',
     ],

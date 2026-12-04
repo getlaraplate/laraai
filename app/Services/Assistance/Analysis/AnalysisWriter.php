@@ -16,8 +16,11 @@ use Throwable;
 /**
  * Writes the analysis from the contents found for each perspective with one structured call. The
  * contents are numbered across perspectives and reach the model as untrusted data; whatever the model
- * answered, a marker that names no content is removed and a section that cites nothing says it found no
- * content. A failed call is `null`, never an exception, so the caller answers normally.
+ * answered, a grouped marker such as `[1, 2]` is read as single ones, a marker that names no content is
+ * removed, and the markers left are renumbered in the order of the citations, so `[k]` in the text is the
+ * k-th citation; the markers of contents beyond the citation cap are removed. A section that cites
+ * nothing says it found no content. A failed call is `null`, never an exception, so the caller answers
+ * normally.
  */
 final readonly class AnalysisWriter
 {
@@ -27,7 +30,7 @@ final readonly class AnalysisWriter
     public const int MAX_RETRIES = 0;
 
     /**
-     * Characters of the answer text, as `AssistanceOutputPolicy` allows.
+     * Characters of the answer text at most; fewer when the in-app output limit of the guardrails is lower.
      */
     public const int MAX_TEXT_LENGTH = 8000;
 
@@ -77,6 +80,17 @@ final readonly class AnalysisWriter
     private static function seconds(mixed $value): float
     {
         return is_numeric($value) ? (float) $value : 20.0;
+    }
+
+    /**
+     * The characters the text may take: its own cap, or the in-app output limit of the guardrails when that
+     * is lower, so the answer passes `AssistanceOutputPolicy`.
+     */
+    private static function maxTextLength(): int
+    {
+        $limit = config('ai.features.guardrails.in_app_max_output_length');
+
+        return is_numeric($limit) ? max(0, min(self::MAX_TEXT_LENGTH, (int) $limit)) : self::MAX_TEXT_LENGTH;
     }
 
     /**
@@ -139,7 +153,6 @@ final readonly class AnalysisWriter
      */
     private function assemble(AnalysisAnswerData $output, string $locale, array $evidence, int $total): ?AnalysisAnswer
     {
-        $no_content = __('ai.analysis.no_content', [], $locale);
         $by_key = [];
 
         foreach ($output->sections as $section) {
@@ -147,21 +160,26 @@ final readonly class AnalysisWriter
         }
 
         $headings = [];
-        $bodies = [];
+        $texts = [];
+        $empty = [];
 
         foreach ($evidence as $item) {
             $perspective = $item->perspective;
             $headings[] = '## ' . $perspective->label . ($perspective->proposed ? ' (' . __('ai.analysis.proposed', [], $locale) . ')' : '');
-            $bodies[] = $this->body($by_key[$perspective->key] ?? '', $total, $no_content);
+            $texts[] = $by_key[$perspective->key] ?? '';
+            $empty[] = __('ai.analysis.no_content', [], $locale);
         }
 
         $headings[] = '## ' . __('ai.analysis.comparison', [], $locale);
-        $bodies[] = $this->body($output->comparison, $total, $no_content);
+        $texts[] = $output->comparison;
+        $empty[] = __('ai.analysis.no_comparison', [], $locale);
+
+        [$bodies, $cited] = $this->renumber($texts, $total, $empty);
 
         $coverage_heading = '## ' . __('ai.analysis.coverage', [], $locale);
         $coverage_text = $this->coverageText($evidence, $locale);
         $fixed = mb_strlen(implode("\n\n", [...$headings, $coverage_heading])) + count($headings) + mb_strlen($coverage_text) + 1 + 2 * count($headings);
-        $bodies = $this->shorten($bodies, max(0, self::MAX_TEXT_LENGTH - $fixed));
+        $bodies = $this->shorten($bodies, max(0, self::maxTextLength() - $fixed));
 
         $parts = [];
 
@@ -173,33 +191,60 @@ final readonly class AnalysisWriter
 
         return new AnalysisAnswer(
             text: implode("\n\n", $parts),
-            citations: $this->citations(implode("\n", $bodies), $evidence),
+            citations: $this->citations($cited, $evidence),
             coverage: $this->coverage($evidence),
         );
     }
 
     /**
-     * The text of a section with the markers that name no content removed; the sentence that says no
-     * content was found when none is left.
+     * The texts in the order they are shown, with grouped markers split, the markers that name no content
+     * removed and the others renumbered in order of first use; the markers beyond the citation cap are
+     * removed. A text left without a marker becomes its sentence of `$empty`.
+     *
+     * @param  list<string>  $texts
+     * @param  list<string>  $empty  the sentence of each text when it cites nothing
+     * @return array{0: list<string>, 1: list<int>} the bodies, and the content number of each citation in order
      */
-    private function body(string $text, int $total, string $no_content): string
+    private function renumber(array $texts, int $total, array $empty): array
     {
-        $valid = 0;
-        $text = (string) preg_replace_callback('/\s?\[(\d+)\]/u', static function (array $match) use ($total, &$valid): string {
-            $number = (int) $match[1];
+        $order = [];
+        $bodies = [];
 
-            if ($number < 1 || $number > $total) {
-                return '';
-            }
+        foreach ($texts as $index => $text) {
+            $kept = 0;
+            $text = (string) preg_replace_callback(
+                '/\[\s*\d+(?:\s*,\s*\d+|\s+\d+)+\s*\]/u',
+                static fn (array $match): string => implode(' ', array_map(
+                    static fn (string $number): string => '[' . $number . ']',
+                    preg_split('/[\s,\[\]]+/u', $match[0], -1, PREG_SPLIT_NO_EMPTY) ?: [],
+                )),
+                $text,
+            );
+            $text = (string) preg_replace_callback('/(\s?)\[(\d+)\]/u', static function (array $match) use ($total, &$order, &$kept): string {
+                $number = (int) $match[2];
 
-            $valid++;
+                if ($number < 1 || $number > $total) {
+                    return '';
+                }
 
-            return $match[0];
-        }, $text);
+                if (! isset($order[$number])) {
+                    if (count($order) === self::MAX_CITATIONS) {
+                        return '';
+                    }
 
-        $text = mb_trim($text);
+                    $order[$number] = count($order) + 1;
+                }
 
-        return $valid === 0 || $text === '' ? $no_content : $text;
+                $kept++;
+
+                return $match[1] . '[' . $order[$number] . ']';
+            }, $text);
+
+            $text = mb_trim($text);
+            $bodies[] = $kept === 0 || $text === '' ? $empty[$index] : $text;
+        }
+
+        return [$bodies, array_keys($order)];
     }
 
     /**
@@ -265,27 +310,18 @@ final readonly class AnalysisWriter
     }
 
     /**
-     * The contents the final text cites, in order of first use.
+     * The contents the text cites, in the order of their renumbered markers.
      *
+     * @param  list<int>  $cited  the content number of each citation, in order
      * @param  list<PerspectiveEvidence>  $evidence
      * @return list<array{kind: 'content', label: string, reference: string, excerpt: string}>
      */
-    private function citations(string $text, array $evidence): array
+    private function citations(array $cited, array $evidence): array
     {
         [$hits] = $this->number($evidence);
         $citations = [];
-        $seen = [];
 
-        preg_match_all('/\[(\d+)\]/u', $text, $matches);
-
-        foreach ($matches[1] as $match) {
-            $number = (int) $match;
-
-            if (isset($seen[$number]) || ! isset($hits[$number - 1])) {
-                continue;
-            }
-
-            $seen[$number] = true;
+        foreach ($cited as $number) {
             $hit = $hits[$number - 1];
             $citations[] = [
                 'kind' => 'content',
@@ -293,10 +329,6 @@ final readonly class AnalysisWriter
                 'reference' => $hit->canonicalReference,
                 'excerpt' => mb_substr($hit->excerpt, 0, self::CITATION_EXCERPT_LENGTH),
             ];
-
-            if (count($citations) === self::MAX_CITATIONS) {
-                break;
-            }
         }
 
         return $citations;

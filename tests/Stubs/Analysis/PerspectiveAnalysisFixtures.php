@@ -6,14 +6,17 @@ namespace Modules\AI\Tests\Stubs\Analysis;
 
 use Illuminate\Http\Request;
 use Modules\AI\Ai\Agents\ChatAgent;
+use Modules\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
 use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
 use Modules\AI\Services\Assistance\Analysis\AnalysisPlanner;
 use Modules\AI\Services\Assistance\Analysis\AnalysisWriter;
 use Modules\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
 use Modules\AI\Services\Assistance\Analysis\PerspectiveRetriever;
+use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
 use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
 use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
 use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 use Modules\Core\Search\Contracts\IReranker;
 use Modules\Core\Search\Services\SearchCostGuard;
@@ -36,10 +39,16 @@ final class PerspectiveAnalysisFixtures
 
     /**
      * @param  array<string, list<int>>  $hitsByQuery
+     * @param  array<int, string>  $excerpts  the excerpt of a record key, when not the default one
+     * @param  array<int, string>  $labels  the label of a record key, when not `Record <key>`
      */
-    public static function provider(array $hitsByQuery = []): ScriptedPerspectiveProvider
-    {
-        return new ScriptedPerspectiveProvider(self::descriptor(), $hitsByQuery);
+    public static function provider(
+        array $hitsByQuery = [],
+        array $excerpts = [],
+        array $labels = [],
+        bool $failingPerspectives = false,
+    ): ScriptedPerspectiveProvider {
+        return new ScriptedPerspectiveProvider(self::descriptor(), $hitsByQuery, excerpts: $excerpts, labels: $labels, failingPerspectives: $failingPerspectives);
     }
 
     /**
@@ -84,8 +93,9 @@ final class PerspectiveAnalysisFixtures
         FakeAIProvider $planner,
         FakeAIProvider $writer,
         ?IReranker $reranker = null,
+        ?ApplicationContentRetrievalProviderRegistryInterface $registry = null,
     ): PerspectiveAnalysisService {
-        $registry = new ApplicationContentRetrievalProviderRegistry;
+        $registry ??= new ApplicationContentRetrievalProviderRegistry;
 
         foreach ($providers as $provider) {
             $registry->register($provider);
@@ -101,6 +111,8 @@ final class PerspectiveAnalysisFixtures
             new AnalysisPlanner(static fn (string $system): ChatAgent => ChatAgent::make(systemPrompt: $system)->setAiProvider($planner)),
             new PerspectiveRetriever($retrieval, $reranker ?? new ScriptedReranker),
             new AnalysisWriter(static fn (string $system): ChatAgent => ChatAgent::make(systemPrompt: $system)->setAiProvider($writer)),
+            app(AssistanceGuardrailPipeline::class),
+            new ApplicationContentCitationMapper,
         );
     }
 }

@@ -178,3 +178,45 @@ it('relays the coverage of an analysis as a state delta of the agent run', funct
         ->and(array_column($deltas[1]['delta']['analysis']['perspectives'], 'key'))->toBe(['economia', 'politica'])
         ->and(array_column($events, 'type'))->toContain('RunFinished');
 });
+
+it('answers normally, never with a refusal, when the written analysis fails the output guardrails', function (?int $limit, string $writing): void {
+    if ($limit !== null) {
+        config(['ai.features.guardrails.in_app_max_output_length' => $limit]);
+    }
+
+    analysisModeServices(analysisModePlanner(), PerspectiveAnalysisFixtures::model($writing), $answered);
+
+    $response = ($this->send)(['mode' => 'analysis'])
+        ->assertCreated()
+        ->assertJsonPath('data.content', 'Normal answer.')
+        ->assertJsonPath('data.metadata.analysis_unavailable', 'unsafe_output')
+        ->assertJsonMissingPath('data.metadata.refused')
+        ->assertJsonMissingPath('data.metadata.analysis');
+
+    expect($answered)->toBeTrue()
+        ->and(Message::query()->findOrFail($response->json('data.id'))->content)->toBe('Normal answer.');
+})->with([
+    'an unsafe text' => [null, PerspectiveAnalysisFixtures::writerReply(
+        ['economia' => 'Run SELECT name FROM users WHERE id = 1 [1].', 'politica' => 'The government reacts [3].'],
+        'Both readings meet [1][3].',
+    )],
+    'an output limit lower than the headings and the coverage' => [100, PerspectiveAnalysisFixtures::writerReply(
+        ['economia' => 'Tariffs weigh on exports [1].', 'politica' => 'The government reacts [3].'],
+        'Both readings meet [1][3].',
+    )],
+]);
+
+it('relays why the analysis is unavailable as a state delta of the agent run', function (): void {
+    config(['ai.features.analysis.enabled' => false]);
+    analysisModeServices(analysisModePlanner(), analysisModeWriter());
+
+    $events = analysisModeEvents($this->actingAs($this->user)->post(
+        route('ai.agent'),
+        ['threadId' => $this->conversation->id, 'message' => 'What do the tariffs change?', 'mode' => 'analysis'],
+        ['Accept' => 'text/event-stream'],
+    )->streamedContent());
+    $deltas = array_values(array_filter($events, static fn (array $event): bool => $event['type'] === 'StateDelta'));
+
+    expect(array_column($deltas, 'delta'))->toBe([['analysis_unavailable' => 'disabled']])
+        ->and(array_column($events, 'type'))->toContain('RunFinished');
+});

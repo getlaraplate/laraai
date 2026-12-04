@@ -106,6 +106,12 @@ final readonly class AssistAgentService
             yield AgentEvent::stateDelta(['analysis' => $analysis]);
         }
 
+        $analysis_unavailable = $reply->metadata['analysis_unavailable'] ?? null;
+
+        if (is_string($analysis_unavailable)) {
+            yield AgentEvent::stateDelta(['analysis_unavailable' => $analysis_unavailable]);
+        }
+
         foreach ($proposals as $proposal) {
             yield AgentEvent::proposal($proposal);
         }

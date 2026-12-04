@@ -68,7 +68,7 @@ class AIDatabaseSeeder extends Seeder
             self::setting('features.analysis.min_per_perspective', 3, SettingTypeEnum::Integer, 'ai', 'Contents below which a perspective gets one more search round with queries from the entities already found'),
             self::setting('features.analysis.perspective_anchor', 0.5, SettingTypeEnum::Float, 'ai', 'Minimum rerank score of a content against the perspective query that found it'),
             self::setting('features.analysis.request_floor', 0.2, SettingTypeEnum::Float, 'ai', 'Minimum rerank score of a content against the original request'),
-            self::setting('features.analysis.timeout', 20.0, SettingTypeEnum::Float, 'ai', 'Seconds the call that plans an analysis may take before the question is answered normally (0 = no limit)'),
+            self::setting('features.analysis.timeout', 20.0, SettingTypeEnum::Float, 'ai', 'Seconds each model call of an analysis, the planner and the writer, may take before the question is answered normally (0 = no limit)'),
             self::setting('features.rag.judge.enabled', false, SettingTypeEnum::Boolean, 'ai', 'Let a model judge which retrieved documentation answers the question before the assistant answers. A model smaller than a mid-size instruction-tuned one usually judges worse: compare on and off with test:ai:evaluate-documentation first'),
             self::setting('features.rag.judge.max_rounds', 3, SettingTypeEnum::Integer, 'ai', 'Rounds of the relevance judge: each round after the first searches again with the query the judge proposes'),
             self::setting('features.rag.judge.min_sources', 3, SettingTypeEnum::Integer, 'ai', 'Relevant documents after which the relevance judge stops searching again'),

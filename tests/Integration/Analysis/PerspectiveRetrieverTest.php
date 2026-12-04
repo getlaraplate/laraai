@@ -230,8 +230,27 @@ it('records the degradation when the first round is short and the floor cannot a
         new PlannedPerspective('economia', 'Economia', false, ['dazi']),
     ));
 
-    expect($result[0]->degraded)->toBe(['analysis_unanchored']);
+    expect($result[0]->degraded)->toBe(['analysis_unanchored'])
+        ->and($result[0]->rounds)->toBe($configured ? 2 : 1);
 })->with([[false, false], [true, true]]);
+
+it('skips the coverage round with no rerank server, which would only repeat the first query', function (): void {
+    config()->set('ai.servers.rerank.url', '');
+    $retriever = perspectiveRetriever(
+        ['dazi' => [1], 'dazi+Acme' => [1, 5, 6]],
+        new ScriptedReranker,
+        entities: [new EvidenceEntity('Acme', 'organizations', 4)],
+    );
+
+    $result = $retriever->retrieve($this->request, 'core.users', 'Q', 'en', perspectivePlan(
+        new PlannedPerspective('economia', 'Economia', false, ['dazi']),
+    ));
+
+    expect($this->provider->calls)->toHaveCount(1)
+        ->and($this->provider->entityCalls)->toBe([])
+        ->and($result[0]->rounds)->toBe(1)
+        ->and(array_map(static fn ($hit): int|string => $hit->recordKey, $result[0]->hits))->toBe([1]);
+});
 
 it('skips the entities call when no contents were found yet', function (): void {
     $retriever = perspectiveRetriever(['dazi' => []], new ScriptedReranker, entities: [new EvidenceEntity('Acme', 'organizations', 4)]);

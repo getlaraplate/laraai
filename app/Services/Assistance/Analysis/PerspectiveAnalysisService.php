@@ -8,19 +8,32 @@ use function ai_config_bool;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Modules\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
 use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
+use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use Modules\AI\Services\Assistance\AssistantAccessContext;
+use Modules\AI\Services\Assistance\AssistantPromptContext;
 use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
 use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
 use Modules\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
+use Modules\Core\ApplicationContent\Data\AnalysisPerspective;
+use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
+use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
 use Modules\Core\Search\Services\SearchCostGuard;
 use Throwable;
 
 /**
  * Answers a question by perspectives over the one content source the content tool would choose for it:
- * plan the perspectives, retrieve the contents of each, write the answer. Whatever stops it is a reason
- * string, never an exception, so the turn answers normally and says why. One analysis counts as one
- * `deep` search of the person.
+ * plan the perspectives, retrieve the contents of each, write the answer. Every content found passes the
+ * context guardrails as the content tool's result does before the model reads it, and a content they
+ * refuse is dropped. Whatever stops it is a reason string, never an exception, so the turn answers
+ * normally and says why. One analysis counts as one `deep` search of the person.
+ *
+ * The reasons: `disabled` (the setting is off), `rate_limited` (no `deep` search left, or the allowance
+ * could not be read), `source_unavailable` (no source the person may read supports it, or choosing it
+ * failed), `planner_failed`, `no_evidence` (no perspective kept a content), `writer_failed`, and
+ * `unsafe_output`, which the caller gives when the written analysis fails the output or citation
+ * guardrails.
  */
 final readonly class PerspectiveAnalysisService
 {
@@ -36,6 +49,13 @@ final readonly class PerspectiveAnalysisService
 
     public const string WRITER_FAILED = 'writer_failed';
 
+    /**
+     * The written analysis failed the guardrails of the answer; given by the caller that validates it.
+     */
+    public const string UNSAFE_OUTPUT = 'unsafe_output';
+
+    private const string POLICY_VERSION = 'perspective-analysis-v1';
+
     public function __construct(
         private ApplicationContentToolProvider $sources,
         private ApplicationContentRetrievalProviderRegistryInterface $providers,
@@ -44,6 +64,8 @@ final readonly class PerspectiveAnalysisService
         private AnalysisPlanner $planner,
         private PerspectiveRetriever $retriever,
         private AnalysisWriter $writer,
+        private AssistanceGuardrailPipeline $guardrails,
+        private ApplicationContentCitationMapper $citations,
     ) {}
 
     /**
@@ -55,34 +77,32 @@ final readonly class PerspectiveAnalysisService
             return self::DISABLED;
         }
 
-        if (! $this->costGuard->allowsDeep($this->person($request, $access))) {
+        try {
+            $allowed = $this->costGuard->allowsDeep($this->person($request, $access));
+        } catch (Throwable $exception) {
+            report($exception);
+
             return self::RATE_LIMITED;
         }
 
-        $source = $this->sources->selectSource($access, $question);
+        if (! $allowed) {
+            return self::RATE_LIMITED;
+        }
 
-        if ($source === null || ! $this->providers->providerFor($source) instanceof ProvidesVariantRetrieval) {
+        $selected = $this->selectSource($access, $question);
+
+        if (! is_array($selected)) {
             return self::SOURCE_UNAVAILABLE;
         }
 
-        try {
-            $configured = $this->retrieval->analysisPerspectives($source);
-        } catch (Throwable $exception) {
-            Log::warning('Analysis perspectives unavailable; the question is answered normally', [
-                'source' => $source,
-                'exception' => $exception::class,
-            ]);
-
-            return self::SOURCE_UNAVAILABLE;
-        }
-
+        [$source, $configured] = $selected;
         $plan = $this->planner->plan($question, $access->locale, $configured);
 
         if (! $plan instanceof AnalysisPlan) {
             return self::PLANNER_FAILED;
         }
 
-        $evidence = $this->retriever->retrieve($request, $source, $question, $access->locale, $plan);
+        $evidence = $this->screened($this->retriever->retrieve($request, $source, $question, $access->locale, $plan));
 
         if (! array_any($evidence, static fn (PerspectiveEvidence $perspective): bool => $perspective->hits !== [])) {
             return self::NO_EVIDENCE;
@@ -95,6 +115,81 @@ final readonly class PerspectiveAnalysisService
         }
 
         return new AnalysisAnswer($answer->text, $answer->citations, $answer->coverage, $this->degraded($evidence));
+    }
+
+    /**
+     * The source the content tool would choose and the perspectives it declares; null when there is none
+     * that retrieves with variants, or choosing it failed.
+     *
+     * @return array{0: string, 1: list<AnalysisPerspective>}|null
+     */
+    private function selectSource(AssistantAccessContext $access, string $question): ?array
+    {
+        try {
+            $source = $this->sources->selectSource($access, $question);
+
+            if ($source === null || ! $this->providers->providerFor($source) instanceof ProvidesVariantRetrieval) {
+                return null;
+            }
+
+            return [$source, $this->retrieval->analysisPerspectives($source)];
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    /**
+     * The evidence with the contents the context guardrails refuse dropped: each content is checked as the
+     * citation and the result the content tool would give the model for it.
+     *
+     * @param  list<PerspectiveEvidence>  $evidence
+     * @return list<PerspectiveEvidence>
+     */
+    private function screened(array $evidence): array
+    {
+        $safe = [];
+        $screened = [];
+
+        foreach ($evidence as $item) {
+            $hits = [];
+
+            foreach ($item->hits as $hit) {
+                $safe[$hit->id] ??= $this->isSafe($hit);
+
+                if ($safe[$hit->id]) {
+                    $hits[] = $hit;
+                }
+            }
+
+            $screened[] = new PerspectiveEvidence($item->perspective, $hits, $item->rounds, $item->degraded);
+        }
+
+        return $screened;
+    }
+
+    private function isSafe(ApplicationContentHit $hit): bool
+    {
+        $result = new ApplicationContentResult($hit->source, [$hit], $hit->strategy, false);
+
+        try {
+            $this->guardrails->validateContext(new AssistantPromptContext(
+                policyVersion: self::POLICY_VERSION,
+                presentationPreferences: [],
+                safeCitations: $this->citations->citationsFor($result),
+                authorizedResults: $this->citations->resultsFor($result),
+            ));
+
+            return true;
+        } catch (Throwable $exception) {
+            Log::notice('Analysis content dropped by the context guardrails', [
+                'source' => $hit->source,
+                'exception' => $exception::class,
+            ]);
+
+            return false;
+        }
     }
 
     /**

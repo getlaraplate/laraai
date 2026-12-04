@@ -111,7 +111,8 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
 
     /**
      * In `AssistantMode::Analysis` the turn answers by perspectives ({@see PerspectiveAnalysisService}); when the
-     * analysis cannot answer, the turn answers normally and its metadata says why under `analysis_unavailable`.
+     * analysis cannot answer, or its answer fails the guardrails (`unsafe_output`), the turn answers normally and
+     * its metadata says why under `analysis_unavailable`.
      *
      * @param  array<string, mixed>|null  $request_context
      * @param  (Closure(string, string): void)|null  $progress  told where the run is, with the words of {@see RunProgress}
@@ -148,7 +149,13 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
                 : null;
 
             if ($analysis instanceof AnalysisAnswer) {
-                return $this->answerByPerspectives($conversation, $turn, $input, $request_context, $analysis, $progress);
+                $validated = $this->validatedAnalysis($analysis);
+
+                if ($validated !== null) {
+                    return $this->answerByPerspectives($conversation, $turn, $input, $request_context, $analysis, $validated, $progress);
+                }
+
+                $analysis = PerspectiveAnalysisService::UNSAFE_OUTPUT;
             }
 
             $scope = $this->scope_resolver->resolve($access->profile, $module_context?->module);
@@ -725,10 +732,38 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
     }
 
     /**
-     * Stores the analysis as the reply of the turn: validated like every answer, with the contents it cites
-     * and its coverage. It runs no tool, so it proposes nothing and waits for no decision.
+     * The text and the citations of the analysis, validated like every answer; null when a guardrail refuses
+     * them, so the turn answers normally instead of refusing.
+     *
+     * @return array{0: string, 1: list<array<string, mixed>>}|null
+     */
+    private function validatedAnalysis(AnalysisAnswer $analysis): ?array
+    {
+        try {
+            return [
+                $this->guardrails->validateOutput($analysis->text),
+                $this->guardrails->validateContext(new AssistantPromptContext(
+                    policyVersion: 'perspective-analysis-v1',
+                    presentationPreferences: [],
+                    safeCitations: $analysis->citations,
+                    authorizedResults: [],
+                ))->safeCitations,
+            ];
+        } catch (AssistancePolicyViolationException $exception) {
+            Log::notice('Analysis answer refused by the guardrails; the question is answered normally', [
+                'reason_code' => $exception->reasonCode,
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Stores the analysis as the reply of the turn, with the contents it cites and its coverage. It runs no
+     * tool, so it proposes nothing and waits for no decision.
      *
      * @param  array<string, mixed>|null  $request_context
+     * @param  array{0: string, 1: list<array<string, mixed>>}  $validated  the text and the citations, validated
      * @param  (Closure(string, string): void)|null  $progress
      */
     private function answerByPerspectives(
@@ -737,6 +772,7 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
         string $input,
         ?array $request_context,
         AnalysisAnswer $analysis,
+        array $validated,
         ?Closure $progress,
     ): Message {
         $this->report($progress, RunProgress::FINISHED, RunProgress::STEP_RETRIEVE);
@@ -744,13 +780,7 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
         $this->report($progress, RunProgress::FINISHED, RunProgress::STEP_ANSWER);
         $this->report($progress, RunProgress::STARTED, RunProgress::STEP_VALIDATE);
 
-        $output = $this->guardrails->validateOutput($analysis->text);
-        $citations = $this->guardrails->validateContext(new AssistantPromptContext(
-            policyVersion: 'perspective-analysis-v1',
-            presentationPreferences: [],
-            safeCitations: $analysis->citations,
-            authorizedResults: [],
-        ))->safeCitations;
+        [$output, $citations] = $validated;
 
         $conversation->addMessage('user', $input, $this->presentationPreferences($request_context));
         $reply = $conversation->addMessage('assistant', $output, [

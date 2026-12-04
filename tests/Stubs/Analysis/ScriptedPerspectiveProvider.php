@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Tests\Stubs\Analysis;
 
 use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Modules\Core\ApplicationContent\Contracts\ProvidesAnalysisPerspectives;
 use Modules\Core\ApplicationContent\Contracts\ProvidesEvidenceEntities;
 use Modules\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
 use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
@@ -17,9 +18,10 @@ use Modules\Core\Search\DTOs\VariantFusionOptions;
 use RuntimeException;
 
 /**
- * A provider with scripted hits per query text that records every variant retrieval and entity call.
+ * A provider with scripted hits per query text that records every variant retrieval and entity call. A
+ * record may carry its own excerpt and label; the perspectives it declares are none, or a failure.
  */
-final class ScriptedPerspectiveProvider implements ApplicationContentRetrievalProviderInterface, ProvidesEvidenceEntities, ProvidesVariantRetrieval
+final class ScriptedPerspectiveProvider implements ApplicationContentRetrievalProviderInterface, ProvidesAnalysisPerspectives, ProvidesEvidenceEntities, ProvidesVariantRetrieval
 {
     /**
      * @var list<array{query: string, variants: list<\Modules\Core\Search\DTOs\QueryVariant>, options: VariantFusionOptions}>
@@ -35,15 +37,20 @@ final class ScriptedPerspectiveProvider implements ApplicationContentRetrievalPr
      * @param  array<string, list<int>>  $hitsByQuery  record keys returned for a query text
      * @param  list<string>  $failingQueries
      * @param  list<EvidenceEntity>  $entities
+     * @param  array<int, string>  $excerpts  the excerpt of a record key, when not the default one
+     * @param  array<int, string>  $labels  the label of a record key, when not `Record <key>`
      */
     public function __construct(
         private readonly ApplicationContentSourceDescriptor $source,
         private readonly array $hitsByQuery = [],
         private readonly array $failingQueries = [],
         private readonly array $entities = [],
+        private readonly array $excerpts = [],
+        private readonly array $labels = [],
+        private readonly bool $failingPerspectives = false,
     ) {}
 
-    public static function hit(int $key, string $excerpt = 'Visible application information.'): ApplicationContentHit
+    public static function hit(int $key, string $excerpt = 'Visible application information.', ?string $label = null): ApplicationContentHit
     {
         return new ApplicationContentHit(
             'content-' . $key,
@@ -52,7 +59,7 @@ final class ScriptedPerspectiveProvider implements ApplicationContentRetrievalPr
             'users',
             $key,
             $excerpt,
-            'Record ' . $key,
+            $label ?? 'Record ' . $key,
             '/app/core/users/' . $key,
             'en',
             'lexical',
@@ -87,7 +94,19 @@ final class ScriptedPerspectiveProvider implements ApplicationContentRetrievalPr
         $key = $variants === [] ? $query->query : $query->query . '+' . implode('+', array_map(static fn ($variant): string => $variant->query, $variants));
         $keys = $this->hitsByQuery[$key] ?? $this->hitsByQuery[$query->query] ?? [];
 
-        return new ApplicationContentResult($query->source, array_map(self::hit(...), array_slice($keys, 0, $query->limit)), 'lexical', false);
+        return new ApplicationContentResult($query->source, array_map(
+            fn (int $record): ApplicationContentHit => self::hit($record, $this->excerpts[$record] ?? 'Visible application information.', $this->labels[$record] ?? null),
+            array_slice($keys, 0, $query->limit),
+        ), 'lexical', false);
+    }
+
+    public function analysisPerspectives(): array
+    {
+        if ($this->failingPerspectives) {
+            throw new RuntimeException('scripted perspectives failure');
+        }
+
+        return [];
     }
 
     public function evidenceEntities(array $recordKeys, string $locale, ApplicationContentAuthorization $authorization): array

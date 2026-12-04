@@ -20,7 +20,9 @@ use Throwable;
  * the ones that pass a floor against the person's question, and runs one more round for a perspective
  * with too few contents, with the most frequent entities of everything found so far. A perspective whose
  * retrieval fails stays empty and the others go on. With no rerank server, or a reranker that fails, no
- * floor is applied and the perspective records `analysis_unanchored`.
+ * floor is applied and the perspective records `analysis_unanchored`. With no rerank server the coverage
+ * round does not run either: the retrieval drops the variants it cannot anchor, so the round would only
+ * repeat the first query.
  */
 final readonly class PerspectiveRetriever
 {
@@ -104,7 +106,7 @@ final readonly class PerspectiveRetriever
         [$hits, $anchored] = $this->applyFloor($question, $hits);
         $rounds = 1;
 
-        if (count($hits) < max(0, self::integer('min_per_perspective', 3))) {
+        if (count($hits) < max(0, self::integer('min_per_perspective', 3)) && new AiServers()->rerank()->isConfigured()) {
             $extra = $this->coverageRound($request, $source, $question, $locale, $perspective, $first, $hits, $found, $options, $limit, $anchored);
 
             if ($extra !== null) {
