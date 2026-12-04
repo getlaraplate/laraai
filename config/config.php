@@ -280,6 +280,24 @@ return [
             'enabled' => true,
             'timeout' => 10.0,
         ],
+        'analysis' => [
+            // The settings `features.analysis.*`, the analysis of a question by perspectives in the in-app
+            // assistant; these are the defaults until they are seeded. `enabled` is its own switch, apart
+            // from search orchestration. `queries_per_perspective` and `proposed_max` bound the plan the
+            // model writes; `results_per_perspective` and `min_per_perspective` the contents kept per
+            // perspective and the count under which one more round runs; `perspective_anchor` and
+            // `request_floor` the rerank thresholds against the perspective query and the original request;
+            // `timeout` the seconds of the planning call (0 means no limit). The model is the setting
+            // `features.analysis.model`.
+            'enabled' => false,
+            'queries_per_perspective' => 3,
+            'proposed_max' => 4,
+            'results_per_perspective' => 8,
+            'min_per_perspective' => 3,
+            'perspective_anchor' => 0.5,
+            'request_floor' => 0.2,
+            'timeout' => 20.0,
+        ],
         'rag' => [
             // The optional relevance judge between documentation retrieval and the answer of the in-app
             // assistant (RelevanceJudgeStage). `enabled`, `max_rounds`, `min_sources` and `excerpt_chars`

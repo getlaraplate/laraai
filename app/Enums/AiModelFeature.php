@@ -14,6 +14,7 @@ enum AiModelFeature: string
     case TextGeneration = 'text_generation';
     case Moderation = 'moderation';
     case SearchOrchestration = 'search_orchestration';
+    case Analysis = 'analysis';
     case Translation = 'translation';
     case Faq = 'faq';
     case RelevanceJudge = 'relevance_judge';
@@ -51,6 +52,7 @@ enum AiModelFeature: string
             self::TextGeneration => 'features.text_generation.model',
             self::Moderation => 'features.moderation.model',
             self::SearchOrchestration => 'features.search_orchestration.model',
+            self::Analysis => 'features.analysis.model',
             self::Translation => 'features.translation.model',
             self::Faq => 'features.faq.model',
             self::RelevanceJudge => 'features.rag.judge.model',
@@ -68,6 +70,7 @@ enum AiModelFeature: string
             self::TextGeneration => 'AI model used for one-shot text generation (provider:model)',
             self::Moderation => 'AI model used for moderation (provider:model)',
             self::SearchOrchestration => 'AI model used for search orchestration (provider:model)',
+            self::Analysis => 'AI model that plans an analysis by perspectives (provider:model)',
             self::Translation => 'Translation provider: deepl, or an AI model (provider:model)',
             self::Faq => 'AI model used for FAQ answers (provider:model)',
             self::RelevanceJudge => 'AI model that judges which retrieved documentation answers the question (provider:model)',

@@ -6,6 +6,7 @@ use Modules\AI\Ai\Agents\ChatAgent;
 use Modules\AI\Ai\Agents\DocumentationAgent;
 use Modules\AI\Ai\Providers\ProviderFactory;
 use Modules\AI\Listeners\HandleAiTextGenerationListener;
+use Modules\AI\Services\Assistance\Analysis\AnalysisPlanner;
 use Modules\AI\Services\ContextualSuggestionService;
 use Modules\AI\Services\LlmSearchService;
 use Modules\AI\Services\MemoryService;
@@ -42,6 +43,7 @@ it('builds every chat-family agent on its own feature choice', function (): void
     config()->set('ai.features.text_generation.model', 'ollama:text-model');
     config()->set('ai.features.moderation.model', 'ollama:moderation-model');
     config()->set('ai.features.search_orchestration.model', 'ollama:search-model');
+    config()->set('ai.features.analysis.model', 'ollama:analysis-model');
     config()->set('ai.features.contextual_suggestions.model', 'ollama:suggestion-model');
     config()->set('ai.features.chat.summary.model', 'ollama:summary-model');
 
@@ -55,6 +57,7 @@ it('builds every chat-family agent on its own feature choice', function (): void
         ->and(wiredAgent(invokeWiring(new HandleAiTextGenerationListener(), 'makeChatAgent')))->toBe(['ollama', 'text-model'])
         ->and(wiredAgent(invokeWiring(new ModerationService, 'createAgent', $request)))->toBe(['ollama', 'moderation-model'])
         ->and(wiredAgent(invokeWiring(new LlmSearchService(), 'createAgent', 'prompt')))->toBe(['ollama', 'search-model'])
+        ->and(wiredAgent(invokeWiring(new AnalysisPlanner, 'createAgent', 'prompt')))->toBe(['ollama', 'analysis-model'])
         ->and(wiredAgent(invokeWiring(new ContextualSuggestionService(), 'makeChatAgent')))->toBe(['ollama', 'suggestion-model'])
         ->and(wiredAgent(invokeWiring(new MemoryService(), 'makeChatAgent', 'prompt')))->toBe(['ollama', 'summary-model']);
 });
