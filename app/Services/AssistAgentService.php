@@ -8,6 +8,7 @@ use Fiber;
 use Generator;
 use Illuminate\Support\Str;
 use LogicException;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Models\Conversation;
 use Modules\AI\Models\Message;
 use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
@@ -31,13 +32,19 @@ final readonly class AssistAgentService
 
     /**
      * The proposals and then the objects of the message follow it, one event each. Only a proposal waits
-     * for the user, so only a proposal interrupts the run: an object is shown, never confirmed.
+     * for the user, so only a proposal interrupts the run: an object is shown, never confirmed. The coverage of
+     * an answer by perspectives follows the citations as a state delta of its own.
      *
      * @param  array<string, mixed>|null  $context
      * @return Generator<int, array{type: string, ...<string, mixed>}>
      */
-    public function events(Conversation $conversation, User $user, string $message, ?array $context = null): Generator
-    {
+    public function events(
+        Conversation $conversation,
+        User $user,
+        string $message,
+        ?array $context = null,
+        AssistantMode $mode = AssistantMode::Chat,
+    ): Generator {
         $run_id = (string) Str::uuid();
 
         yield AgentEvent::runStarted($conversation->id, $run_id);
@@ -52,7 +59,7 @@ final readonly class AssistAgentService
 
             Fiber::suspend([$kind, $detail]);
         };
-        $fiber = new Fiber(fn (): Message => $this->assistance->respond($conversation, $user, $message, $context, $progress_callback));
+        $fiber = new Fiber(fn (): Message => $this->assistance->respond($conversation, $user, $message, $context, $progress_callback, $mode));
 
         try {
             $progress = $fiber->start();
@@ -91,6 +98,12 @@ final readonly class AssistAgentService
 
         if ($citations !== []) {
             yield AgentEvent::stateDelta(['citations' => $citations]);
+        }
+
+        $analysis = $reply->metadata['analysis'] ?? null;
+
+        if (is_array($analysis)) {
+            yield AgentEvent::stateDelta(['analysis' => $analysis]);
         }
 
         foreach ($proposals as $proposal) {

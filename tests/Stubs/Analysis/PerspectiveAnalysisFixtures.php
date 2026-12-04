@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\AI\Tests\Stubs\Analysis;
+
+use Illuminate\Http\Request;
+use Modules\AI\Ai\Agents\ChatAgent;
+use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
+use Modules\AI\Services\Assistance\Analysis\AnalysisPlanner;
+use Modules\AI\Services\Assistance\Analysis\AnalysisWriter;
+use Modules\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
+use Modules\AI\Services\Assistance\Analysis\PerspectiveRetriever;
+use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
+use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
+use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Modules\Core\Search\Contracts\IReranker;
+use Modules\Core\Search\Services\SearchCostGuard;
+use Modules\Core\Services\AclResolverService;
+use Modules\Core\Services\Authorization\AuthorizationService;
+use NeuronAI\Chat\Messages\AssistantMessage;
+use NeuronAI\Testing\FakeAIProvider;
+
+/**
+ * The analysis service with its real collaborators over scripted seams: the sources are the given
+ * providers behind the real retrieval service and the real source choice of the content tool, and the
+ * planner and the writer answer through Neuron's fake provider.
+ */
+final class PerspectiveAnalysisFixtures
+{
+    public static function descriptor(): ApplicationContentSourceDescriptor
+    {
+        return new ApplicationContentSourceDescriptor('core.users', 'core', 'users', ['en'], ['lexical'], ['user_help']);
+    }
+
+    /**
+     * @param  array<string, list<int>>  $hitsByQuery
+     */
+    public static function provider(array $hitsByQuery = []): ScriptedPerspectiveProvider
+    {
+        return new ScriptedPerspectiveProvider(self::descriptor(), $hitsByQuery);
+    }
+
+    /**
+     * A model answering with the given replies, in order; with none, it fails like a provider that is down.
+     */
+    public static function model(string ...$replies): FakeAIProvider
+    {
+        return new FakeAIProvider(...array_map(static fn (string $reply): AssistantMessage => new AssistantMessage($reply), array_values($replies)));
+    }
+
+    /**
+     * @param  list<array{key: string, label?: string, queries: list<string>}>  $perspectives
+     */
+    public static function planReply(array $perspectives): string
+    {
+        return json_encode(['perspectives' => array_map(
+            static fn (array $perspective): array => ['label' => $perspective['label'] ?? ucfirst($perspective['key']), ...$perspective],
+            $perspectives,
+        )], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param  array<string, string>  $sections  perspective key => text
+     */
+    public static function writerReply(array $sections, string $comparison): string
+    {
+        $entries = [];
+
+        foreach ($sections as $key => $text) {
+            $entries[] = ['key' => $key, 'text' => $text];
+        }
+
+        return json_encode(['sections' => $entries, 'comparison' => $comparison], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param  list<ApplicationContentRetrievalProviderInterface>  $providers
+     */
+    public static function service(
+        Request $request,
+        array $providers,
+        FakeAIProvider $planner,
+        FakeAIProvider $writer,
+        ?IReranker $reranker = null,
+    ): PerspectiveAnalysisService {
+        $registry = new ApplicationContentRetrievalProviderRegistry;
+
+        foreach ($providers as $provider) {
+            $registry->register($provider);
+        }
+
+        $retrieval = new ApplicationContentRetrievalService($registry, new AuthorizationService(new AclResolverService));
+
+        return new PerspectiveAnalysisService(
+            app()->make(ApplicationContentToolProvider::class, ['providers' => $registry, 'retrieval' => $retrieval, 'request' => $request]),
+            $registry,
+            $retrieval,
+            new SearchCostGuard,
+            new AnalysisPlanner(static fn (string $system): ChatAgent => ChatAgent::make(systemPrompt: $system)->setAiProvider($planner)),
+            new PerspectiveRetriever($retrieval, $reranker ?? new ScriptedReranker),
+            new AnalysisWriter(static fn (string $system): ChatAgent => ChatAgent::make(systemPrompt: $system)->setAiProvider($writer)),
+        );
+    }
+}

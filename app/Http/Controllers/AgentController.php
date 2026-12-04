@@ -45,9 +45,10 @@ final class AgentController extends Controller
         $validated = $request->validated();
         $context = is_array($validated['context'] ?? null) ? array_filter($validated['context'], is_string(...), ARRAY_FILTER_USE_KEY) : null;
         $message = $request->string('message')->value();
+        $mode = $request->assistantMode();
 
-        return response()->eventStream(function () use ($agent, $conversation, $user, $message, $context) {
-            foreach ($agent->events($conversation, $user, $message, $context) as $event) {
+        return response()->eventStream(function () use ($agent, $conversation, $user, $message, $context, $mode) {
+            foreach ($agent->events($conversation, $user, $message, $context, $mode) as $event) {
                 yield new StreamedEvent(event: $event['type'], data: $event);
             }
         }, endStreamWith: null);

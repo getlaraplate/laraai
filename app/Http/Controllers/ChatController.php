@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Modules\AI\Contracts\IChatService;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Http\Requests\InsertConversationRequest;
 use Modules\AI\Http\Requests\ListConversationsRequest;
 use Modules\AI\Http\Requests\ListMessagesRequest;
@@ -157,13 +158,23 @@ final class ChatController extends Controller
         $this->authorizeInAppAssistantAccess($conversation);
 
         $validated = $request->validated();
+        $user_input = $this->requiredString($validated, 'message');
+        $mode = $request->assistantMode();
 
-        $message = $this->inAppAssistance->respond(
-            conversation: $conversation,
-            authenticated_user: $this->authenticatedUser(),
-            user_input: $this->requiredString($validated, 'message'),
-            request_context: $this->optionalArray($validated, 'context'),
-        );
+        $message = $mode === AssistantMode::Chat
+            ? $this->inAppAssistance->respond(
+                conversation: $conversation,
+                authenticated_user: $this->authenticatedUser(),
+                user_input: $user_input,
+                request_context: $this->optionalArray($validated, 'context'),
+            )
+            : $this->inAppAssistance->respond(
+                conversation: $conversation,
+                authenticated_user: $this->authenticatedUser(),
+                user_input: $user_input,
+                request_context: $this->optionalArray($validated, 'context'),
+                mode: $mode,
+            );
 
         return new ResponseBuilder($request)
             ->setData([

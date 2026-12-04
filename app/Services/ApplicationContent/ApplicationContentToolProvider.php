@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Modules\AI\Enums\AssistantProfile;
 use Modules\AI\Enums\AssistantTenantScope;
 use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
+use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
 use Modules\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
 use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use Modules\AI\Services\Assistance\AssistantAccessContext;
@@ -68,13 +69,12 @@ final readonly class ApplicationContentToolProvider implements ContextualToolPro
             $explicitSourceIntent,
         );
         $this->citations->recordRoutingDecision($decision);
+        $selected_source = $this->selected($decision);
 
-        if ($decision->status !== ApplicationContentRoutingStatus::Selected
-            || $decision->selectedSource === null) {
+        if ($selected_source === null) {
             return [];
         }
 
-        $selected_source = $decision->selectedSource;
         $selected_descriptor = collect($descriptors)->first(
             static fn (ApplicationContentSourceDescriptor $descriptor): bool => $descriptor->source === $selected_source,
         );
@@ -126,6 +126,18 @@ final readonly class ApplicationContentToolProvider implements ContextualToolPro
                 mixed $limit = null,
             ): array => $this->invoke($context, $selected_source, $source, $query, $locale, $limit),
         )];
+    }
+
+    /**
+     * The one source the person may read that the router chooses for the question, as the content tool
+     * would offer it; null when the person may read none or the router cannot choose. Nothing is recorded
+     * for the turn.
+     */
+    public function selectSource(AssistantAccessContext $context, string $userQuery): ?string
+    {
+        $descriptors = $this->authorizedDescriptors($context);
+
+        return $descriptors === [] ? null : $this->selected($this->router->route($userQuery, $descriptors));
     }
 
     /**
@@ -212,6 +224,11 @@ final readonly class ApplicationContentToolProvider implements ContextualToolPro
                 && in_array($context->locale, $descriptor->supportedLocales, true)
                 && $this->authorization->checkPermission($this->request, $descriptor->entity, 'select'),
         ));
+    }
+
+    private function selected(ApplicationContentRoutingDecision $decision): ?string
+    {
+        return $decision->status === ApplicationContentRoutingStatus::Selected ? $decision->selectedSource : null;
     }
 
     private function moduleEnabled(ApplicationContentSourceDescriptor $descriptor): bool

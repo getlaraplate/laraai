@@ -23,6 +23,7 @@ use Modules\AI\Ai\Rag\Retrieval\ClosureRetrieval;
 use Modules\AI\Ai\Rag\Retrieval\GuardedRecordingRetrieval;
 use Modules\AI\Data\UiProposal;
 use Modules\AI\Data\WidgetObject;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Enums\AssistantProfile;
 use Modules\AI\Enums\AssistantTurnStatus;
 use Modules\AI\Enums\ReferenceKind;
@@ -36,6 +37,8 @@ use Modules\AI\Models\Message;
 use Modules\AI\Models\WriteProposal;
 use Modules\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
 use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
+use Modules\AI\Services\Assistance\Analysis\AnalysisAnswer;
+use Modules\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
 use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
 use Modules\AI\Services\Assistance\History\ConversationHistory;
 use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
@@ -103,9 +106,13 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
         private ?Closure $completion = null,
         private ?ApplicationContentCitationMapper $application_content_citations = null,
         private ?RelevanceJudgeStage $relevance_judge = null,
+        private ?PerspectiveAnalysisService $perspective_analysis = null,
     ) {}
 
     /**
+     * In `AssistantMode::Analysis` the turn answers by perspectives ({@see PerspectiveAnalysisService}); when the
+     * analysis cannot answer, the turn answers normally and its metadata says why under `analysis_unavailable`.
+     *
      * @param  array<string, mixed>|null  $request_context
      * @param  (Closure(string, string): void)|null  $progress  told where the run is, with the words of {@see RunProgress}
      */
@@ -115,6 +122,7 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
         string $user_input,
         ?array $request_context = null,
         ?Closure $progress = null,
+        AssistantMode $mode = AssistantMode::Chat,
     ): Message {
         $access = $this->access_context_factory->forInApp($conversation, $authenticated_user);
         $this->assertRequestIdentity($access);
@@ -135,6 +143,14 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
             $module_context = $this->serverApplicationContext();
             $turn = $this->openTurn($conversation, $authenticated_user, $input, $module_context);
             $write_proposals->startTurn($turn->id);
+            $analysis = $mode === AssistantMode::Analysis
+                ? $this->perspectiveAnalysis()->analyze($this->request, $access, $input)
+                : null;
+
+            if ($analysis instanceof AnalysisAnswer) {
+                return $this->answerByPerspectives($conversation, $turn, $input, $request_context, $analysis, $progress);
+            }
+
             $scope = $this->scope_resolver->resolve($access->profile, $module_context?->module);
             $documentation = $reads_documentation
                 ? $this->documentationPipeline($access, $scope)->run($input)
@@ -204,6 +220,10 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
             $documentation_citation_count = count($prompt_context->safeCitations);
             $prompt_context = $this->mergeApplicationContent($prompt_context, $application_content);
             $metadata = ['citations' => $prompt_context->safeCitations];
+
+            if (is_string($analysis)) {
+                $metadata['analysis_unavailable'] = $analysis;
+            }
 
             if ($proposals instanceof UiProposalCollector && $proposals->hasProposals()) {
                 $output = $this->guardrails->reportPendingProposals($output, $access->locale);
@@ -697,6 +717,57 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
         return new ClosureRetrieval(fn (string $query): array => $this->documentation_retrieval instanceof Closure
             ? ($this->documentation_retrieval)($query, $access, $scope)
             : $this->documentation->retrieveForInApp($query, $access, $scope));
+    }
+
+    private function perspectiveAnalysis(): PerspectiveAnalysisService
+    {
+        return $this->perspective_analysis ?? app(PerspectiveAnalysisService::class);
+    }
+
+    /**
+     * Stores the analysis as the reply of the turn: validated like every answer, with the contents it cites
+     * and its coverage. It runs no tool, so it proposes nothing and waits for no decision.
+     *
+     * @param  array<string, mixed>|null  $request_context
+     * @param  (Closure(string, string): void)|null  $progress
+     */
+    private function answerByPerspectives(
+        Conversation $conversation,
+        AssistantTurn $turn,
+        string $input,
+        ?array $request_context,
+        AnalysisAnswer $analysis,
+        ?Closure $progress,
+    ): Message {
+        $this->report($progress, RunProgress::FINISHED, RunProgress::STEP_RETRIEVE);
+        $this->report($progress, RunProgress::STARTED, RunProgress::STEP_ANSWER);
+        $this->report($progress, RunProgress::FINISHED, RunProgress::STEP_ANSWER);
+        $this->report($progress, RunProgress::STARTED, RunProgress::STEP_VALIDATE);
+
+        $output = $this->guardrails->validateOutput($analysis->text);
+        $citations = $this->guardrails->validateContext(new AssistantPromptContext(
+            policyVersion: 'perspective-analysis-v1',
+            presentationPreferences: [],
+            safeCitations: $analysis->citations,
+            authorizedResults: [],
+        ))->safeCitations;
+
+        $conversation->addMessage('user', $input, $this->presentationPreferences($request_context));
+        $reply = $conversation->addMessage('assistant', $output, [
+            'citations' => $citations,
+            'analysis' => [
+                'perspectives' => $analysis->coverage,
+                'degraded' => $analysis->degraded,
+            ],
+        ]);
+        $turn->update([
+            'reply_message_id' => $reply->id,
+            'status' => AssistantTurnStatus::Completed,
+        ]);
+        $this->titleTheConversation($conversation, $reply);
+        $this->report($progress, RunProgress::FINISHED, RunProgress::STEP_VALIDATE);
+
+        return $reply;
     }
 
     private function applicationContentCitations(): ApplicationContentCitationMapper
