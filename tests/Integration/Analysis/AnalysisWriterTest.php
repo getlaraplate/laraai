@@ -235,6 +235,43 @@ it('cuts a single sentence longer than its share and keeps its sources', functio
     expectAnalysisMarkersResolve($answer);
 });
 
+it('never drops the sentences a text relies on, under a tight limit', function (): void {
+    config()->set('ai.features.guardrails.in_app_max_output_length', 230);
+    $politica = array_map(static fn (int $n): array => ["Una frase lunga numero {$n} sulla politica.", [1]], range(1, 50));
+    $answer = analysisWriterAnswering([PerspectiveAnalysisFixtures::writerReply(
+        [
+            'politica' => $politica,
+            'economia' => [['From an economic angle the picture is mixed.', []], ['Tariffs cut exports.', [4]]],
+        ],
+        [['Overall the readings differ.', []], ['Both see trade effects.', [1, 4]]],
+    )])->write('Question', 'en', [analysisEvidence('politica', [1, 2, 3]), analysisEvidence('economia', [4])]);
+
+    expect(mb_strlen($answer->text))->toBeLessThanOrEqual(230)
+        ->and($answer->text)->toMatch('/## Economia\n[^\n]*\[\d+\]/u')
+        ->and($answer->text)->toMatch('/## Comparison\n[^\n]*\[\d+\]/u')
+        ->and($answer->text)->toContain('Tariffs cut exports.')
+        ->and($answer->text)->not->toContain(__('ai.analysis.no_content', [], 'en'));
+
+    expectAnalysisMarkersResolve($answer);
+});
+
+it('drops sentences of a text that still has some before cutting a single long sentence', function (): void {
+    $long = mb_rtrim(str_repeat('parola ', 1000));
+    $many = array_map(static fn (int $n): array => ["Frase breve numero {$n} qui.", [2]], range(1, 120));
+    $answer = analysisWriterAnswering([PerspectiveAnalysisFixtures::writerReply(
+        ['politica' => [[$long, [1]]], 'economia' => $many],
+        [['Confronto.', [1, 2]]],
+    )])->write('Domanda', 'it', [analysisEvidence('politica', [1]), analysisEvidence('economia', [2])]);
+
+    expect(mb_strlen($answer->text))->toBeLessThanOrEqual(8000)
+        ->and($answer->text)->toContain($long . ' [1]')
+        ->and($answer->text)->not->toContain('…')
+        ->and($answer->text)->toContain('Frase breve numero 1 qui. [2]')
+        ->and($answer->text)->not->toContain('numero 120 ');
+
+    expectAnalysisMarkersResolve($answer);
+});
+
 it('numbers the contents across perspectives and frames them as untrusted data', function (): void {
     analysisWriterAnswering([PerspectiveAnalysisFixtures::writerReply(['politica' => [['a', [1]]]], [['b', [1]]])], $provider)
         ->write('Domanda', 'it', [analysisEvidence('politica', [1]), analysisEvidence('economia', [1, 2])]);

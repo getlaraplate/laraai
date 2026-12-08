@@ -22,7 +22,7 @@ use Throwable;
  * numbers that name no content are dropped, and a number in square brackets the model wrote in a text
  * gets round brackets, so it cannot read as a citation. A section (or the comparison) with no sentence
  * that relies on a content says it found none. The text is fitted to its length by dropping whole
- * trailing sentences, then the contents are cited, at most ten, a slot for every text before a second
+ * trailing sentences, never the first that relies on a content, then the contents are cited, at most ten, a slot for every text before a second
  * for any, and numbered in order of first appearance: every `[k]` in the text is the k-th citation and
  * every citation is named in the text. A failed call is `null`, never an exception, so the caller answers
  * normally.
@@ -284,10 +284,12 @@ final readonly class AnalysisWriter
     }
 
     /**
-     * Fits the texts in the budget. While over it, the longest text loses its last sentence, as long as
-     * it has more than one. When that is not enough, a text keeps its length up to an equal share of what
-     * is left: one over its share loses trailing sentences down to its first, and a first sentence still
-     * over it is cut, its sources kept. The length of a sentence counts its markers at their widest.
+     * Fits the texts in the budget without ever dropping the first sentence of a text that relies on a
+     * content, nor any sentence before it. While over the budget, the longest text that still has a
+     * sentence after that one loses its last sentence. When that is not enough, a text keeps its length up
+     * to an equal share of what is left, and one still over its share is reduced to its first sentence that
+     * relies on a content, cut when it is still too long, its sources kept. The length of a sentence counts
+     * its markers at their widest.
      *
      * @param  list<list<array{text: string, sources: list<int>}>>  $texts
      * @return list<list<array{text: string, sources: list<int>}>>
@@ -300,11 +302,18 @@ final readonly class AnalysisWriter
         ))));
         $marker = mb_strlen(' [' . max(1, min(self::MAX_CITATIONS, $distinct)) . ']');
         $lengths = array_map(fn (array $sentences): int => $this->length($sentences, $marker), $texts);
+        $floors = array_map(fn (array $sentences): int => $this->firstSourced($sentences) + 1, $texts);
 
         while ($budget < array_sum($lengths)) {
-            $longest = array_search(max([0, ...$lengths]), $lengths, true);
+            $longest = null;
 
-            if (! is_int($longest) || count($texts[$longest]) < 2) {
+            foreach ($texts as $index => $sentences) {
+                if ($floors[$index] < count($sentences) && ($longest === null || $lengths[$index] > $lengths[$longest])) {
+                    $longest = $index;
+                }
+            }
+
+            if ($longest === null) {
                 break;
             }
 
@@ -317,19 +326,38 @@ final readonly class AnalysisWriter
         }
 
         foreach ($this->shares($lengths, $budget) as $index => $share) {
-            while (count($texts[$index]) > 1 && $lengths[$index] > $share) {
-                array_pop($texts[$index]);
-                $lengths[$index] = $this->length($texts[$index], $marker);
+            if ($lengths[$index] <= $share) {
+                continue;
             }
 
+            $first = $texts[$index][$this->firstSourced($texts[$index])];
+            $texts[$index] = [$first];
+            $lengths[$index] = $this->length($texts[$index], $marker);
+
             if ($lengths[$index] > $share) {
-                $first = $texts[$index][0];
                 $room = $share - $this->length([['text' => '', 'sources' => $first['sources']]], $marker) - 1;
                 $texts[$index] = [['text' => mb_rtrim(mb_substr($first['text'], 0, max(0, $room))) . '…', 'sources' => $first['sources']]];
             }
         }
 
         return $texts;
+    }
+
+    /**
+     * The position of the first sentence that relies on a content; 0 when none does, as in the sentence
+     * that says no content was found.
+     *
+     * @param  list<array{text: string, sources: list<int>}>  $sentences
+     */
+    private function firstSourced(array $sentences): int
+    {
+        foreach ($sentences as $index => $sentence) {
+            if ($sentence['sources'] !== []) {
+                return $index;
+            }
+        }
+
+        return 0;
     }
 
     /**
@@ -352,12 +380,12 @@ final readonly class AnalysisWriter
      * The length each text may keep: its own when it is under an equal share of what the shorter ones
      * leave, the share otherwise.
      *
-     * @param  list<int>  $lengths
+     * @param  array<int, int>  $lengths  the length of each text, by its index
      * @return array<int, int> the limit of each text, by its index
      */
     private function shares(array $lengths, int $budget): array
     {
-        $limits = array_fill(0, count($lengths), 0);
+        $limits = [];
         $open = array_keys($lengths);
         $remaining = $budget;
 
