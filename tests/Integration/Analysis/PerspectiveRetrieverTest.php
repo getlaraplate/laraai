@@ -208,6 +208,23 @@ it('skips an entity whose name a query of the perspective contains', function ()
         ->and(array_map(static fn (QueryVariant $variant): string => $variant->query, $this->provider->calls[1]['variants']))->toBe(['Lagarde']);
 });
 
+it('skips an entity only when a query names it as a whole word, ignoring case', function (string $query, array $expected): void {
+    $retriever = perspectiveRetriever(
+        [$query => [1]],
+        new ScriptedReranker,
+        entities: [new EvidenceEntity('Eni', 'organizations', 9), new EvidenceEntity('Snam', 'organizations', 2)],
+    );
+
+    $retriever->retrieve($this->request, 'core.users', 'Q', 'en', perspectivePlan(
+        new PlannedPerspective('economia', 'Economia', false, [$query]),
+    ));
+
+    expect(array_map(static fn (QueryVariant $variant): string => $variant->query, $this->provider->calls[1]['variants']))->toBe($expected);
+})->with([
+    'inside another word' => ['beni pubblici', ['Eni', 'Snam']],
+    'as a word in another case' => ['ENI petrolio', ['Snam']],
+]);
+
 it('uses the hits found for the earlier perspectives in the coverage round', function (): void {
     $retriever = perspectiveRetriever(['uno' => [1, 2], 'due' => [3]], new ScriptedReranker, entities: [new EvidenceEntity('Acme', 'organizations', 4)]);
 

@@ -19,7 +19,8 @@ use Throwable;
  * Retrieves the contents of each perspective of a plan with the variant retrieval of the source, keeps
  * the ones that pass a floor against the person's question, and runs one more round for a perspective
  * with too few contents, with the most frequent entities of everything found so far that no query of the
- * perspective already names (an entity is skipped when its name is contained in one). A perspective whose
+ * perspective already names (an entity is skipped when one contains its name as a whole word, ignoring
+ * case). A perspective whose
  * retrieval fails stays empty and the others go on. With no rerank server, or a reranker that fails, no
  * floor is applied and the perspective records `analysis_unanchored`. With no rerank server the coverage
  * round does not run either: the retrieval drops the variants it cannot anchor, so the round would only
@@ -198,13 +199,12 @@ final readonly class PerspectiveRetriever
             return [];
         }
 
-        $known = array_map(mb_strtolower(...), $queries);
         $counts = [];
 
         foreach ($entities as $entity) {
-            $name = mb_strtolower($entity->name);
+            $pattern = '/(?<![\p{L}\p{N}])' . preg_quote($entity->name, '/') . '(?![\p{L}\p{N}])/iu';
 
-            if (! array_any($known, static fn (string $query): bool => str_contains($query, $name))) {
+            if (! array_any($queries, static fn (string $query): bool => preg_match($pattern, $query) === 1)) {
                 $counts[$entity->name] = ($counts[$entity->name] ?? 0) + $entity->count;
             }
         }
@@ -302,7 +302,7 @@ final readonly class PerspectiveRetriever
                     static fn (ApplicationContentHit $hit): array => ['query' => $question, 'text' => $hit->label . ' ' . $hit->excerpt],
                     $batch,
                 );
-                $batch_scores = array_values($this->reranker->score($pairs));
+                $batch_scores = $this->reranker->score($pairs);
 
                 if (count($batch_scores) !== count($batch)) {
                     return null;
