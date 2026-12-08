@@ -71,17 +71,33 @@ final class PerspectiveAnalysisFixtures
     }
 
     /**
-     * @param  array<string, string>  $sections  perspective key => text
+     * The writer's answer: each section and the comparison as sentences, each given as its text and the
+     * evidence numbers it relies on.
+     *
+     * @param  array<string, list<array{0: string, 1?: list<int|string>}>>  $sections  perspective key => sentences
+     * @param  list<array{0: string, 1?: list<int|string>}>  $comparison
      */
-    public static function writerReply(array $sections, string $comparison): string
+    public static function writerReply(array $sections, array $comparison): string
     {
         $entries = [];
 
-        foreach ($sections as $key => $text) {
-            $entries[] = ['key' => $key, 'text' => $text];
+        foreach ($sections as $key => $sentences) {
+            $entries[] = ['key' => $key, 'sentences' => self::sentences($sentences)];
         }
 
-        return json_encode(['sections' => $entries, 'comparison' => $comparison], JSON_THROW_ON_ERROR);
+        return json_encode(['sections' => $entries, 'comparison' => self::sentences($comparison)], JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * @param  list<array{0: string, 1?: list<int|string>}>  $sentences
+     * @return list<array{text: string, sources: list<int|string>}>
+     */
+    public static function sentences(array $sentences): array
+    {
+        return array_map(
+            static fn (array $sentence): array => ['text' => $sentence[0], 'sources' => $sentence[1] ?? []],
+            $sentences,
+        );
     }
 
     /**

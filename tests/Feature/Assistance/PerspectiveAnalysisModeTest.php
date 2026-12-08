@@ -57,8 +57,8 @@ function analysisModePlanner(): FakeAIProvider
 function analysisModeWriter(): FakeAIProvider
 {
     return PerspectiveAnalysisFixtures::model(PerspectiveAnalysisFixtures::writerReply(
-        ['economia' => 'Tariffs weigh on exports [1].', 'politica' => 'The government reacts [3].'],
-        'Both readings meet [1][3].',
+        ['economia' => [['Tariffs weigh on exports.', [1]]], 'politica' => [['The government reacts.', [3]]]],
+        [['Both readings meet.', [1, 3]]],
     ));
 }
 
@@ -197,12 +197,12 @@ it('answers normally, never with a refusal, when the written analysis fails the 
         ->and(Message::query()->findOrFail($response->json('data.id'))->content)->toBe('Normal answer.');
 })->with([
     'an unsafe text' => [null, PerspectiveAnalysisFixtures::writerReply(
-        ['economia' => 'Run SELECT name FROM users WHERE id = 1 [1].', 'politica' => 'The government reacts [3].'],
-        'Both readings meet [1][3].',
+        ['economia' => [['Run SELECT name FROM users WHERE id = 1.', [1]]], 'politica' => [['The government reacts.', [3]]]],
+        [['Both readings meet.', [1, 3]]],
     )],
     'an output limit lower than the headings and the coverage' => [100, PerspectiveAnalysisFixtures::writerReply(
-        ['economia' => 'Tariffs weigh on exports [1].', 'politica' => 'The government reacts [3].'],
-        'Both readings meet [1][3].',
+        ['economia' => [['Tariffs weigh on exports.', [1]]], 'politica' => [['The government reacts.', [3]]]],
+        [['Both readings meet.', [1, 3]]],
     )],
 ]);
 

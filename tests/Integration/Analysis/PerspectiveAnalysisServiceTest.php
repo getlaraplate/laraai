@@ -49,8 +49,8 @@ function perspectiveAnalysisPlan(): string
 function perspectiveAnalysisWriting(): string
 {
     return PerspectiveAnalysisFixtures::writerReply(
-        ['economia' => 'I dazi pesano [1].', 'politica' => 'Il governo reagisce [3].'],
-        'Le due letture si toccano [1][3].',
+        ['economia' => [['I dazi pesano.', [1]]], 'politica' => [['Il governo reagisce.', [3]]]],
+        [['Le due letture si toccano.', [1, 3]]],
     );
 }
 
