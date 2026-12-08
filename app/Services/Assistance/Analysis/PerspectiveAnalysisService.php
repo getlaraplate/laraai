@@ -70,8 +70,9 @@ final readonly class PerspectiveAnalysisService
     ) {}
 
     /**
-     * The source is chosen for the question as asked; the floor of the retrieval and the writer use the
-     * question the planner rewrote to stand alone from `$recentTurns`.
+     * The source is chosen for the question as asked, or, when that names none, for the latest earlier
+     * question of the person that does; the floor of the retrieval and the writer use the question the
+     * planner rewrote to stand alone from `$recentTurns`.
      *
      * @param  list<array{speaker: string, content: string}>  $recentTurns  the earlier turns of the conversation, as {@see ConversationHistory::recentTurns()} gives them; empty when conversation memory is off
      * @return AnalysisAnswer|string the answer, or why there is none: one of the reason constants
@@ -94,7 +95,7 @@ final readonly class PerspectiveAnalysisService
             return self::RATE_LIMITED;
         }
 
-        $selected = $this->selectSource($access, $question);
+        $selected = $this->selectSource($access, $question, $recentTurns);
 
         if (! is_array($selected)) {
             return self::SOURCE_UNAVAILABLE;
@@ -124,14 +125,26 @@ final readonly class PerspectiveAnalysisService
 
     /**
      * The source the content tool would choose and the perspectives it declares; null when there is none
-     * that retrieves with variants, or choosing it failed.
+     * that retrieves with variants, or choosing it failed. When the question chooses none, the earlier
+     * questions of the person are tried, the latest first, and the first that chooses a source wins.
      *
+     * @param  list<array{speaker: string, content: string}>  $recent_turns
      * @return array{0: string, 1: list<AnalysisPerspective>}|null
      */
-    private function selectSource(AssistantAccessContext $access, string $question): ?array
+    private function selectSource(AssistantAccessContext $access, string $question, array $recent_turns): ?array
     {
         try {
             $source = $this->sources->selectSource($access, $question);
+
+            foreach (array_reverse($recent_turns) as $turn) {
+                if ($source !== null) {
+                    break;
+                }
+
+                if ($turn['speaker'] === 'person') {
+                    $source = $this->sources->selectSource($access, $turn['content']);
+                }
+            }
 
             if ($source === null || ! $this->providers->providerFor($source) instanceof ProvidesVariantRetrieval) {
                 return null;

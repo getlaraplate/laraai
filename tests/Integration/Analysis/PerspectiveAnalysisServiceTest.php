@@ -14,8 +14,10 @@ use Modules\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
 use Modules\AI\Services\Assistance\AssistantAccessContext;
 use Modules\AI\Tests\Stubs\Analysis\FailingProviderRegistry;
 use Modules\AI\Tests\Stubs\Analysis\PerspectiveAnalysisFixtures;
+use Modules\AI\Tests\Stubs\Analysis\ScriptedPerspectiveProvider;
 use Modules\AI\Tests\Stubs\Analysis\ScriptedReranker;
 use Modules\AI\Tests\Stubs\ApplicationContent\ApplicationContentToolFakeProvider;
+use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 use Modules\Core\Models\Permission;
 use Modules\Core\Models\User;
 
@@ -121,6 +123,52 @@ it('plans without history when no earlier turn is given', function (): void {
         ->analyze($this->request, $this->access, 'Che effetti hanno i dazi?');
 
     expect((string) $planner->getRecorded()[0]->messages[0]->getContent())->not->toContain('<conversation_history>');
+});
+
+it('chooses the source from the latest earlier question that names one when the follow-up names none', function (): void {
+    $permission = Permission::query()->firstOrCreate(['name' => 'default.roles.select', 'guard_name' => 'web']);
+    $this->user->givePermissionTo($permission);
+    $users = PerspectiveAnalysisFixtures::provider($this->hits);
+    $roles = new ScriptedPerspectiveProvider(new ApplicationContentSourceDescriptor('core.roles', 'core', 'roles', ['en'], ['lexical'], ['role_help']), $this->hits);
+    $turns = [
+        ['speaker' => 'person', 'content' => 'Which roles changed last year?'],
+        ['speaker' => 'assistant', 'content' => 'Two of them.'],
+        ['speaker' => 'person', 'content' => 'What do the users say about the tariffs?'],
+        ['speaker' => 'assistant', 'content' => 'They weigh on exports.'],
+    ];
+
+    $answer = PerspectiveAnalysisFixtures::service(
+        $this->request,
+        [$users, $roles],
+        PerspectiveAnalysisFixtures::model(perspectiveAnalysisPlan()),
+        PerspectiveAnalysisFixtures::model(perspectiveAnalysisWriting()),
+    )->analyze($this->request, $this->access, 'Analyse it by perspectives', $turns);
+
+    expect($answer)->toBeInstanceOf(AnalysisAnswer::class)
+        ->and($users->calls)->not->toBeEmpty()
+        ->and($roles->calls)->toBe([]);
+});
+
+it('has no source when neither the follow-up nor an earlier question names one of several', function (): void {
+    $permission = Permission::query()->firstOrCreate(['name' => 'default.roles.select', 'guard_name' => 'web']);
+    $this->user->givePermissionTo($permission);
+    $planner = PerspectiveAnalysisFixtures::model(perspectiveAnalysisPlan());
+
+    $result = PerspectiveAnalysisFixtures::service(
+        $this->request,
+        [
+            PerspectiveAnalysisFixtures::provider($this->hits),
+            new ScriptedPerspectiveProvider(new ApplicationContentSourceDescriptor('core.roles', 'core', 'roles', ['en'], ['lexical'], ['role_help']), $this->hits),
+        ],
+        $planner,
+        PerspectiveAnalysisFixtures::model(),
+    )->analyze($this->request, $this->access, 'Analyse it by perspectives', [
+        ['speaker' => 'person', 'content' => 'What changed with the tariffs?'],
+        ['speaker' => 'assistant', 'content' => 'They weigh on exports.'],
+    ]);
+
+    expect($result)->toBe('source_unavailable');
+    $planner->assertCallCount(0);
 });
 
 it('records every degradation of the perspectives once, in the order first seen', function (): void {
