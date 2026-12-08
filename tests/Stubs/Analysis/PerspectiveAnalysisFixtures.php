@@ -61,10 +61,11 @@ final class PerspectiveAnalysisFixtures
 
     /**
      * @param  list<array{key: string, label?: string, queries: list<string>}>  $perspectives
+     * @param  string  $question  the question rewritten to stand alone; blank keeps the question as asked
      */
-    public static function planReply(array $perspectives): string
+    public static function planReply(array $perspectives, string $question = ''): string
     {
-        return json_encode(['perspectives' => array_map(
+        return json_encode(['question' => $question, 'perspectives' => array_map(
             static fn (array $perspective): array => ['label' => $perspective['label'] ?? ucfirst($perspective['key']), ...$perspective],
             $perspectives,
         )], JSON_THROW_ON_ERROR);

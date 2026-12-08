@@ -13,6 +13,7 @@ use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
 use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use Modules\AI\Services\Assistance\AssistantAccessContext;
 use Modules\AI\Services\Assistance\AssistantPromptContext;
+use Modules\AI\Services\Assistance\History\ConversationHistory;
 use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
 use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
 use Modules\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
@@ -69,9 +70,13 @@ final readonly class PerspectiveAnalysisService
     ) {}
 
     /**
+     * The source is chosen for the question as asked; the floor of the retrieval and the writer use the
+     * question the planner rewrote to stand alone from `$recentTurns`.
+     *
+     * @param  list<array{speaker: string, content: string}>  $recentTurns  the earlier turns of the conversation, as {@see ConversationHistory::recentTurns()} gives them; empty when conversation memory is off
      * @return AnalysisAnswer|string the answer, or why there is none: one of the reason constants
      */
-    public function analyze(Request $request, AssistantAccessContext $access, string $question): AnalysisAnswer|string
+    public function analyze(Request $request, AssistantAccessContext $access, string $question, array $recentTurns = []): AnalysisAnswer|string
     {
         if (! ai_config_bool('ai.features.analysis.enabled', false)) {
             return self::DISABLED;
@@ -96,19 +101,19 @@ final readonly class PerspectiveAnalysisService
         }
 
         [$source, $configured] = $selected;
-        $plan = $this->planner->plan($question, $access->locale, $configured);
+        $plan = $this->planner->plan($question, $access->locale, $configured, $recentTurns);
 
         if (! $plan instanceof AnalysisPlan) {
             return self::PLANNER_FAILED;
         }
 
-        $evidence = $this->screened($this->retriever->retrieve($request, $source, $question, $access->locale, $plan));
+        $evidence = $this->screened($this->retriever->retrieve($request, $source, $plan->question, $access->locale, $plan));
 
         if (! array_any($evidence, static fn (PerspectiveEvidence $perspective): bool => $perspective->hits !== [])) {
             return self::NO_EVIDENCE;
         }
 
-        $answer = $this->writer->write($question, $access->locale, $evidence);
+        $answer = $this->writer->write($plan->question, $access->locale, $evidence);
 
         if (! $answer instanceof AnalysisAnswer) {
             return self::WRITER_FAILED;

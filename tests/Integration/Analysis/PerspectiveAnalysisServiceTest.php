@@ -89,6 +89,40 @@ it('answers by perspectives and counts one deep search for the whole analysis', 
     $writer->assertCallCount(1);
 });
 
+it('plans with the earlier turns, then floors and writes with the question as it stands alone', function (): void {
+    $standalone = 'Che effetti hanno i nuovi dazi sulle esportazioni?';
+    $planner = PerspectiveAnalysisFixtures::model(PerspectiveAnalysisFixtures::planReply([
+        ['key' => 'economia', 'label' => 'Economia', 'queries' => ['dazi']],
+        ['key' => 'politica', 'label' => 'Politica', 'queries' => ['governo']],
+    ], $standalone));
+    $writer = PerspectiveAnalysisFixtures::model(perspectiveAnalysisWriting());
+    $reranker = new ScriptedReranker;
+
+    $answer = PerspectiveAnalysisFixtures::service($this->request, [PerspectiveAnalysisFixtures::provider($this->hits)], $planner, $writer, $reranker)
+        ->analyze($this->request, $this->access, 'Analizzalo per prospettive', [
+            ['speaker' => 'person', 'content' => 'Parliamo dei nuovi dazi.'],
+            ['speaker' => 'assistant', 'content' => 'Pesano sulle esportazioni.'],
+        ]);
+
+    $scored = array_merge([], ...$reranker->received);
+
+    expect($answer)->toBeInstanceOf(AnalysisAnswer::class)
+        ->and((string) $planner->getRecorded()[0]->messages[0]->getContent())
+        ->toContain('Question: Analizzalo per prospettive')->toContain('Parliamo dei nuovi dazi.')->toContain('Pesano sulle esportazioni.')
+        ->and((string) $writer->getRecorded()[0]->messages[0]->getContent())->toContain("Question: {$standalone}")
+        ->and($scored)->not->toBeEmpty()
+        ->and(array_values(array_unique(array_column($scored, 'query'))))->toBe([$standalone]);
+});
+
+it('plans without history when no earlier turn is given', function (): void {
+    $planner = PerspectiveAnalysisFixtures::model(perspectiveAnalysisPlan());
+
+    PerspectiveAnalysisFixtures::service($this->request, [PerspectiveAnalysisFixtures::provider($this->hits)], $planner, PerspectiveAnalysisFixtures::model(perspectiveAnalysisWriting()))
+        ->analyze($this->request, $this->access, 'Che effetti hanno i dazi?');
+
+    expect((string) $planner->getRecorded()[0]->messages[0]->getContent())->not->toContain('<conversation_history>');
+});
+
 it('records every degradation of the perspectives once, in the order first seen', function (): void {
     $answer = PerspectiveAnalysisFixtures::service(
         $this->request,

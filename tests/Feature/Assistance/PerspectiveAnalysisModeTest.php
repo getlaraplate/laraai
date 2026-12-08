@@ -112,6 +112,26 @@ it('answers by perspectives in analysis mode and stores the coverage', function 
         ->and($this->conversation->messages()->where('role', 'user')->value('content'))->toBe('What do the tariffs change?');
 });
 
+it('gives the analysis the earlier turns of the conversation only when conversation memory is on', function (bool $memory): void {
+    config(['ai.features.chat.history.enabled' => $memory]);
+    $this->conversation->messages()->create(['role' => 'user', 'content' => 'What do the new tariffs change?']);
+    $this->conversation->messages()->create(['role' => 'assistant', 'content' => 'They weigh on exports.']);
+    $planner = analysisModePlanner();
+    analysisModeServices($planner, analysisModeWriter());
+
+    ($this->send)(['mode' => 'analysis', 'message' => 'Analyse it by perspectives'])->assertCreated();
+
+    $message = (string) $planner->getRecorded()[0]->messages[0]->getContent();
+
+    expect($message)->toContain('Question: Analyse it by perspectives');
+
+    if ($memory) {
+        expect($message)->toContain('<conversation_history>')->toContain('What do the new tariffs change?')->toContain('They weigh on exports.');
+    } else {
+        expect($message)->not->toContain('<conversation_history>')->not->toContain('They weigh on exports.');
+    }
+})->with(['memory on' => [true], 'memory off' => [false]]);
+
 it('answers normally and says why when the analysis setting is off', function (): void {
     config(['ai.features.analysis.enabled' => false]);
     analysisModeServices(analysisModePlanner(), analysisModeWriter(), $answered);

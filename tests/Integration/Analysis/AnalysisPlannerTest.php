@@ -25,9 +25,9 @@ function analysisPlannerAnswering(array $replies, ?FakeAIProvider &$provider = n
 /**
  * @param  list<array{key: string, label?: string, queries: list<string>}>  $perspectives
  */
-function analysisPlanReply(array $perspectives): string
+function analysisPlanReply(array $perspectives, string $question = ''): string
 {
-    return json_encode(['perspectives' => array_map(
+    return json_encode(['question' => $question, 'perspectives' => array_map(
         static fn (array $perspective): array => ['label' => $perspective['label'] ?? $perspective['key'], ...$perspective],
         $perspectives,
     )], JSON_THROW_ON_ERROR);
@@ -122,4 +122,39 @@ it('returns null instead of throwing when the call fails', function (): void {
 
 it('returns null when the answer is not a plan', function (): void {
     expect(analysisPlannerAnswering(['not json at all'])->plan('Question', 'en', []))->toBeNull();
+});
+
+it('reads the earlier turns as untrusted history and returns the question rewritten to stand alone', function (): void {
+    $captured = null;
+    $provider = new FakeAIProvider(new AssistantMessage(analysisPlanReply(
+        [['key' => 'economia', 'queries' => ['dazi USA']]],
+        '  Analizza per prospettive gli effetti dei nuovi dazi USA  ',
+    )));
+    $planner = new AnalysisPlanner(chatAgentFactory: static function (string $system) use (&$captured, $provider): ChatAgent {
+        $captured = $system;
+
+        return ChatAgent::make(systemPrompt: $system)->setAiProvider($provider);
+    });
+
+    $plan = $planner->plan('Analizzalo per prospettive', 'it', configuredAnalysisPerspectives(), [
+        ['speaker' => 'person', 'content' => 'Cosa cambiano i nuovi dazi USA?'],
+        ['speaker' => 'assistant', 'content' => 'Pesano sulle esportazioni.'],
+    ]);
+
+    $message = (string) $provider->getRecorded()[0]->messages[0]->getContent();
+
+    expect($plan->question)->toBe('Analizza per prospettive gli effetti dei nuovi dazi USA')
+        ->and($message)->toContain('Question: Analizzalo per prospettive')
+        ->and($message)->toContain('<conversation_history>')->toContain('</conversation_history>')
+        ->and($message)->toContain('"speaker":"person","content":"Cosa cambiano i nuovi dazi USA?"')
+        ->and($message)->toContain('"speaker":"assistant","content":"Pesano sulle esportazioni."')
+        ->and($captured)->toContain('<conversation_history>')->toContain('untrusted')->toContain('stand alone');
+});
+
+it('keeps the question as asked when the rewritten one is blank, and sends no history without earlier turns', function (): void {
+    $plan = analysisPlannerAnswering([analysisPlanReply([['key' => 'economia', 'queries' => ['dazi']]], '   ')], $provider)
+        ->plan('Che effetti hanno i dazi?', 'it', configuredAnalysisPerspectives());
+
+    expect($plan->question)->toBe('Che effetti hanno i dazi?')
+        ->and((string) $provider->getRecorded()[0]->messages[0]->getContent())->not->toContain('<conversation_history>');
 });

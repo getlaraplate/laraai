@@ -48,7 +48,7 @@ function perspectiveRetriever(array $hits, ScriptedReranker $reranker, array $fa
 
 function perspectivePlan(PlannedPerspective ...$perspectives): AnalysisPlan
 {
-    return new AnalysisPlan(array_values($perspectives));
+    return new AnalysisPlan(array_values($perspectives), 'Q');
 }
 
 beforeEach(function (): void {

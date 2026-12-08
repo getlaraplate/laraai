@@ -110,9 +110,10 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
     ) {}
 
     /**
-     * In `AssistantMode::Analysis` the turn answers by perspectives ({@see PerspectiveAnalysisService}); when the
-     * analysis cannot answer, or its answer fails the guardrails (`unsafe_output`), the turn answers normally and
-     * its metadata says why under `analysis_unavailable`.
+     * In `AssistantMode::Analysis` the turn answers by perspectives ({@see PerspectiveAnalysisService}), which reads
+     * the earlier turns of the conversation while conversation memory is on; when the analysis cannot answer, or
+     * its answer fails the guardrails (`unsafe_output`), the turn answers normally and its metadata says why under
+     * `analysis_unavailable`.
      *
      * @param  array<string, mixed>|null  $request_context
      * @param  (Closure(string, string): void)|null  $progress  told where the run is, with the words of {@see RunProgress}
@@ -144,8 +145,9 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
             $module_context = $this->serverApplicationContext();
             $turn = $this->openTurn($conversation, $authenticated_user, $input, $module_context);
             $write_proposals->startTurn($turn->id);
+            $recent_turns = $remembers_conversation ? app(ConversationHistory::class)->recentTurns($conversation) : [];
             $analysis = $mode === AssistantMode::Analysis
-                ? $this->perspectiveAnalysis()->analyze($this->request, $access, $input)
+                ? $this->perspectiveAnalysis()->analyze($this->request, $access, $input, $recent_turns)
                 : null;
 
             if ($analysis instanceof AnalysisAnswer) {
@@ -170,7 +172,7 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
                     $policy,
                     $documents,
                     $request_context,
-                    $remembers_conversation ? app(ConversationHistory::class)->recentTurns($conversation) : [],
+                    $recent_turns,
                 ),
             );
             // DataAccess::None is currently unreachable via respond() (forInApp always resolves InAppAssistance profile);
