@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\AI\Services\Assistance\Analysis;
 
+use function ai_config_int;
+
 use Closure;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -59,9 +61,8 @@ final readonly class AnalysisPlanner
         }
 
         $perspectives = $this->enforce($output, $configured);
-        $standalone = mb_trim($output->question);
 
-        return $perspectives === [] ? null : new AnalysisPlan($perspectives, $standalone === '' ? $question : $standalone);
+        return $perspectives === [] ? null : new AnalysisPlan($perspectives, $this->standalone($output->question, $question));
     }
 
     /**
@@ -119,6 +120,18 @@ final readonly class AnalysisPlanner
         }
 
         return array_values($planned);
+    }
+
+    /**
+     * The rewritten question on one line; the question as asked when the rewrite is blank or longer than
+     * the input guardrails let a question be.
+     */
+    private function standalone(string $rewritten, string $question): string
+    {
+        $standalone = mb_trim((string) preg_replace('/\s+/u', ' ', $rewritten));
+        $max_length = ai_config_int('ai.features.guardrails.in_app_max_input_length', 4000);
+
+        return $standalone === '' || $max_length < mb_strlen($standalone) ? $question : $standalone;
     }
 
     /**

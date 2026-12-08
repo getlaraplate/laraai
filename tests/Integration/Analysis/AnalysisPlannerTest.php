@@ -158,3 +158,19 @@ it('keeps the question as asked when the rewritten one is blank, and sends no hi
     expect($plan->question)->toBe('Che effetti hanno i dazi?')
         ->and((string) $provider->getRecorded()[0]->messages[0]->getContent())->not->toContain('<conversation_history>');
 });
+
+it('collapses the whitespace of the rewritten question', function (): void {
+    $plan = analysisPlannerAnswering([analysisPlanReply([['key' => 'economia', 'queries' => ['dazi']]], " Analizza\n\n i  nuovi\tdazi ")])
+        ->plan('Analizzalo', 'it', configuredAnalysisPerspectives());
+
+    expect($plan->question)->toBe('Analizza i nuovi dazi');
+});
+
+it('keeps the question as asked when the rewritten one is longer than the input limit', function (): void {
+    config()->set('ai.features.guardrails.in_app_max_input_length', 20);
+
+    $plan = analysisPlannerAnswering([analysisPlanReply([['key' => 'economia', 'queries' => ['dazi']]], 'Analizza per prospettive i nuovi dazi USA')])
+        ->plan('Analizzalo', 'it', configuredAnalysisPerspectives());
+
+    expect($plan->question)->toBe('Analizzalo');
+});
