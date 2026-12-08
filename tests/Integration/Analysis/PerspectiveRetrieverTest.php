@@ -17,6 +17,7 @@ use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 use Modules\Core\ApplicationContent\Data\EvidenceEntity;
 use Modules\Core\Models\Permission;
 use Modules\Core\Models\User;
+use Modules\Core\Search\DTOs\QueryVariant;
 use Modules\Core\Services\AclResolverService;
 use Modules\Core\Services\Authorization\AuthorizationService;
 
@@ -190,6 +191,21 @@ it('skips entities already in the queries and stays at one round with no entity 
     expect($this->provider->calls)->toHaveCount(1)
         ->and($result[0]->rounds)->toBe(1)
         ->and($result[0]->hits)->toHaveCount(1);
+});
+
+it('skips an entity whose name a query of the perspective contains', function (): void {
+    $retriever = perspectiveRetriever(
+        ['Draghi BCE tassi' => [1], 'Draghi BCE tassi+Lagarde' => [1, 2]],
+        new ScriptedReranker,
+        entities: [new EvidenceEntity('Draghi', 'people', 9), new EvidenceEntity('Lagarde', 'people', 2)],
+    );
+
+    $retriever->retrieve($this->request, 'core.users', 'Q', 'en', perspectivePlan(
+        new PlannedPerspective('economia', 'Economia', false, ['Draghi BCE tassi']),
+    ));
+
+    expect($this->provider->calls)->toHaveCount(2)
+        ->and(array_map(static fn (QueryVariant $variant): string => $variant->query, $this->provider->calls[1]['variants']))->toBe(['Lagarde']);
 });
 
 it('uses the hits found for the earlier perspectives in the coverage round', function (): void {

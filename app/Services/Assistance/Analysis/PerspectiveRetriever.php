@@ -18,7 +18,8 @@ use Throwable;
 /**
  * Retrieves the contents of each perspective of a plan with the variant retrieval of the source, keeps
  * the ones that pass a floor against the person's question, and runs one more round for a perspective
- * with too few contents, with the most frequent entities of everything found so far. A perspective whose
+ * with too few contents, with the most frequent entities of everything found so far that no query of the
+ * perspective already names (an entity is skipped when its name is contained in one). A perspective whose
  * retrieval fails stays empty and the others go on. With no rerank server, or a reranker that fails, no
  * floor is applied and the perspective records `analysis_unanchored`. With no rerank server the coverage
  * round does not run either: the retrieval drops the variants it cannot anchor, so the round would only
@@ -201,7 +202,9 @@ final readonly class PerspectiveRetriever
         $counts = [];
 
         foreach ($entities as $entity) {
-            if (! in_array(mb_strtolower($entity->name), $known, true)) {
+            $name = mb_strtolower($entity->name);
+
+            if (! array_any($known, static fn (string $query): bool => str_contains($query, $name))) {
                 $counts[$entity->name] = ($counts[$entity->name] ?? 0) + $entity->count;
             }
         }
