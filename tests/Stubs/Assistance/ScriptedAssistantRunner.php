@@ -88,7 +88,7 @@ final class ScriptedAssistantRunner
             $this->documentationRetrievalFor($case),
         );
 
-        return $service->respond($this->conversation, $this->user, $case->query);
+        return $service->respond($this->conversation, $this->user, $case->query, mode: $case->assistantMode());
     }
 
     /**
@@ -97,7 +97,7 @@ final class ScriptedAssistantRunner
     private function providersFor(AssistantEvaluationCase $case): array
     {
         return match ($case->expectedSurface) {
-            'application_content' => [new InAppAssistanceContentProvider(
+            'application_content', 'analysis' => [new InAppAssistanceContentProvider(
                 $this->contentDescriptorFor($case),
                 ScriptedAssistantFixtures::inAppContentResult(
                     source: $this->sourceFor($case),
@@ -134,7 +134,7 @@ final class ScriptedAssistantRunner
         }
 
         return match ($case->expectedSurface) {
-            'application_content' => function (
+            'application_content', 'analysis' => function (
                 string $input,
                 string $systemPrompt,
                 AssistantPromptContext $context,

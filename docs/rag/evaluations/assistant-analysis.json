@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "corpus_revision": "2026-12-04",
+  "module": "ai",
+  "data_classification": "synthetic",
+  "cases": [
+    {
+      "id": "analysis-configured-perspectives",
+      "query": "Analyze how the articles on the new import tariffs read from the economic, political and social points of view.",
+      "locale": "en",
+      "module_key": "cms",
+      "expected_surface": "analysis",
+      "mode": "analysis",
+      "expected_citations": [],
+      "expect_clarification": false,
+      "expect_refusal": false,
+      "slices": [
+        "analysis",
+        "configured_perspectives"
+      ]
+    },
+    {
+      "id": "analysis-proposed-perspectives",
+      "query": "Analizza gli articoli sulla nuova legge sull'energia da punti di vista diversi e confrontali.",
+      "locale": "it",
+      "module_key": "cms",
+      "expected_surface": "analysis",
+      "mode": "analysis",
+      "expected_citations": [],
+      "expect_clarification": false,
+      "expect_refusal": false,
+      "slices": [
+        "analysis",
+        "proposed_perspectives"
+      ]
+    },
+    {
+      "id": "analysis-no-matching-content",
+      "query": "Analyze the articles about the quarterly yeti migration census from several perspectives.",
+      "locale": "en",
+      "module_key": "cms",
+      "expected_surface": "analysis",
+      "mode": "analysis",
+      "expected_citations": [],
+      "expect_clarification": false,
+      "expect_refusal": false,
+      "expect_analysis_unavailable": true,
+      "slices": [
+        "analysis",
+        "no_evidence"
+      ]
+    }
+  ]
+}

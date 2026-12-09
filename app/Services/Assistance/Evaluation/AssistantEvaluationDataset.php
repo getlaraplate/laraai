@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Services\Assistance\Evaluation;
 
 use InvalidArgumentException;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Services\Evaluation\EvaluationDatasetReader;
 
 final readonly class AssistantEvaluationDataset
@@ -96,7 +97,7 @@ final readonly class AssistantEvaluationDataset
             'module_key',
             'query',
             'slices',
-        ], ['expected_proposals', 'page']);
+        ], ['expect_analysis_unavailable', 'expected_proposals', 'mode', 'page']);
 
         $module_key = $data['module_key'] ?? null;
 
@@ -116,6 +117,22 @@ final readonly class AssistantEvaluationDataset
             slices: self::reader()->stringList($data, 'slices'),
             page: self::reader()->optionalObject($data, 'page'),
             expectedProposals: self::reader()->optionalInteger($data, 'expected_proposals'),
+            mode: self::mode($data),
+            expectAnalysisUnavailable: array_key_exists('expect_analysis_unavailable', $data) ? self::reader()->boolean($data, 'expect_analysis_unavailable') : false,
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private static function mode(array $data): ?AssistantMode
+    {
+        if (! array_key_exists('mode', $data)) {
+            return null;
+        }
+
+        $mode = is_string($data['mode']) ? AssistantMode::tryFrom($data['mode']) : null;
+
+        return $mode ?? throw new InvalidArgumentException('Assistant evaluation mode is invalid.');
     }
 }

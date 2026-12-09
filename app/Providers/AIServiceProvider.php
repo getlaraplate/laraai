@@ -46,6 +46,7 @@ use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluati
 use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentRetrievalStrategyEvaluationService;
 use Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
 use Modules\AI\Services\ApplicationContent\Evaluation\PerStrategyEngineRetriever;
+use Modules\AI\Services\Assistance\Analysis\PerspectiveRetriever;
 use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
 use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
@@ -281,5 +282,6 @@ class AIServiceProvider extends ModuleServiceProvider
         // so `IReranker` stays Core's heuristic one everywhere else.
         $this->app->when(RerankerVariantAnchorScorer::class)->needs(IReranker::class)->give(CrossEncoderService::class);
         $this->app->singleton(IVariantAnchorScorer::class, RerankerVariantAnchorScorer::class);
+        $this->app->when(PerspectiveRetriever::class)->needs(IReranker::class)->give(CrossEncoderService::class);
     }
 }

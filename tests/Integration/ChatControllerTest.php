@@ -6,6 +6,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Modules\AI\Contracts\IChatService;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Http\Controllers\ChatController;
 use Modules\AI\Http\Requests\InsertConversationRequest;
 use Modules\AI\Http\Requests\ListConversationsRequest;
@@ -167,7 +168,7 @@ it('insertMessage sends message and returns response', function (): void {
     $inAppAssistance = Mockery::mock(InAppAssistanceServiceInterface::class);
     $inAppAssistance->shouldReceive('respond')
         ->once()
-        ->with($conversation, $this->user, 'Hello', null)
+        ->with($conversation, $this->user, 'Hello', null, null, AssistantMode::Chat)
         ->andReturn($message);
 
     $request = new SendMessageRequest;
@@ -179,6 +180,30 @@ it('insertMessage sends message and returns response', function (): void {
 
     $controller = aiChatController($chatService, $inAppAssistance);
     $response = $controller->insertMessage($request, $conversation);
+
+    expect($response->getStatusCode())->toBe(Response::HTTP_CREATED);
+});
+
+it('insertMessage passes the requested mode to one respond call', function (): void {
+    Auth::shouldReceive('user')->andReturn($this->user);
+
+    $conversation = Conversation::query()->create(['user_id' => $this->user->id]);
+    $message = $conversation->messages()->create(['role' => 'assistant', 'content' => 'Hi']);
+
+    $inAppAssistance = Mockery::mock(InAppAssistanceServiceInterface::class);
+    $inAppAssistance->shouldReceive('respond')
+        ->once()
+        ->with($conversation, $this->user, 'Hello', null, null, AssistantMode::Analysis)
+        ->andReturn($message);
+
+    $request = new SendMessageRequest;
+    $request->setContainer(app());
+    $request->initialize([], []);
+    $request->merge(['message' => 'Hello', 'mode' => 'analysis']);
+    $request->setRedirector(resolve(Illuminate\Routing\Redirector::class));
+    $request->validateResolved();
+
+    $response = aiChatController(Mockery::mock(IChatService::class), $inAppAssistance)->insertMessage($request, $conversation);
 
     expect($response->getStatusCode())->toBe(Response::HTTP_CREATED);
 });

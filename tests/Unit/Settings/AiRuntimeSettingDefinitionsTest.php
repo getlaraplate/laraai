@@ -39,6 +39,14 @@ it('defines the switches and tuning values that were env variables, with the def
     'documentation query log retention' => ['features.faq.query_logging.retention_days', 30, SettingTypeEnum::Integer, null],
     'media near-duplicate distance' => ['features.media_analysis.near_duplicate_distance', 0, SettingTypeEnum::Integer, [0, 2, 4, 6, 8, 10]],
     'search orchestration switch' => ['features.search_orchestration.enabled', true, SettingTypeEnum::Boolean, null],
+    'analysis switch' => ['features.analysis.enabled', false, SettingTypeEnum::Boolean, null],
+    'analysis queries' => ['features.analysis.queries_per_perspective', 3, SettingTypeEnum::Integer, null],
+    'analysis proposed max' => ['features.analysis.proposed_max', 4, SettingTypeEnum::Integer, null],
+    'analysis results' => ['features.analysis.results_per_perspective', 8, SettingTypeEnum::Integer, null],
+    'analysis minimum' => ['features.analysis.min_per_perspective', 3, SettingTypeEnum::Integer, null],
+    'analysis anchor' => ['features.analysis.perspective_anchor', 0.5, SettingTypeEnum::Float, null],
+    'analysis floor' => ['features.analysis.request_floor', 0.2, SettingTypeEnum::Float, null],
+    'analysis timeout' => ['features.analysis.timeout', 20.0, SettingTypeEnum::Float, null],
     'search orchestration timeout' => ['features.search_orchestration.timeout', 10.0, SettingTypeEnum::Float, null],
 ]);
 

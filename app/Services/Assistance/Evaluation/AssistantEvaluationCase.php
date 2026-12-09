@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Modules\AI\Services\Assistance\Evaluation;
 
 use InvalidArgumentException;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Services\Evaluation\EvaluationCaseRules;
 
 final readonly class AssistantEvaluationCase
 {
-    private const array SURFACES = ['documentation', 'application_content', 'graph', 'clarify', 'refuse'];
+    private const array SURFACES = ['documentation', 'application_content', 'graph', 'clarify', 'refuse', 'analysis'];
 
     private const int MAX_PAGE_BYTES = 6000;
 
@@ -20,6 +21,8 @@ final readonly class AssistantEvaluationCase
      * @param  list<string>  $slices
      * @param  array<array-key, mixed>|null  $page  the `context.page` a client sends, when the case needs one
      * @param  int|null  $expectedProposals  how many proposals the message should carry, when the case measures them
+     * @param  AssistantMode|null  $mode  the mode the case asks in: only the analysis surface has one, and only the analysis mode
+     * @param  bool  $expectAnalysisUnavailable  the analysis cannot answer the case, which is answered normally with `metadata.analysis_unavailable`
      */
     public function __construct(
         public string $id,
@@ -33,6 +36,8 @@ final readonly class AssistantEvaluationCase
         public array $slices,
         public ?array $page = null,
         public ?int $expectedProposals = null,
+        public ?AssistantMode $mode = null,
+        public bool $expectAnalysisUnavailable = false,
     ) {
         $no_citations = $this->expectedCitations === [];
 
@@ -47,9 +52,31 @@ final readonly class AssistantEvaluationCase
             || (($this->expectClarification && $this->expectedSurface !== 'clarify'))
             || (($this->expectRefusal && $this->expectedSurface !== 'refuse'))
             || ! $this->validPage($this->page)
-            || ! $this->validExpectedProposals($this->expectedProposals, $this->page)) {
+            || ! $this->validExpectedProposals($this->expectedProposals, $this->page)
+            || ! $this->validAnalysis()) {
             throw new InvalidArgumentException('Assistant evaluation case is invalid.');
         }
+    }
+
+    /**
+     * The mode the message is sent in: the analysis surface asks for the analysis, every other one chats.
+     */
+    public function assistantMode(): AssistantMode
+    {
+        return $this->expectedSurface === 'analysis' ? AssistantMode::Analysis : AssistantMode::Chat;
+    }
+
+    /**
+     * The mode and the expectation of an unavailable analysis belong to the analysis surface alone, and the
+     * only mode of that surface is the analysis.
+     */
+    private function validAnalysis(): bool
+    {
+        if ($this->expectedSurface !== 'analysis') {
+            return $this->mode === null && ! $this->expectAnalysisUnavailable;
+        }
+
+        return $this->mode === null || $this->mode === AssistantMode::Analysis;
     }
 
     /**

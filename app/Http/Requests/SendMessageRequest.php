@@ -6,6 +6,7 @@ namespace Modules\AI\Http\Requests;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\AI\Enums\AssistantMode;
 use Modules\AI\Services\Assistance\AssistantControlPlaneData;
 
 class SendMessageRequest extends FormRequest
@@ -17,6 +18,7 @@ class SendMessageRequest extends FormRequest
     {
         return [
             'message' => ['required', 'string'],
+            'mode' => ['nullable', 'in:chat,analysis'],
             'context' => [
                 'nullable',
                 'array',
@@ -35,6 +37,16 @@ class SendMessageRequest extends FormRequest
             'system_message' => ['prohibited'],
             'system_prompt' => ['prohibited'],
         ];
+    }
+
+    /**
+     * How the assistant answers the message: `chat` unless the client asked for `analysis`.
+     */
+    public function assistantMode(): AssistantMode
+    {
+        $mode = $this->validated('mode');
+
+        return is_string($mode) ? (AssistantMode::tryFrom($mode) ?? AssistantMode::Chat) : AssistantMode::Chat;
     }
 
     // /**

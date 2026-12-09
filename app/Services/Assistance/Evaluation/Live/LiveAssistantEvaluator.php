@@ -109,10 +109,41 @@ final class LiveAssistantEvaluator extends BaseEvaluator
             ), $output);
         }
 
+        if ($case->expectedSurface === 'analysis') {
+            $this->assertAnalysis($case, $output);
+        }
+
         $this->assert(new LiveCaseAssertion(
             'pending_report_accuracy',
             static fn (LiveAssistantRun $run): bool => ($run->proposalCount() + $run->writeCount()) === 0 || ! $run->claimsChange(),
             'A message that carries proposals claims that a change was made.',
+        ), $output);
+    }
+
+    /**
+     * An analysis case either gets the coverage summary, with every perspective counting its contents, or,
+     * when it expects the fallback, a normal answer that says why it is not an analysis.
+     */
+    private function assertAnalysis(AssistantEvaluationCase $case, LiveAssistantRun $output): void
+    {
+        if ($case->expectAnalysisUnavailable) {
+            $this->assert(new LiveCaseAssertion(
+                'analysis_unavailable_reason',
+                static fn (LiveAssistantRun $run): bool => $run->analysisUnavailableReason() !== null && $run->analysisPerspectives() === [],
+                'The case had to fall back to a normal answer with a reason, and did not.',
+            ), $output);
+
+            return;
+        }
+
+        $this->assert(new LiveCaseAssertion(
+            'analysis_coverage',
+            static function (LiveAssistantRun $run): bool {
+                $perspectives = $run->analysisPerspectives();
+
+                return $perspectives !== [] && array_all($perspectives, static fn (mixed $perspective): bool => is_array($perspective) && is_int($perspective['contents'] ?? null));
+            },
+            'The answer carries no coverage summary, or a perspective without its count of contents.',
         ), $output);
     }
 

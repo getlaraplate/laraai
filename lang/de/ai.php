@@ -6,6 +6,14 @@ return [
     'actions' => [
         'reanalyze' => 'Erneut analysieren',
     ],
+    'analysis' => [
+        'comparison' => 'Vergleich',
+        'contents' => 'Inhalte',
+        'coverage' => 'Abdeckung',
+        'no_comparison' => 'Kein Inhalt stützt einen Vergleich der Perspektiven.',
+        'no_content' => 'Für diese Perspektive wurde kein Inhalt gefunden.',
+        'proposed' => 'vorgeschlagen',
+    ],
     'fields' => [
         'ai_analysis_model' => 'Modell',
         'ai_analysis_status' => 'Status',

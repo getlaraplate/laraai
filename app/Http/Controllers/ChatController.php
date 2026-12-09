@@ -157,12 +157,15 @@ final class ChatController extends Controller
         $this->authorizeInAppAssistantAccess($conversation);
 
         $validated = $request->validated();
+        $user_input = $this->requiredString($validated, 'message');
+        $mode = $request->assistantMode();
 
         $message = $this->inAppAssistance->respond(
             conversation: $conversation,
             authenticated_user: $this->authenticatedUser(),
-            user_input: $this->requiredString($validated, 'message'),
+            user_input: $user_input,
             request_context: $this->optionalArray($validated, 'context'),
+            mode: $mode,
         );
 
         return new ResponseBuilder($request)
