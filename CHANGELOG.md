@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.6.0] - 2026-12-09
+
+### 🚀 Features
+
+- *(assistant)* Plan an analysis by perspectives
+- *(assistant)* Retrieve the contents of each perspective
+- *(assistant)* Write the analysis answer with sections and coverage
+- *(assistant)* Answer by perspectives in analysis mode
+- *(assistant)* Evaluate and document the perspective analysis
+
+### 🐛 Bug Fixes
+
+- *(assistant)* Record the unanchored degradation of every perspective
+- *(assistant)* Fall back from a failed analysis and number its citations as cited
+- *(assistant)* Write the analysis as sentences with structured sources
+- *(assistant)* Skip coverage entities a perspective query already names
+- *(assistant)* Give the analysis the conversation and a standalone question
+- *(assistant)* Keep the cited sentence of every analysis text when shortening
+- *(assistant)* Bound the standalone question of the analysis plan
+- *(assistant)* Choose the analysis source from earlier questions on a follow-up
+- *(assistant)* Match coverage entities to the queries as whole words
+
+### 🚜 Refactor
+
+- *(assistant)* Send a message through one respond call
+
+### 📚 Documentation
+
+- *(assistant)* Describe citation ranges as left in the analysis text
+
 ## [3.5.0] - 2026-12-03
 
 ### 🚀 Features
