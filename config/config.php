@@ -153,6 +153,11 @@ return [
             // When non-empty, only models whose owning module is listed are translated,
             // e.g. ['cms']. Matched case-insensitively against the model's Modules\{Name}\ namespace.
             'modules' => [],
+
+            // Minutes a job that the `translations` rate limiter keeps releasing may wait for its
+            // slot before it dies: the time bound that replaces the number of tries (see
+            // TranslateModelJob::retryUntil()). A fixed value, not a setting.
+            'retry_until_minutes' => 1440,
         ],
         // Optional one-shot text generation answering Core's
         // AiTextGenerationRequested event (e.g. SAO ownership-suggestion

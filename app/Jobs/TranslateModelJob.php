@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\AI\Jobs;
 
+use DateTimeInterface;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,7 +30,7 @@ final class TranslateModelJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public int $tries = 3;
+    public int $maxExceptions = 3;
 
     public bool $deleteWhenMissingModels = true;
 
@@ -49,6 +50,17 @@ final class TranslateModelJob implements ShouldQueue
         private readonly bool $force = false,
     ) {
         $this->onQueue('translations');
+    }
+
+    /**
+     * Time-based retry bound. It replaces the tries count, which a release by the
+     * `translations` rate limiter consumed: a bulk translation burst failed
+     * permanently after three throttled releases. Real errors are still bounded by
+     * $maxExceptions.
+     */
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addMinutes((int) config('ai.features.translation.retry_until_minutes', 1440));
     }
 
     /**

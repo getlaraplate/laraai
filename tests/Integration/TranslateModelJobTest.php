@@ -21,7 +21,7 @@ it('has correct properties', function (): void {
 
     $job = new TranslateModelJob($model, [], false);
 
-    expect($job->tries)->toBe(3)
+    expect($job->maxExceptions)->toBe(3)
         ->and($job->deleteWhenMissingModels)->toBeTrue()
         ->and($job->backoff)->toBe([30, 60, 120])
         ->and($job->timeout)->toBe(300);

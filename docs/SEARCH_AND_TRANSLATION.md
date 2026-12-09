@@ -150,6 +150,8 @@ DEEPL_API_KEY=
 
 Per-model: `translations.auto.{table}` in group `translations` (seeded by Core for `HasTranslations` models).
 
+Rate-limit resilience: the `translations` rate limiter releases jobs beyond the limit during a bulk translation. `TranslateModelJob::retryUntil()` (default 24h via `ai.features.translation.retry_until_minutes`, a fixed value, not a setting) replaces the tries count, so released jobs wait for their slot instead of failing after three releases. Real errors stay bounded by `$maxExceptions` (3).
+
 ---
 
 ## 3. Combined pipeline (searchable + auto-translate)
@@ -182,7 +184,7 @@ stateDiagram-v2
 | Pre-processing completes after cache expiry | `FinalizeModelIndexingListener` indexes the model directly (late-retry recovery) |
 | Translation disabled | Indexing may still run with embeddings only |
 | Translation without pending indexing | `TranslateModelJob` runs standalone |
-| Translation provider fails | Nothing is saved or cached for that locale; the other locales are translated; the job retries (3 tries, backoff 30/60/120 s); indexing proceeds when the job succeeds or gives up |
+| Translation provider fails | Nothing is saved or cached for that locale; the other locales are translated; the job retries (up to 3 real exceptions via `$maxExceptions`, backoff 30/60/120 s); indexing proceeds when the job succeeds or gives up |
 
 ---
 
