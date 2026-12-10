@@ -56,3 +56,13 @@ it('finds the remaining references by column, without a JSON lookup', function (
         ->and(mb_strtolower($queries))->not->toContain('json_extract')
         ->and(MediaAnalysis::query()->where('content_hash', 'shared')->exists())->toBeTrue();
 });
+
+it('keeps the shared analysis alive while a legacy sibling only has the JSON hash', function (): void {
+    MediaAnalysis::query()->create(['content_hash' => 'legacy', 'analysis_status' => MediaAnalysisStatus::Completed]);
+    $first = hashedMedia('legacy', 'legacy');
+    hashedMedia('legacy', null);
+
+    $first->forceDelete();
+
+    expect(MediaAnalysis::query()->where('content_hash', 'legacy')->exists())->toBeTrue();
+});
