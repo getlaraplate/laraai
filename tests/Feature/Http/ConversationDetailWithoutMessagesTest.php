@@ -55,3 +55,19 @@ it('serves the messages from the paginated route named by messages_url', functio
         ->assertOk()
         ->assertJsonCount(50, 'data');
 });
+
+it('pages messages with identical timestamps without repeating or skipping any', function (): void {
+    $this->actingAs($this->user);
+
+    $seen = [];
+
+    foreach ([1, 2, 3, 4] as $page) {
+        $ids = $this->getJson(route('ai.crud.messages.list', $this->conversation) . "?per_page=75&page={$page}")
+            ->assertOk()->json('data.*.id');
+        $seen = [...$seen, ...$ids];
+    }
+
+    expect($seen)->toHaveCount(300)
+        ->and(array_unique($seen))->toHaveCount(300)
+        ->and($seen)->toBe(collect($seen)->sortDesc()->values()->all());
+});

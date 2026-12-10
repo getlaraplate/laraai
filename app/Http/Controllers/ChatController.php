@@ -98,6 +98,7 @@ final class ChatController extends Controller
 
         $messages = $conversation->messages()
             ->latest()
+            ->latest('id')
             ->paginate($request->integer('per_page', 50));
 
         return new ResponseBuilder($request)

@@ -163,7 +163,7 @@ graph route (see *Graph objects*).
 |---|---|
 | `POST /app/crud/insert/ai/conversations/{conversation}/messages` | `data.metadata.objects` of the answer |
 | `GET /app/crud/select/ai/conversations/{conversation}/messages` | `metadata.objects` of each assistant message |
-| `GET /app/crud/detail/ai/conversations/{conversation}` | `metadata.objects` of each message in `data.messages` |
+| `GET /app/crud/detail/ai/conversations/{conversation}` | none: the detail carries no messages, only `data.messages_url`, the paginated list above |
 | `POST /app/ai/agent` | one `ToolCall` event per object (below) |
 
 The objects are stored with the message and removed with it (`Conversation::purgeContent()`).
