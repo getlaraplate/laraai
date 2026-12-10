@@ -131,7 +131,7 @@ it('keeps the download link in the reply metadata and on the agent stream', func
     );
     $real = app(ChatService::class);
     $chat = Mockery::mock(ChatService::class)->makePartial();
-    $model = new ToolCallingFakeProvider([['crud_export_core_setting', ['format' => 'csv']]], new AssistantMessage('Done.'));
+    $model = new ToolCallingFakeProvider([['crud_export_core_setting', ['format' => 'csv', 'columns' => ['name', 'group_name']]]], new AssistantMessage('Done.'));
     $chat->shouldReceive('buildProtectedAgent')->andReturnUsing(
         fn (...$arguments): ChatAgent => $real->buildProtectedAgent(...$arguments)->setAiProvider($model),
     );

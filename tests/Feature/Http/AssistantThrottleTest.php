@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\RateLimiter;
 use Modules\AI\Ai\Agents\ChatAgent;
 use Modules\AI\Models\Conversation;
@@ -105,10 +106,13 @@ it('releases the in-flight lock when the event generator itself throws', functio
     // A reply that was never saved has no id: building its message event throws outside the run's own handling.
     assistantTurnAnswering(static fn (): Message => new Message(['role' => 'assistant', 'content' => 'x']));
 
-    try {
-        ($this->callAgent)()->streamedContent();
-    } catch (Throwable) {
-    }
+    Exceptions::fake();
+
+    $body = ($this->callAgent)()->streamedContent();
+
+    // The stream stops after the run started: the generator failed before it could tell the message.
+    expect($body)->toContain('RunStarted')->not->toContain('TextMessageStart')->not->toContain('RunFinished');
+    Exceptions::assertReported(TypeError::class);
 
     expect(Cache::lock($this->lockKey, 120)->get())->toBeTrue();
 });
