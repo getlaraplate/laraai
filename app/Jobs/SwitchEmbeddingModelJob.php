@@ -47,14 +47,14 @@ final class SwitchEmbeddingModelJob implements ShouldQueue
     public const int REDISPATCH_DELAY_SECONDS = 5;
 
     /**
-     * The longest one run may take. No run embeds or writes documents any more, but several steps
-     * still grow with the corpus and none has been timed on a large one: an `embeddings` pass and
-     * the `verify` checks walk every searchable record (with its rows and translations, hashing its
-     * text), the first `embeddings` round dispatches one job per record, the step that prepares the
-     * `indexes` phase builds the target's pgvector HNSW index over its rows (not concurrently) and
-     * recreates or empties each search index, and the activation deletes every row of the previous
-     * model. Since these are not bounded by any chunk size, the timeout is kept at 900 s rather than
-     * lowered without a measurement. A run that exceeds it fails the switch; `--resume` repeats
+     * The longest one run may take. No run embeds, writes documents or deletes the previous model's
+     * rows (the activation hands those to `DeleteRetiredEmbeddingsJob`), and an `embeddings` round
+     * loads at most a dispatch batch of records, but some steps still grow with the corpus and none
+     * has been timed on a large one: the counts of every pass, the `verify` walk of the records SQL
+     * flags as missing a locale, and the step that prepares the `indexes` phase, which builds the
+     * target's pgvector HNSW index over its rows (concurrently, so writers are not blocked, but it
+     * waits for the build) and recreates or empties each search index. The timeout is kept at 900 s
+     * rather than lowered without a measurement. A run that exceeds it fails the switch; `--resume` repeats
      * the step, so a step that always exceeds it needs a longer timeout, not a resume.
      */
     public const int TIMEOUT_SECONDS = 900;

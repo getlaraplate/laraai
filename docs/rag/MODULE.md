@@ -616,8 +616,9 @@ even once approved: run `ai:embeddings:switch <profile>` afterwards.
 | `ai:embeddings:switch {profile}` | checks the target and starts a switch (below) |
 | `ai:embeddings:switch --resume` | continues a failed switch, or a running one with no progress for 30 minutes, from its stored phase; a failed `indexes` or `verify` restarts at `embeddings`, an interrupted `verify` at `indexes` |
 | `ai:embeddings:switch --abandon` | gives the switch up (below) |
-| `ai:embeddings:status` | prints the active model, status (flagged as interrupted after 30 minutes without progress), last progress, phase, target, previous, `done/total`, start time and error |
-| `ai:embeddings:prune --model-key=<key>` | deletes the rows of one model key, and on pgvector its index; refuses the active key and any key while a switch runs. Manual cleanup for rows nobody uses: activation already deletes the previous model's rows |
+| `ai:embeddings:status` | prints the active model, status (flagged as interrupted after 30 minutes without progress), last progress, phase, target, previous, `done/total records`, start time and error |
+| `ai:embeddings:prune --model-key=<key>` | deletes the rows of one model key, in chunks, and on pgvector its index; refuses the active key and any key while a switch runs. Manual cleanup for rows nobody uses |
+| `ai:embeddings:prune --retired` | deletes, in chunks, every row that is not of the serving model, rows with no model key included, and on pgvector the index of each deleted key; refuses while a switch runs. The recovery of a delete after an activation that did not finish (below) |
 | `ai:embeddings:repair [--stale]` | backfills missing embeddings; `--stale` targets records that have embeddings but **no** row of the active key (rows of other models are kept until an activation removes them) |
 
 `--report-failure` is internal: the settings confirmation passes it so that a refusal is stored as a
@@ -641,18 +642,21 @@ searchable). The switch writes only AI settings.
 itself, neither search nor documentation: the `indexes` and `verify` phases hand the documents to
 `IndexDocumentsChunkJob` chunks and wait for them. Phases, in order:
 
-1. **preflight**: the command already checked the target; the job counts the work.
-2. **embeddings**: dispatches `GenerateEmbeddingsJob` with the target for every record still missing
-   a row of the target with the hash of its current text, for each locale. It waits while the
-   `embeddings` queue is not empty and dispatches what is still missing again, up to 3 rounds, then
-   fails naming the records. Rows of the previous model are kept, so a failed switch leaves the
-   serving model intact. Records created or edited during the switch are embedded with the target.
+1. **preflight**: the command already checked the target; the job counts the records.
+2. **embeddings**: dispatches `GenerateEmbeddingsJob` with the target for the records missing a row
+   of the target for a locale they have text in, a batch per round, and for the records whose row
+   was written before they were edited. It waits while the `embeddings` queue is not empty, then
+   counts again and dispatches the next batch; it fails naming the records after 3 idle rounds in a
+   row, or past its round cap (details in *Operating notes*). Progress is counted in records. Rows of
+   the previous model are kept, so a failed switch leaves the serving model intact. Records created
+   or edited during the switch are embedded with the target.
 3. **indexes**: every step runs inside `Modules\Core\Search\Support\VectorProfileContext::using()` with
    the target profile (model key, dimensions and similarity) in that process only, so every document
    carries only the target's vectors. The orchestrator resolves the target profile before every phase,
    so a profile that disappears from config after the start fails in `preflight` (clear it with
    `--abandon`). The first step does the once-only work: on pgvector the target's partial index is
-   created; for each embeddable model, an index whose vectors have other dimensions (as Elasticsearch
+   created, or repaired when a failed concurrent build left it invalid (see *The pgvector profile
+   index* in *Operating notes*); for each embeddable model, an index whose vectors have other dimensions (as Elasticsearch
    reports them) is recreated, otherwise it is emptied; the Elasticsearch documentation indexes are
    recreated empty (`ai:create-rag-index --profile=all --force`) with the target in force, when FAQ
    is on and `ai.features.faq.vector_store` is `elasticsearch`. It then stores a chunk plan in the
@@ -680,14 +684,30 @@ itself, neither search nor documentation: the `indexes` and `verify` phases hand
    the indexes phase writes them (records edited since the indexes phase were indexed with the
    serving model's vectors; the documentation has no such edits and is not refreshed), then checks
    per model: the index holds one document per searchable record
-   (engines with their own index; not the database engine), every record has target rows, and with
+   (engines with their own index; not the database engine), every record with embeddable text has a
+   row of the target for each locale it has text in (SQL compares, per record, the locales with a
+   target row with its translation rows, or looks for any row on a model without translations; only
+   the records it flags are loaded, and a record with no embeddable text is never missing), and with
    vector search on, the mapping reports the target's dimensions and a vector query of the embedded
    text `test` runs.
 5. **activate**: in one transaction writes `features.embeddings.serving_model` (the target) and records the
    target in `features.embeddings.model`; then sets the state `idle`, which lifts the suspension, forgets the guard's cached dimension
-   checks, deletes the rows of every other model key (and rows with none), by primary key in chunks of 5000 each in its own short transaction (vector queries filter on the serving model's key, so the old rows are never served while they go; a run cut short leaves unreachable rows that repeating the activation or `ai:embeddings:prune` removes) and, on pgvector, drops
-   their indexes. A failed drop is logged with the `ai:embeddings:prune` command that retries it and
-   does not fail the activation. This is the first moment the new model serves anything.
+   checks and dispatches `DeleteRetiredEmbeddingsJob` with the other model keys on the
+   `embeddings-switch` queue. That job deletes their rows and the rows with no key by primary key,
+   5000 per statement, each chunk in its own short transaction, for at most 600 s per run (its
+   timeout is 900 s), dispatches itself again until no row is left, and then, on pgvector, drops their
+   indexes (`DROP INDEX CONCURRENTLY`). It is unique until processing for its set of keys and retried
+   for an hour after each dispatch. It never deletes the rows of the serving model or of the target
+   of a switch that is running or failed, so a quick switch back keeps them. Vector queries filter on
+   the serving model's key on every driver (pgvector, MySQL, SQLite, Oracle), so the old rows are
+   never served while they go. A failed drop is logged with the `ai:embeddings:prune --model-key`
+   command that retries it. This is the first moment the new model serves anything.
+
+**Recovering the delete of the retired rows.** When `DeleteRetiredEmbeddingsJob` could not be queued
+(the activation logs a warning) or spent its retries, the rows it did not delete stay: they are never
+served, only stored. `php artisan ai:embeddings:prune --retired` deletes every row that is not of the
+serving model, rows with no key included, with the same chunked delete, and drops their pgvector
+indexes; it refuses while a switch runs. It can be run at any time and repeated.
 
 **Failure.** A check that does not hold stores `failed` with the phase and the error. Any other error
 is retried by the job (3 tries, backoff 10 and 30 s) and recorded when they are spent, including a
@@ -729,16 +749,40 @@ the start is not repeated.
   back to 250; a value above 2000 is capped at 2000, so a chunk still fits in its 240 s.
 - `ai.features.embeddings.switch_dispatch_batch` (env `AI_EMBEDDINGS_SWITCH_DISPATCH_BATCH`, default
   2000; below 1 or not a number: 2000) is the most records one round of the `embeddings` phase
-  dispatches. The progress is counted in SQL on `core_model_embeddings` (aggregates by `model_key`,
-  records with at least one row of the target are done) without loading a record; only the ids of
-  the missing ones, in key order, are read, and loaded just to be dispatched. The phase checks the
-  `embeddings` queue before counting, so a waiting pass costs no query on the corpus. Rounds repeat
-  until nothing is missing; the 3-round limit counts consecutive rounds that embedded nothing new.
-  A record whose text is empty never gets a row: when the limit is reached the phase ignores such
-  records, and fails only for the others. A row written before its record was edited counts as done
-  (a hash is not comparable in SQL); the edit itself is embedded with the target by the normal
-  pipeline while the switch runs. A model with its own `shouldBeSearchable()` (Media) is counted
-  in chunks instead.
+  dispatches. How the phase works at corpus scale:
+  - `done/total` counts records, in SQL on `core_model_embeddings` (aggregates by `model_key`,
+    records with at least one row of the target are done) without loading a record. A model with
+    its own `shouldBeSearchable()` (Media) is counted in chunks instead.
+  - The missing records are walked in class then key order from a cursor stored in the switch
+    state: SQL picks the candidates (no row of the target, or for a translated model fewer locales
+    with a row than translation rows), and only those are loaded, to tell a record really missing a
+    locale from one with no embeddable text. A record with no embeddable text (an empty title) never
+    gets a row: it takes no slot in a round, is counted in the state's `unembeddable` and left out of
+    `total`. A walk that reaches the end starts again from the beginning, which finds what an earlier
+    round could not embed; the phase is done when a walk from the beginning finds nothing.
+  - A row written before its record was edited is found by a scan that loads at most one batch of
+    records per round from a cursor stored in the state (`staleCursor`, `staleScanDone`), since a
+    hash is not comparable in SQL. `--resume` and a timeout keep the cursor; a switch whose first
+    round finds no row of the target skips the scan; entering the phase again (a resumed `indexes` or
+    `verify`) scans again.
+  - The phase checks the `embeddings` queue before counting, so a waiting pass costs no query on the
+    corpus. A round is idle when none of the missing records dispatched by the previous round gained
+    a row of the target; rows that appear on other records (the normal pipeline) do not count. After
+    3 idle rounds in a row the phase fails naming the records, and it also fails, naming them, past
+    `ceil(total / batch) * 2 + 3` rounds, `total` taken on its first round: a record that always
+    fails ends the phase even while the corpus keeps growing. `--resume` counts the rounds again.
+- **The pgvector profile index.** Two paths create the partial HNSW index of a model key
+  (`Modules\Core\Search\Support\PgvectorProfileIndex`). The embedding workers
+  (`ModelEmbeddingSynchronizer`, `ensureOnce()`) only ever run `CREATE INDEX [CONCURRENTLY] IF NOT
+  EXISTS`, concurrently outside a transaction, and only when the catalog holds no index of that name
+  in the current schema (`to_regclass()`): an index found there, valid or not, counts as present,
+  so parallel workers never drop each other's build. They take the session advisory lock of the
+  index name without waiting, and skip the build when another session holds it. Only the switch job,
+  in the `indexes` phase (`ensure()`), repairs an index left INVALID by a failed concurrent build:
+  under the same advisory lock, taken with a wait, it runs `DROP INDEX CONCURRENTLY IF EXISTS` then
+  `CREATE INDEX CONCURRENTLY`, outside any transaction, so the writers of `core_model_embeddings` are
+  never blocked. Index drops (the delete job, `ai:embeddings:prune`) use `DROP INDEX CONCURRENTLY`
+  outside a transaction.
 - `ai.features.embeddings.index_chunk_stall_seconds` (env `AI_EMBEDDINGS_INDEX_CHUNK_STALL_SECONDS`,
   default 900) is how long a chunked phase waits on a non-empty `embeddings-index` queue with no
   chunk written before it fails. The default is above the 760 s one chunk may take over its 3 tries

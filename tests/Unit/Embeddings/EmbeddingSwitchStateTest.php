@@ -19,6 +19,33 @@ it('round-trips through JSON', function (): void {
     expect(EmbeddingSwitchState::fromJson($state->toJson()))->toEqual($state);
 });
 
+it('round-trips the cursors and counters of the embeddings phase through JSON', function (): void {
+    $state = new EmbeddingSwitchState(
+        status: 'running',
+        phase: 'embeddings',
+        target: 't',
+        previous: 'p',
+        total: 10,
+        done: 4,
+        rounds: 2,
+        unembeddable: 3,
+        sweepUnembeddable: 1,
+        pendingCursor: ['class' => 'App\\Models\\Post', 'key' => 41],
+        staleCursor: ['class' => 'App\\Models\\Post', 'key' => 'k-9'],
+        staleScanDone: true,
+        idleRounds: 1,
+        maxRounds: 5,
+        dispatched: ['App\\Models\\Post' => [42, 43]],
+        dispatchedRows: 2,
+    );
+
+    expect(EmbeddingSwitchState::fromJson($state->toJson()))->toEqual($state)
+        ->and(EmbeddingSwitchState::fromJson('{"status":"running","pendingCursor":{"class":"M"},"staleCursor":"x","dispatched":{"M":[1,null]}}'))
+        ->pendingCursor->toBeNull()
+        ->staleCursor->toBeNull()
+        ->dispatched->toBe(['M' => [1]]);
+});
+
 it('degrades to idle on null, empty and invalid JSON', function (?string $json): void {
     $state = EmbeddingSwitchState::fromJson($json);
 
@@ -49,7 +76,7 @@ it('loads a state stored before the chunk plan existed with no plan', function (
         ->and($state->chunksTotal)->toBe(0)
         ->and($state->chunksDone)->toBe(0)
         ->and($state->pendingChunks)->toBe([])
-        ->and($state->progressLabel())->toBe('3/3');
+        ->and($state->progressLabel())->toBe('3/3 records');
 });
 
 it('round-trips a chunk plan through JSON and drops malformed chunks', function (): void {

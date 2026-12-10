@@ -34,7 +34,7 @@ final class EmbeddingsStatusCommand extends Command
             ['phase', $state->phase ?? '-'],
             ['target', $state->target ?? '-'],
             ['previous', $state->previous ?? '-'],
-            ['progress', "{$state->done}/{$state->total}"],
+            ['progress', "{$state->done}/{$state->total} records"],
             ['index chunks', $state->chunkPhase === null ? '-' : "{$state->chunksDone}/{$state->chunksTotal} written ({$state->chunkPhase} phase, " . count($state->pendingChunks) . ' pending, round ' . $state->rounds . ')'],
             ['started at', $state->startedAt ?? '-'],
             ['error', $state->error ?? '-'],

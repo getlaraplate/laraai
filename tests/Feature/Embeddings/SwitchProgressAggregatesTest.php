@@ -83,22 +83,35 @@ it('counts a corpus of 3000 records with 1000 embedded in a few aggregates, with
 
     expect($observed['result']['total'])->toBe(3000)
         ->and($observed['result']['done'])->toBe(1000)
-        ->and($observed['result']['pending'])->toHaveCount(2000)
-        ->and($observed['result']['pending'][0])->toBe(['class' => EmbeddableTestModel::class, 'key' => 1001])
-        ->and($observed['result']['pending'][1999]['key'])->toBe(3000)
         ->and(count($observed['queries']))->toBeLessThan(10)
         ->and($observed['retrieved'])->toBe(0);
+});
+
+it('walks only the records missing a row of the target to collect the pending ones', function (): void {
+    progress_fixture(3000, 1000, Harness::TARGET);
+    $corpus = app(EmbeddingSwitchCorpus::class);
+
+    $observed = progress_observed(static fn (): array => $corpus->missing(Harness::TARGET, EmbeddingSwitchCorpus::dispatchBatch()));
+
+    expect($observed['result']['pending'])->toHaveCount(2000)
+        ->and($observed['result']['pending'][0])->toBe(['class' => EmbeddableTestModel::class, 'key' => 1001])
+        ->and($observed['result']['pending'][1999]['key'])->toBe(3000)
+        ->and($observed['result']['unembeddable'])->toBe(0)
+        ->and($observed['retrieved'])->toBe(2000);
 });
 
 it('caps the pending ids at the configured dispatch batch and ignores the rows of another model', function (): void {
     progress_fixture(30, 10, Harness::ACTIVE);
     config()->set('ai.features.embeddings.switch_dispatch_batch', 7);
+    $corpus = app(EmbeddingSwitchCorpus::class);
 
-    $progress = app(EmbeddingSwitchCorpus::class)->progress(Harness::TARGET);
+    $progress = $corpus->progress(Harness::TARGET);
+    $missing = $corpus->missing(Harness::TARGET, EmbeddingSwitchCorpus::dispatchBatch());
 
     expect($progress['total'])->toBe(30)
         ->and($progress['done'])->toBe(0)
-        ->and($progress['pending'])->toHaveCount(7);
+        ->and($missing['pending'])->toHaveCount(7)
+        ->and($missing['next'])->toBe(['class' => EmbeddableTestModel::class, 'key' => 7]);
 });
 
 it('counts the searchable records with one aggregate', function (): void {

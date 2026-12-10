@@ -199,7 +199,9 @@ final readonly class ModelEmbeddingSynchronizer
 
     /**
      * On pgvector the rows of a profile are searched through its own partial index, so it exists
-     * before the first row of the profile is written (once per process and key).
+     * before the first row of the profile is written (once per process and key). This is the writer
+     * path ({@see IProfileVectorIndex::ensureOnce()}): it only creates a missing index, and never
+     * drops one, also an invalid one that a parallel worker may still be building.
      *
      * @param  list<Plan>  $plans
      */

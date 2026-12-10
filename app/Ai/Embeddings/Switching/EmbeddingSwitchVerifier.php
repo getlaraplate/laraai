@@ -16,12 +16,15 @@ use Modules\Core\Search\Support\VectorProfileContext;
 use Throwable;
 
 /**
- * The `verify` phase of an embedding model switch. For each embeddable model's index: it holds one
- * document per searchable record, every record has a row of the target for each of its locales, the
- * mapping reports the target's dimensions, and a vector query of the embedded text `test` runs. The
- * first check that does not hold fails the phase with what it found. The last two checks need the
- * embeddings feature on ({@see EmbeddingsGate::enabled()}); the model checks run with the target's
- * vector profile in force.
+ * The `verify` phase of an embedding model switch, counted in records. For each embeddable model's
+ * index: it holds one document per searchable record, every record with embeddable text has a row of
+ * the target for each locale it has text in, the mapping reports the target's dimensions, and a vector
+ * query of the embedded text `test` runs. The rows are checked per (record, locale) the way the
+ * `embeddings` phase finds missing ones ({@see EmbeddingSwitchCorpus::missing()}): SQL picks the
+ * records with no row, or fewer locales with a row than translations, and only those are loaded; a
+ * record with no embeddable text has no row to check. The first check that does not hold fails the
+ * phase with what it found. The last two checks need the embeddings feature on
+ * ({@see EmbeddingsGate::enabled()}); the model checks run with the target's vector profile in force.
  */
 final readonly class EmbeddingSwitchVerifier
 {
@@ -64,10 +67,10 @@ final readonly class EmbeddingSwitchVerifier
             throw new EmbeddingSwitchPhaseFailed("index {$index} holds {$documents} document(s) for {$records} searchable record(s) of {$modelClass}. Resuming empties and rebuilds the index: run ai:embeddings:switch --resume");
         }
 
-        $pending = $this->corpus->progress($target->key, $modelClass)['pending'];
+        $pending = $this->corpus->missing($target->key, EmbeddingSwitchCorpus::dispatchBatch(), null, $modelClass)['pending'];
 
         if ($pending !== []) {
-            throw new EmbeddingSwitchPhaseFailed(count($pending) . " record(s) of {$modelClass} have no embedding of \"{$target->key}\": " . EmbeddingSwitchCorpus::describe($pending));
+            throw new EmbeddingSwitchPhaseFailed(count($pending) . " record(s) of {$modelClass} have no embedding of \"{$target->key}\" for every locale they have text in: " . EmbeddingSwitchCorpus::describe($pending));
         }
 
         if (! $vectorsOn) {

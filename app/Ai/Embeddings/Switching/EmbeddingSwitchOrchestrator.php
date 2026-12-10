@@ -26,14 +26,15 @@ use Throwable;
  * through {@see EmbeddingSwitchStore::update()} and keeps the chunks completed while the step ran.
  *
  * Three phases wait on queued work. `embeddings` dispatches `GenerateEmbeddingsJob` with the target
- * for every record still missing a row of it, then stays in the phase until every record has one.
- * `indexes` prepares the indexes in one step and stores a chunk plan (model documents and, when a
- * switch rebuilds them, documentation documents), then dispatches one
- * `IndexDocumentsChunkJob` per pending chunk and stays in the phase until none is pending; `verify`
- * plans, dispatches and waits for its refresh the same way, then checks. While the queue of the
- * phase's jobs holds work the phase waits; when it is empty and work is still missing, it dispatches
- * what is missing again, up to {@see self::MAX_EMBEDDING_ROUNDS} (records) or
- * {@see self::MAX_CHUNK_ROUNDS} (chunks) times, then fails naming it. A chunked phase also fails
+ * for the records still missing a row of it, a batch per round, then stays in the phase until none
+ * with embeddable text is missing one. `indexes` prepares the indexes in one step and stores a chunk
+ * plan (model documents and, when a switch rebuilds them, documentation documents), then dispatches
+ * one `IndexDocumentsChunkJob` per pending chunk and stays in the phase until none is pending;
+ * `verify` plans, dispatches and waits for its refresh the same way, then checks. While the queue of
+ * the phase's jobs holds work the phase waits; when it is empty and work is still missing, it
+ * dispatches what is missing again: `embeddings` fails after {@see self::MAX_EMBEDDING_ROUNDS} idle
+ * rounds in a row or past its round cap ({@see self::embed()}), a chunked phase after
+ * {@see self::MAX_CHUNK_ROUNDS} rounds, naming what is missing. A chunked phase also fails
  * when its queue holds jobs and no chunk was written for {@see self::chunkStallSeconds()}: a missing
  * or dead `embeddings-index` worker would otherwise keep the switch waiting, and since every waiting
  * pass writes the state, the switch would never count as interrupted. The waiting passes keep
@@ -75,7 +76,6 @@ final readonly class EmbeddingSwitchOrchestrator
 
     public function __construct(
         private EmbeddingSwitchStore $store,
-        private EmbeddingSwitchPreview $preview,
         private EmbeddingModelRegistry $registry,
         private EmbeddingSwitchCorpus $corpus,
         private EmbeddingSwitchIndexes $indexes,
@@ -161,13 +161,13 @@ final readonly class EmbeddingSwitchOrchestrator
 
     /**
      * The command has verified the target before storing the state; what is left is to count the
-     * work of the embeddings phase.
+     * records of the embeddings phase.
      */
     private function completePreflight(EmbeddingSwitchState $state): EmbeddingSwitchState
     {
         return $state->with(
             phase: 'embeddings',
-            total: $this->preview->recordsToEmbed(),
+            total: $this->corpus->recordCount(),
             done: 0,
             rounds: 0,
             error: null,
@@ -175,15 +175,28 @@ final readonly class EmbeddingSwitchOrchestrator
     }
 
     /**
-     * The queue is checked before anything is counted: while the previous round still runs, a pass
-     * costs no query on the corpus. Each round dispatches at most
-     * {@see EmbeddingSwitchCorpus::dispatchBatch()} records, so a corpus larger than that takes
-     * several rounds; `rounds` counts the consecutive rounds that embedded nothing new (it starts
-     * again from zero when `done` grew), and {@see self::MAX_EMBEDDING_ROUNDS} of them fail the phase.
-     * The first pass of the phase (no round yet) that finds rows of the target already also looks for
-     * the ones written before their record was edited, which counting cannot see
-     * ({@see EmbeddingSwitchCorpus::staleRecords()}): the one pass that reads every record, and only
-     * when a resumed or repeated switch has something to compare.
+     * One round of the `embeddings` phase, counted in records. The queue is checked before anything
+     * is counted: while the previous round still runs, a pass costs no query on the corpus. Then:
+     *
+     * - `total` and `done` are counted with aggregates; `total` leaves out the records known to have
+     *   no embeddable text (`unembeddable`), which never get a row.
+     * - The records missing a row are walked from where the previous round stopped
+     *   ({@see EmbeddingSwitchCorpus::missing()}), up to {@see EmbeddingSwitchCorpus::dispatchBatch()}
+     *   of them with embeddable text; records with none take no slot. A walk that reaches the end
+     *   starts the next sweep from the beginning, which finds again what an earlier round could not
+     *   embed. The phase is done when a sweep from the beginning finds nothing.
+     * - Rows written before their record was edited are found by a bounded scan, at most one batch of
+     *   records per round from a stored cursor ({@see EmbeddingSwitchCorpus::staleRecords()}), which
+     *   `--resume` keeps; a switch whose first round finds no row of the target skips it.
+     * - A round is idle when none of the missing records dispatched by the previous one gained a row
+     *   of the target, whatever else grew meanwhile; {@see self::MAX_EMBEDDING_ROUNDS} idle rounds in
+     *   a row fail the phase, and so does a round past `maxRounds`, set on the first round to
+     *   `ceil(total / batch) * 2 + 3`.
+     *
+     * A pass with `rounds` at 0 (the first of the phase, or of a resume) starts the round counting
+     * again; the cursors and the counter of unembeddable records stay.
+     *
+     * @throws EmbeddingSwitchPhaseFailed
      */
     private function embed(EmbeddingSwitchState $state): EmbeddingSwitchState
     {
@@ -192,53 +205,117 @@ final readonly class EmbeddingSwitchOrchestrator
         }
 
         $target = $this->target($state)->key;
+        $batch = EmbeddingSwitchCorpus::dispatchBatch();
         $progress = $this->corpus->progress($target);
-        $pending = $progress['pending'];
-        $done = $progress['done'];
 
-        if ($state->rounds === 0 && $done > 0) {
-            $stale = $this->corpus->staleRecords($target, EmbeddingSwitchCorpus::dispatchBatch());
-            $pending = [...$pending, ...$stale];
-            $done -= count($stale);
-        }
+        $state = $state->rounds === 0
+            ? $state->with(idleRounds: 0, dispatched: [], dispatchedRows: 0, maxRounds: (int) ceil($progress['total'] / $batch) * 2 + 3)
+            : $state->with(idleRounds: $this->idleRounds($state, $target));
 
-        $counted = $state->with(total: $progress['total'], done: $done);
+        [$stale, $staleCursor, $staleScanDone] = $this->scanStale($state, $target, $batch, $progress['done']);
+        $walk = $this->walkMissing($state, $target, $batch);
+        $pending = $walk['pending'];
+        $staleOnly = array_values(array_filter($stale, static fn (array $record): bool => ! in_array($record, $pending, true)));
+        $total = max(0, $progress['total'] - $walk['unembeddable']);
 
-        if ($pending === []) {
+        $counted = $state->with(
+            total: $total,
+            done: min($total, max(0, $progress['done'] - count($staleOnly))),
+            unembeddable: $walk['unembeddable'],
+            sweepUnembeddable: $walk['sweep'],
+            pendingCursor: $walk['next'],
+            staleCursor: $staleCursor,
+            staleScanDone: $staleScanDone,
+        );
+
+        if ($pending === [] && $staleOnly === [] && $staleScanDone) {
             return $this->afterEmbeddings($counted);
         }
 
-        $idleRounds = $done > $state->done ? 0 : $state->rounds;
-
-        if ($idleRounds >= self::MAX_EMBEDDING_ROUNDS) {
-            return $this->settleUnembeddable($counted, $pending, $target);
+        if ($pending !== [] && $counted->idleRounds >= self::MAX_EMBEDDING_ROUNDS) {
+            throw new EmbeddingSwitchPhaseFailed(count($pending) . " record(s) still have no embedding of \"{$target}\" after " . self::MAX_EMBEDDING_ROUNDS . ' rounds without progress: ' . EmbeddingSwitchCorpus::describe($pending));
         }
 
-        $this->dispatchEmbeddings($this->corpus->hydrate($pending), $target);
+        if ($state->rounds >= $counted->maxRounds) {
+            $listed = $pending === [] ? $staleOnly : $pending;
 
-        return $counted->with(rounds: $idleRounds + 1);
+            throw new EmbeddingSwitchPhaseFailed(count($listed) . " record(s) still have no fresh embedding of \"{$target}\" after {$counted->maxRounds} rounds, the most this phase runs: " . EmbeddingSwitchCorpus::describe($listed));
+        }
+
+        $dispatched = [];
+
+        foreach ($pending as $record) {
+            $dispatched[$record['class']][] = $record['key'];
+        }
+
+        // Counted before the jobs run: on the sync connection they write their rows while dispatched.
+        $rows = $this->corpus->rowsOf($target, $dispatched);
+
+        $this->dispatchEmbeddings($this->corpus->hydrate([...$pending, ...$staleOnly]), $target);
+
+        return $counted->with(rounds: $state->rounds + 1, dispatched: $dispatched, dispatchedRows: $rows);
     }
 
     /**
-     * Rounds ran out with records still missing a row. Records with no embeddable text never get
-     * one, so only the others fail the phase; when none of them is left and the list was the whole
-     * of what was missing, the embeddings are complete.
-     *
-     * @param  list<array{class: class-string<Model>, key: int|string}>  $pending
-     *
-     * @throws EmbeddingSwitchPhaseFailed
+     * The idle rounds in a row once the previous round is measured: back to 0 when one of the
+     * missing records it dispatched gained a row of the target, one more when none did. A round
+     * that dispatched no missing record (only stale ones, or nothing) is not measured.
      */
-    private function settleUnembeddable(EmbeddingSwitchState $counted, array $pending, string $target): EmbeddingSwitchState
+    private function idleRounds(EmbeddingSwitchState $state, string $target): int
     {
-        $missing = $this->corpus->withEmbeddableText($pending);
-
-        if ($missing === [] && count($pending) < EmbeddingSwitchCorpus::dispatchBatch()) {
-            return $this->afterEmbeddings($counted);
+        if ($state->dispatched === []) {
+            return $state->idleRounds;
         }
 
-        $listed = $missing === [] ? $pending : $missing;
+        return $state->dispatchedRows < $this->corpus->rowsOf($target, $state->dispatched) ? 0 : $state->idleRounds + 1;
+    }
 
-        throw new EmbeddingSwitchPhaseFailed(count($listed) . " record(s) still have no embedding of \"{$target}\" after " . self::MAX_EMBEDDING_ROUNDS . ' rounds without progress: ' . EmbeddingSwitchCorpus::describe($listed));
+    /**
+     * The next slice of the scan for stale rows: the stale records found, the cursor to store and
+     * whether the scan is done. A switch with no row of the target at the start of its scan has
+     * nothing stale and skips it.
+     *
+     * @return array{0: list<array{class: class-string<Model>, key: int|string}>, 1: array{class: string, key: int|string}|null, 2: bool}
+     */
+    private function scanStale(EmbeddingSwitchState $state, string $target, int $batch, int $done): array
+    {
+        if ($state->staleScanDone) {
+            return [[], $state->staleCursor, true];
+        }
+
+        if ($state->staleCursor === null && $done === 0) {
+            return [[], null, true];
+        }
+
+        $scan = $this->corpus->staleRecords($target, $batch, $state->staleCursor);
+
+        return [$scan['stale'], $scan['next'], $scan['next'] === null];
+    }
+
+    /**
+     * The missing records of this round, walked from the stored cursor, with the counters of records
+     * with no embeddable text: `sweep` for the sweep under way, `unembeddable` the best known count
+     * (the last complete sweep's, or the running one when higher). A walk that finds nothing past the
+     * cursor starts a new sweep from the beginning at once.
+     *
+     * @return array{pending: list<array{class: class-string<Model>, key: int|string}>, next: array{class: string, key: int|string}|null, unembeddable: int, sweep: int}
+     */
+    private function walkMissing(EmbeddingSwitchState $state, string $target, int $batch): array
+    {
+        $cursor = $state->pendingCursor;
+        $walk = $this->corpus->missing($target, $batch, $cursor);
+        $sweep = ($cursor === null ? 0 : $state->sweepUnembeddable) + $walk['unembeddable'];
+
+        if ($walk['pending'] === [] && $walk['next'] === null && $cursor !== null) {
+            $walk = $this->corpus->missing($target, $batch);
+            $sweep = $walk['unembeddable'];
+        }
+
+        if ($walk['next'] === null) {
+            return ['pending' => $walk['pending'], 'next' => null, 'unembeddable' => $sweep, 'sweep' => 0];
+        }
+
+        return ['pending' => $walk['pending'], 'next' => $walk['next'], 'unembeddable' => max($state->unembeddable, $sweep), 'sweep' => $sweep];
     }
 
     /**
@@ -272,6 +349,18 @@ final readonly class EmbeddingSwitchOrchestrator
      */
     private function afterEmbeddings(EmbeddingSwitchState $state): EmbeddingSwitchState
     {
+        // A later entry into the phase (a resumed index build or verification) sweeps and scans again.
+        $state = $state->with(
+            pendingCursor: null,
+            sweepUnembeddable: 0,
+            staleCursor: null,
+            staleScanDone: false,
+            idleRounds: 0,
+            maxRounds: 0,
+            dispatched: [],
+            dispatchedRows: 0,
+        );
+
         if ($state->chunkPhase === 'verify' && $state->pendingChunks !== []) {
             return $state->with(phase: 'verify', rounds: 0, chunkPhase: null, pendingChunks: [], chunksTotal: 0, chunksDone: 0);
         }

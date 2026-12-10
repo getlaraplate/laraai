@@ -16,6 +16,7 @@ use Laravel\Scout\Searchable;
 use Modules\AI\Contracts\IEmbeddableModels;
 use Modules\AI\Services\ModelEmbeddingSynchronizer;
 use Modules\Core\Contracts\ISearchableModel;
+use Modules\Core\Contracts\ITranslatableModel;
 use Modules\Core\Helpers\LocaleContext;
 use Modules\Core\Models\Concerns\HasTranslations;
 use Modules\Core\Models\ModelEmbedding;
@@ -24,9 +25,11 @@ use ReflectionMethod;
 /**
  * The records an embedding model switch works on: for each embeddable model, the population
  * `scout:import` indexes (`makeAllSearchableQuery()`) less the records the index would skip
- * (`shouldBeSearchable()`). A record is embedded when it has a row stamped with the target
- * `model_key` and the hash of its current text for each locale it has embeddable text in; a record
- * with no embeddable text has no row to wait for.
+ * (`shouldBeSearchable()`). Everything is counted in records. A record is embedded when it has a row
+ * stamped with the target `model_key` for each locale it has embeddable text in; a record with no
+ * embeddable text never gets a row and is never waited for ({@see self::missing()} counts it apart).
+ * Freshness (the row holds the hash of the current text) is only comparable in PHP, so it is checked
+ * by a bounded scan of its own ({@see self::staleRecords()}).
  */
 final readonly class EmbeddingSwitchCorpus
 {
@@ -58,54 +61,171 @@ final readonly class EmbeddingSwitchCorpus
     }
 
     /**
-     * References of up to `$limit` records that have rows of `$modelKey` but not a fresh one for
-     * every locale they have text in: a row written before the record was edited (its `content_hash`
-     * is not the hash of the current text). A hash is only comparable in PHP, so this reads every
-     * searchable record in chunks and is meant for the first pass of the `embeddings` phase, never
-     * for a polling one; {@see self::progress()} does not see these records.
+     * Scans at most `$limit` searchable records after `$after` (the last record a previous scan looked
+     * at; null: from the start), in class then key order, for those that have rows of `$modelKey` but
+     * not a fresh one for every locale they have text in: a row written before the record was edited
+     * (its `content_hash` is not the hash of the current text). A hash is only comparable in PHP, so
+     * the records are loaded with their rows of the key and their translations; the scan stops after
+     * `$limit` records, and `next` is where the following one starts (null once the corpus is done).
      *
-     * @param  class-string<Model&ISearchableModel>|null  $modelClass
-     * @return list<array{class: class-string<Model&ISearchableModel>, key: int|string}>
+     * @param  array{class: string, key: int|string}|null  $after
+     * @return array{stale: list<array{class: class-string<Model&ISearchableModel>, key: int|string}>, next: array{class: string, key: int|string}|null}
      */
-    public function staleRecords(string $modelKey, int $limit, ?string $modelClass = null): array
+    public function staleRecords(string $modelKey, int $limit, ?array $after = null): array
     {
         $stale = [];
+        $scanned = 0;
+        $last = $after;
 
-        foreach ($modelClass === null ? $this->models() : [$modelClass] as $class) {
-            $with = ['embeddings' => static function (Relation $query) use ($modelKey): void {
-                $query->where('model_key', $modelKey);
-            }];
+        foreach ($this->classesFrom($after) as [$class, $from]) {
+            $instance = new $class();
+            $key = $instance->getQualifiedKeyName();
 
-            if (class_uses_trait($class, HasTranslations::class)) {
-                $with[] = 'translations';
-            }
+            while (true) {
+                $size = min(self::CHUNK, $limit - $scanned);
 
-            $this->eachSearchableChunk($class, function (Collection $chunk) use (&$stale, $class, $modelKey, $limit): void {
+                if ($size <= 0) {
+                    return ['stale' => $stale, 'next' => $last];
+                }
+
+                $chunk = $this->withRows($this->importQuery($class), $class, $modelKey, withHashes: true)
+                    ->when($from !== null, static fn (Builder $query): Builder => $query->where($key, '>', $from))
+                    ->reorder()
+                    ->orderBy($key)
+                    ->limit($size)
+                    ->get();
+
                 foreach ($chunk as $model) {
-                    $key = $model->getKey();
-                    $expected = $this->expectedRows($model);
+                    $scanned++;
+                    $modelKeyValue = $model->getKey();
 
-                    /** @var BaseCollection<int, ModelEmbedding> $rows */
-                    $rows = $model->getRelation('embeddings');
-
-                    if ($expected === [] || $rows->isEmpty() || $limit <= count($stale) || (! is_int($key) && ! is_string($key))) {
+                    if (! is_int($modelKeyValue) && ! is_string($modelKeyValue)) {
                         continue;
                     }
 
-                    $fresh = array_filter($expected, static fn (array $row): bool => $rows->contains(
-                        static fn (ModelEmbedding $stored): bool => $stored->model_key === $modelKey
-                            && $stored->locale === $row['locale']
-                            && $stored->content_hash === $row['content_hash'],
-                    ));
+                    $from = $modelKeyValue;
+                    $last = ['class' => $class, 'key' => $modelKeyValue];
 
-                    if (count($fresh) < count($expected)) {
-                        $stale[] = ['class' => $class, 'key' => $key];
+                    if (! self::isSearchable($model) || ! $this->isStale($model, $modelKey)) {
+                        continue;
                     }
+
+                    $stale[] = ['class' => $class, 'key' => $modelKeyValue];
                 }
-            }, $with);
+
+                if ($size > $chunk->count()) {
+                    break;
+                }
+            }
         }
 
-        return $stale;
+        return ['stale' => $stale, 'next' => null];
+    }
+
+    /**
+     * Walks the records missing a row of `$modelKey` for a locale after `$after` (the last record a
+     * previous walk looked at; null: from the start), in class then key order, and collects up to
+     * `$limit` of those with embeddable text. The candidates come from SQL (no row of the key, or for
+     * a translated model fewer locales with a row than translations), in chunks, and only they are
+     * loaded, to tell a record with nothing to embed (counted in `unembeddable`, never collected) from
+     * one really missing a locale. `next` is the last record looked at when `$limit` records were
+     * collected, null when the candidates ran out.
+     *
+     * @param  array{class: string, key: int|string}|null  $after
+     * @param  class-string<Model&ISearchableModel>|null  $modelClass
+     * @return array{pending: list<array{class: class-string<Model&ISearchableModel>, key: int|string}>, unembeddable: int, next: array{class: string, key: int|string}|null}
+     */
+    public function missing(string $modelKey, int $limit, ?array $after = null, ?string $modelClass = null): array
+    {
+        $pending = [];
+        $unembeddable = 0;
+
+        foreach ($this->classesFrom($after, $modelClass) as [$class, $from]) {
+            while (true) {
+                $keys = $this->candidateKeys($class, $modelKey, $from);
+
+                if ($keys === []) {
+                    break;
+                }
+
+                $models = $this->loadCandidates($class, $keys, $modelKey);
+
+                foreach ($keys as $candidate) {
+                    $from = $candidate;
+                    $model = $models[(string) $candidate] ?? null;
+
+                    if ($model === null || ! self::isSearchable($model)) {
+                        continue;
+                    }
+
+                    $expected = $this->expectedRows($model);
+
+                    if ($expected === []) {
+                        $unembeddable++;
+
+                        continue;
+                    }
+
+                    if (! $this->lacksLocale($model, $expected)) {
+                        continue;
+                    }
+
+                    $pending[] = ['class' => $class, 'key' => $candidate];
+
+                    if ($limit <= count($pending)) {
+                        return ['pending' => $pending, 'unembeddable' => $unembeddable, 'next' => ['class' => $class, 'key' => $candidate]];
+                    }
+                }
+
+                if (count($keys) < self::CHUNK) {
+                    break;
+                }
+            }
+        }
+
+        return ['pending' => $pending, 'unembeddable' => $unembeddable, 'next' => null];
+    }
+
+    /**
+     * The rows of `$modelKey` the records of `$references` (keys by class) hold now.
+     *
+     * @param  array<string, list<int|string>>  $references
+     */
+    public function rowsOf(string $modelKey, array $references): int
+    {
+        $rows = 0;
+
+        foreach ($references as $class => $keys) {
+            if (! is_a($class, Model::class, true)) {
+                continue;
+            }
+
+            $morph = new $class()->getMorphClass();
+
+            foreach (array_chunk($keys, 1000) as $chunk) {
+                $rows += ModelEmbedding::query()->toBase()
+                    ->where('model_type', $morph)
+                    ->where('model_key', $modelKey)
+                    ->whereIn('model_id', $chunk)
+                    ->count();
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The records of the whole corpus, as {@see self::searchableCount()} counts them.
+     */
+    public function recordCount(): int
+    {
+        $count = 0;
+
+        foreach ($this->models() as $class) {
+            $count += $this->searchableCount($class);
+        }
+
+        return $count;
     }
 
     /**
@@ -202,37 +322,30 @@ final readonly class EmbeddingSwitchCorpus
 
     /**
      * How far the corpus (or one model of it) is embedded with `$modelKey`, counted in records: the
-     * records expected and those with at least one row of the key, and up to
-     * `ai.features.embeddings.switch_dispatch_batch` (default 2000) references of the records still
-     * missing one, in key order. Computed with aggregates on `core_model_embeddings` (served by the
-     * `model_key` index) without hydrating a record; only a model that decides per record
-     * ({@see self::filtersPerRecord()}) is read in chunks. A row written before the record was edited
-     * counts: freshness is not decidable in SQL, and an edit made while the switch runs is embedded
-     * with the target by the normal pipeline. A record with no embeddable text never gets a row and
-     * stays pending; see {@see self::withEmbeddableText()}.
+     * records expected and those with at least one row of the key. Computed with aggregates on
+     * `core_model_embeddings` (served by the `model_key` index) without hydrating a record; only a
+     * model that decides per record ({@see self::filtersPerRecord()}) is read in chunks. Which
+     * records are still missing a row, and which of them have nothing to embed, is
+     * {@see self::missing()}'s work.
      *
      * @param  class-string<Model&ISearchableModel>|null  $modelClass
-     * @return array{total: int, done: int, pending: list<array{class: class-string<Model&ISearchableModel>, key: int|string}>}
+     * @return array{total: int, done: int}
      */
     public function progress(string $modelKey, ?string $modelClass = null): array
     {
         $total = 0;
         $done = 0;
-        $pending = [];
-        $room = self::dispatchBatch();
 
         foreach ($modelClass === null ? $this->models() : [$modelClass] as $class) {
             $counted = $this->filtersPerRecord($class)
-                ? $this->progressByChunks($class, $modelKey, $room)
-                : $this->progressByAggregate($class, $modelKey, $room);
+                ? $this->progressByChunks($class, $modelKey)
+                : $this->progressByAggregate($class, $modelKey);
 
             $total += $counted['total'];
             $done += $counted['done'];
-            $pending = [...$pending, ...$counted['pending']];
-            $room = max(0, $room - count($counted['pending']));
         }
 
-        return ['total' => $total, 'done' => $done, 'pending' => $pending];
+        return ['total' => $total, 'done' => $done];
     }
 
     /**
@@ -271,28 +384,9 @@ final readonly class EmbeddingSwitchCorpus
         return $models;
     }
 
-    /**
-     * The references among `$references` whose record has embeddable text, hydrating them: the
-     * others never get a row, so they are not missing an embedding.
-     *
-     * @param  list<array{class: class-string<Model&ISearchableModel>, key: int|string}>  $references
-     * @return list<array{class: class-string<Model&ISearchableModel>, key: int|string}>
-     */
-    public function withEmbeddableText(array $references): array
+    private static function isSearchable(Model $model): bool
     {
-        $kept = [];
-
-        foreach ($this->hydrate($references) as $model) {
-            $key = $model->getKey();
-
-            if ($this->expectedRows($model) !== [] && (is_int($key) || is_string($key))) {
-                /** @var class-string<Model&ISearchableModel> $class */
-                $class = $model::class;
-                $kept[] = ['class' => $class, 'key' => $key];
-            }
-        }
-
-        return $kept;
+        return ! method_exists($model, 'shouldBeSearchable') || $model->shouldBeSearchable();
     }
 
     /**
@@ -313,34 +407,17 @@ final readonly class EmbeddingSwitchCorpus
 
     /**
      * @param  class-string<Model&ISearchableModel>  $class
-     * @return array{total: int, done: int, pending: list<array{class: class-string<Model&ISearchableModel>, key: int|string}>}
+     * @return array{total: int, done: int}
      */
-    private function progressByAggregate(string $class, string $modelKey, int $room): array
+    private function progressByAggregate(string $class, string $modelKey): array
     {
         $instance = new $class();
-        $key = $instance->getQualifiedKeyName();
         $embedded = fn (BaseBuilder $query): BaseBuilder => $this->embeddedRows($query, $instance, $modelKey);
 
-        $total = $this->importQuery($class)->reorder()->toBase()->count();
-        $done = $this->importQuery($class)->reorder()->toBase()->whereExists($embedded)->count();
-
-        $pending = [];
-
-        if ($room > 0 && $done < $total) {
-            $keys = $this->importQuery($class)->reorder()->toBase()
-                ->whereNotExists($embedded)
-                ->orderBy($key)
-                ->limit($room)
-                ->pluck($instance->getKeyName());
-
-            foreach ($keys as $pendingKey) {
-                if (is_int($pendingKey) || is_string($pendingKey)) {
-                    $pending[] = ['class' => $class, 'key' => $pendingKey];
-                }
-            }
-        }
-
-        return ['total' => $total, 'done' => $done, 'pending' => $pending];
+        return [
+            'total' => $this->importQuery($class)->reorder()->toBase()->count(),
+            'done' => $this->importQuery($class)->reorder()->toBase()->whereExists($embedded)->count(),
+        ];
     }
 
     /**
@@ -348,16 +425,15 @@ final readonly class EmbeddingSwitchCorpus
      * one query on the embeddings per chunk.
      *
      * @param  class-string<Model&ISearchableModel>  $class
-     * @return array{total: int, done: int, pending: list<array{class: class-string<Model&ISearchableModel>, key: int|string}>}
+     * @return array{total: int, done: int}
      */
-    private function progressByChunks(string $class, string $modelKey, int $room): array
+    private function progressByChunks(string $class, string $modelKey): array
     {
         $total = 0;
         $done = 0;
-        $pending = [];
         $morph = new $class()->getMorphClass();
 
-        $this->eachSearchableChunk($class, static function (Collection $chunk) use (&$total, &$done, &$pending, $class, $modelKey, $morph, $room): void {
+        $this->eachSearchableChunk($class, static function (Collection $chunk) use (&$total, &$done, $modelKey, $morph): void {
             $keys = $chunk->map(static fn (Model $model): int|string => $model->getKey())->all();
             $embedded = ModelEmbedding::query()->toBase()
                 ->where('model_type', $morph)
@@ -373,13 +449,182 @@ final readonly class EmbeddingSwitchCorpus
 
                 if (in_array((string) $key, $embedded, true)) {
                     $done++;
-                } elseif ($room > count($pending)) {
-                    $pending[] = ['class' => $class, 'key' => $key];
                 }
             }
         });
 
-        return ['total' => $total, 'done' => $done, 'pending' => $pending];
+        return ['total' => $total, 'done' => $done];
+    }
+
+    /**
+     * The classes a walk visits after `$after`, each with the key it starts after (only the class of
+     * the cursor has one); a cursor on a class no longer embeddable starts from the beginning.
+     *
+     * @param  array{class: string, key: int|string}|null  $after
+     * @param  class-string<Model&ISearchableModel>|null  $modelClass
+     * @return list<array{0: class-string<Model&ISearchableModel>, 1: int|string|null}>
+     */
+    private function classesFrom(?array $after, ?string $modelClass = null): array
+    {
+        $classes = $modelClass === null ? $this->models() : [$modelClass];
+        $start = $after === null ? false : array_search($after['class'], $classes, true);
+
+        if ($start === false) {
+            return array_map(static fn (string $class): array => [$class, null], $classes);
+        }
+
+        $visited = [];
+
+        foreach (array_slice($classes, (int) $start) as $position => $class) {
+            $visited[] = [$class, $position === 0 && $after !== null ? $after['key'] : null];
+        }
+
+        return $visited;
+    }
+
+    /**
+     * Up to {@see self::CHUNK} keys after `$from`, in key order, of the records of `$class` missing a
+     * row of `$modelKey` for a locale, decided in SQL with correlated subqueries: no row at all, or
+     * for a translated model fewer locales with a row than translation rows. A record found here may
+     * still have nothing to embed, or no text in the locale without a row: the caller loads it to tell.
+     *
+     * @param  class-string<Model&ISearchableModel>  $class
+     * @return list<int|string>
+     */
+    private function candidateKeys(string $class, string $modelKey, int|string|null $from): array
+    {
+        $instance = new $class();
+        $key = $instance->getQualifiedKeyName();
+        $query = $this->importQuery($class)->reorder()->toBase()
+            ->when($from !== null, static fn (BaseBuilder $query): BaseBuilder => $query->where($key, '>', $from))
+            ->orderBy($key)
+            ->limit(self::CHUNK);
+
+        if ($instance instanceof ITranslatableModel) {
+            $translations = $instance->translations();
+            $embeddings = new ModelEmbedding();
+            $locales = ModelEmbedding::query()->toBase()
+                ->selectRaw('count(distinct ' . $query->getGrammar()->wrap($embeddings->qualifyColumn('locale')) . ')')
+                ->where($embeddings->qualifyColumn('model_type'), $instance->getMorphClass())
+                ->where($embeddings->qualifyColumn('model_key'), $modelKey)
+                ->whereColumn($embeddings->qualifyColumn('model_id'), $key);
+            $translated = $translations->getRelated()->newQuery()->toBase()
+                ->selectRaw('count(*)')
+                ->whereColumn($translations->getQualifiedForeignKeyName(), $translations->getQualifiedParentKeyName());
+
+            $query->where($locales, '<', $translated);
+        } else {
+            $query->whereNotExists(fn (BaseBuilder $rows): BaseBuilder => $this->embeddedRows($rows, $instance, $modelKey));
+        }
+
+        $keys = [];
+
+        foreach ($query->pluck($key) as $candidate) {
+            if (is_int($candidate) || is_string($candidate)) {
+                $keys[] = $candidate;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
+     * The records of `$keys` with the locales of their rows of `$modelKey` (and their translations),
+     * by key as a string; a record deleted meanwhile is missing.
+     *
+     * @param  class-string<Model&ISearchableModel>  $class
+     * @param  list<int|string>  $keys
+     * @return array<string, Model&ISearchableModel>
+     */
+    private function loadCandidates(string $class, array $keys, string $modelKey): array
+    {
+        $instance = new $class();
+        $models = [];
+
+        foreach ($this->withRows($this->importQuery($class), $class, $modelKey)->whereIn($instance->getQualifiedKeyName(), $keys)->get() as $model) {
+            $key = $model->getKey();
+
+            if (is_int($key) || is_string($key)) {
+                $models[(string) $key] = $model;
+            }
+        }
+
+        return $models;
+    }
+
+    /**
+     * `$query` loading with each record its rows of `$modelKey` (the columns a comparison reads, never
+     * the vectors) and, for a translated model, its translations.
+     *
+     * @param  Builder<Model&ISearchableModel>  $query
+     * @param  class-string<Model&ISearchableModel>  $class
+     * @return Builder<Model&ISearchableModel>
+     */
+    private function withRows(Builder $query, string $class, string $modelKey, bool $withHashes = false): Builder
+    {
+        $columns = ['id', 'model_type', 'model_id', 'locale', 'model_key'];
+
+        if ($withHashes) {
+            $columns[] = 'content_hash';
+        }
+
+        $with = ['embeddings' => static function (Relation $rows) use ($modelKey, $columns): void {
+            $rows->where('model_key', $modelKey)->select($columns);
+        }];
+
+        if (class_uses_trait($class, HasTranslations::class)) {
+            $with[] = 'translations';
+        }
+
+        return $query->with($with);
+    }
+
+    /**
+     * Whether a locale `$expected` names has no row of the target among the rows loaded with `$model`.
+     *
+     * @param  list<array{locale: string|null, content_hash: string}>  $expected
+     */
+    private function lacksLocale(Model $model, array $expected): bool
+    {
+        /** @var BaseCollection<int, ModelEmbedding> $rows */
+        $rows = $model->getRelation('embeddings');
+        $stored = $rows->map(static fn (ModelEmbedding $row): ?string => $row->locale)->all();
+
+        foreach ($expected as $row) {
+            if (! in_array($row['locale'], $stored, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether `$model` has rows of `$modelKey` but not a fresh one (same locale, hash of the current
+     * text) for every locale it has text in. A record with no row at all is not stale: it is missing.
+     */
+    private function isStale(Model $model, string $modelKey): bool
+    {
+        $expected = $this->expectedRows($model);
+
+        /** @var BaseCollection<int, ModelEmbedding> $rows */
+        $rows = $model->getRelation('embeddings');
+
+        if ($expected === [] || $rows->isEmpty()) {
+            return false;
+        }
+
+        foreach ($expected as $row) {
+            $fresh = $rows->contains(static fn (ModelEmbedding $stored): bool => $stored->model_key === $modelKey
+                && $stored->locale === $row['locale']
+                && $stored->content_hash === $row['content_hash']);
+
+            if (! $fresh) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

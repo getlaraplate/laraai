@@ -55,9 +55,10 @@ return [
             'index_chunk_stall_seconds' => env('AI_EMBEDDINGS_INDEX_CHUNK_STALL_SECONDS', 900),
 
             // Records one round of an embedding model switch dispatches to `embeddings` at most: the
-            // `embeddings` phase takes this many ids of the records still missing a row of the target,
-            // dispatches them, and counts again once the queue is empty, until none is missing. Below 1
-            // or not a number: 2000.
+            // `embeddings` phase walks the records still missing a row of the target, collects this
+            // many with embeddable text, dispatches them, and walks on once the queue is empty, until
+            // none is missing. It is also the most records one round scans for stale rows. Below 1 or
+            // not a number: 2000.
             'switch_dispatch_batch' => env('AI_EMBEDDINGS_SWITCH_DISPATCH_BATCH', 2000),
 
             // Seconds a writer of the switch state waits for the state lock before it fails (and its
