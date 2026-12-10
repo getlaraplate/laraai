@@ -21,6 +21,15 @@ use Throwable;
  * of an embeddable model's keys (`model` is the class) or, in the `indexes` plan only, a range of
  * documentation source names of one documentation profile (`model` is `rag:<profile>`, see
  * {@see self::RAG_CHUNK_PREFIX}). A state stored before these keys existed loads with no plan.
+ *
+ * The `embeddings` phase counts records (`total`, `done`) and keeps its own memory between passes:
+ * `unembeddable` counts the records found with no embeddable text, which never get a row and are left
+ * out of `total` (`sweepUnembeddable` counts them in the sweep under way, `pendingCursor` is where that
+ * sweep of the records missing a row stopped); `staleCursor` and `staleScanDone` are where the bounded
+ * scan for rows written before their record was edited stands; `dispatched` holds the records of the
+ * last round, by class, with `dispatchedRows` their rows of the target at dispatch time, so the next
+ * pass tells a round that embedded something from an idle one (`idleRounds`); `maxRounds` caps the
+ * rounds of the phase. A cursor is `{class, key}`: the last record a walk looked at.
  */
 final readonly class EmbeddingSwitchState
 {
@@ -61,6 +70,24 @@ final readonly class EmbeddingSwitchState
          */
         public array $pendingChunks = [],
         public ?string $chunkProgressAt = null,
+        public int $unembeddable = 0,
+        public int $sweepUnembeddable = 0,
+        /**
+         * @var array{class: string, key: int|string}|null
+         */
+        public ?array $pendingCursor = null,
+        /**
+         * @var array{class: string, key: int|string}|null
+         */
+        public ?array $staleCursor = null,
+        public bool $staleScanDone = false,
+        public int $idleRounds = 0,
+        public int $maxRounds = 0,
+        /**
+         * @var array<string, list<int|string>>
+         */
+        public array $dispatched = [],
+        public int $dispatchedRows = 0,
     ) {}
 
     public static function idle(): self
@@ -102,6 +129,15 @@ final readonly class EmbeddingSwitchState
             chunksDone: self::count($data['chunksDone'] ?? null),
             pendingChunks: self::chunks($data['pendingChunks'] ?? []),
             chunkProgressAt: self::nullableString($data['chunkProgressAt'] ?? null),
+            unembeddable: self::count($data['unembeddable'] ?? null),
+            sweepUnembeddable: self::count($data['sweepUnembeddable'] ?? null),
+            pendingCursor: self::cursor($data['pendingCursor'] ?? null),
+            staleCursor: self::cursor($data['staleCursor'] ?? null),
+            staleScanDone: ($data['staleScanDone'] ?? false) === true,
+            idleRounds: self::count($data['idleRounds'] ?? null),
+            maxRounds: self::count($data['maxRounds'] ?? null),
+            dispatched: self::references($data['dispatched'] ?? []),
+            dispatchedRows: self::count($data['dispatchedRows'] ?? null),
         );
     }
 
@@ -219,7 +255,8 @@ final readonly class EmbeddingSwitchState
 
     /**
      * The progress of the current phase: index chunks written in a chunked phase with its plan,
-     * otherwise the embedded (record, locale) pairs, as `done/total`.
+     * otherwise the embedded records (those with a row of the target) out of the records to embed,
+     * as `done/total records`.
      */
     public function progressLabel(): string
     {
@@ -227,7 +264,7 @@ final readonly class EmbeddingSwitchState
             return "{$this->chunksDone}/{$this->chunksTotal} index chunks";
         }
 
-        return "{$this->done}/{$this->total}";
+        return "{$this->done}/{$this->total} records";
     }
 
     /**
@@ -282,6 +319,15 @@ final readonly class EmbeddingSwitchState
             'chunksDone' => $this->chunksDone,
             'pendingChunks' => $this->pendingChunks === [] ? (object) [] : $this->pendingChunks,
             'chunkProgressAt' => $this->chunkProgressAt,
+            'unembeddable' => $this->unembeddable,
+            'sweepUnembeddable' => $this->sweepUnembeddable,
+            'pendingCursor' => $this->pendingCursor,
+            'staleCursor' => $this->staleCursor,
+            'staleScanDone' => $this->staleScanDone,
+            'idleRounds' => $this->idleRounds,
+            'maxRounds' => $this->maxRounds,
+            'dispatched' => $this->dispatched === [] ? (object) [] : $this->dispatched,
+            'dispatchedRows' => $this->dispatchedRows,
         ], JSON_THROW_ON_ERROR);
     }
 
@@ -332,6 +378,46 @@ final readonly class EmbeddingSwitchState
         }
 
         return $chunks;
+    }
+
+    /**
+     * A well-formed cursor (`{class, key}`), or null.
+     *
+     * @return array{class: string, key: int|string}|null
+     */
+    private static function cursor(mixed $value): ?array
+    {
+        if (! is_array($value) || ! is_string($value['class'] ?? null)) {
+            return null;
+        }
+
+        $key = self::key($value['key'] ?? null);
+
+        return $key === null ? null : ['class' => $value['class'], 'key' => $key];
+    }
+
+    /**
+     * The well-formed record keys of a decoded `dispatched` map; anything else is dropped.
+     *
+     * @return array<string, list<int|string>>
+     */
+    private static function references(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $references = [];
+
+        foreach ($value as $class => $keys) {
+            if (! is_string($class) || ! is_array($keys)) {
+                continue;
+            }
+
+            $references[$class] = array_values(array_filter($keys, static fn (mixed $key): bool => is_int($key) || is_string($key)));
+        }
+
+        return $references;
     }
 
     private static function count(mixed $value): int

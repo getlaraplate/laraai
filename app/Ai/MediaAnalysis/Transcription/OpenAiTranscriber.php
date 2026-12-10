@@ -9,6 +9,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Modules\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
 use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
 use Modules\AI\Ai\SelfHosted\AiServers;
 use Modules\AI\Ai\SelfHosted\ServiceRequestId;
 use Throwable;
@@ -19,7 +20,8 @@ use Throwable;
  * only `text` is read. The server is `ai.servers.transcription`. When no URL is configured, or on any error, it
  * returns null so the media still indexes without a transcript (M12). Returns the transcript in the
  * spoken/source language (M17). A failed call logs one warning with its request id (and nothing of the
- * media), which the server or its proxy may repeat.
+ * media), which the server or its proxy may repeat. A file above `ai.features.media_analysis.max_bytes.{audio|video}`
+ * is not sent (null), and the file is attached as a stream (Guzzle closes it), never read into memory whole.
  */
 final class OpenAiTranscriber implements MediaTranscriber
 {
@@ -31,7 +33,11 @@ final class OpenAiTranscriber implements MediaTranscriber
             return null;
         }
 
-        $contents = @file_get_contents($path);
+        if (MediaSizeLimit::fileExceeds($mimeType, $path)) {
+            return null;
+        }
+
+        $contents = @fopen($path, 'rb');
 
         if ($contents === false) {
             return null;
@@ -72,6 +78,10 @@ final class OpenAiTranscriber implements MediaTranscriber
             self::quietly(static fn () => $request_id->logClientError($exception));
 
             return null;
+        } finally {
+            if (is_resource($contents)) {
+                fclose($contents);
+            }
         }
 
         return is_string($text) && mb_trim($text) !== '' ? mb_trim($text) : null;

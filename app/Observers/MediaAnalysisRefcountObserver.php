@@ -16,7 +16,7 @@ final class MediaAnalysisRefcountObserver
 {
     public function forceDeleted(Media $media): void
     {
-        $hash = $media->custom_properties['content_hash'] ?? null;
+        $hash = $media->content_hash ?? ($media->custom_properties['content_hash'] ?? null);
 
         if (! is_string($hash) || $hash === '') {
             return;
@@ -24,8 +24,13 @@ final class MediaAnalysisRefcountObserver
 
         $still_referenced = Media::query()
             ->withoutGlobalScopes()
-            ->where('custom_properties->content_hash', $hash)
-            ->exists();
+            ->where('content_hash', $hash)
+            ->exists()
+            || Media::query()
+                ->withoutGlobalScopes()
+                ->whereNull('content_hash')
+                ->where('custom_properties->content_hash', $hash)
+                ->exists();
 
         if (! $still_referenced) {
             MediaAnalysis::query()->where('content_hash', $hash)->delete();

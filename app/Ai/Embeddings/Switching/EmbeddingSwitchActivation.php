@@ -4,24 +4,25 @@ declare(strict_types=1);
 
 namespace Modules\AI\Ai\Embeddings\Switching;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Log;
 use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\Core\Models\ModelEmbedding;
+use Modules\AI\Jobs\DeleteRetiredEmbeddingsJob;
+use Modules\AI\Services\EmbeddingVectorSearchAvailability;
 use Modules\Core\Models\Setting;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
 use Modules\Core\Search\Services\VectorSearchAvailability;
 use Throwable;
 
 /**
  * The `activate` phase of an embedding model switch, in one step: the target becomes the model
  * that serves search (`features.embeddings.serving_model`, and the chosen model
- * `features.embeddings.model`), the switch is idle again, which resumes vector search, and the rows
- * of every other model are deleted. Nothing is written under Core's settings: the vector profile is
+ * `features.embeddings.model`), the switch is idle again, which resumes vector search, and the delete
+ * of the rows of every other model is handed to {@see DeleteRetiredEmbeddingsJob} on the switch queue,
+ * which deletes them in chunks within a time budget, dispatches itself again until none is left and
+ * then drops their pgvector indexes. Nothing is written under Core's settings: the vector profile is
  * the serving model's. Repeating it after a failure halfway is harmless: the settings are written in
- * one transaction with the same values, and the later steps are idempotent. The state stays
- * `running` until the settings are written, so jobs that run meanwhile still embed with the target
- * and vector search stays suspended.
+ * one transaction with the same values, and the delete is idempotent. The state stays `running`
+ * until the settings are written, so jobs that run meanwhile still embed with the target and vector
+ * search stays suspended.
  */
 final readonly class EmbeddingSwitchActivation
 {
@@ -45,45 +46,27 @@ final readonly class EmbeddingSwitchActivation
         $this->store->put($idle);
 
         app(VectorSearchAvailability::class)->forget();
+        EmbeddingVectorSearchAvailability::forget($target->key);
 
-        $previous = ModelEmbedding::query()
-            ->where(static function (Builder $query) use ($target): void {
-                $query->where('model_key', '!=', $target->key)->orWhereNull('model_key');
-            });
-
-        $previous_keys = array_values(array_filter(
-            (clone $previous)->whereNotNull('model_key')->distinct()->pluck('model_key')->all(),
-            is_string(...),
-        ));
-
-        $previous->delete();
-
-        $this->dropIndexes($previous_keys);
+        $this->retire(RetiredEmbeddings::keysIn(RetiredEmbeddings::notOf($target->key)));
 
         return $idle;
     }
 
     /**
-     * On pgvector the index of every model whose rows were just deleted goes with them.
+     * Hands the rows of `$modelKeys` (and those with no key) to the delete job. Search never reads
+     * them meanwhile: the settings written first name the target as the serving model, and every
+     * vector query filters on the serving model's `model_key`. A job that cannot be queued is logged
+     * with the command that does the same work: the activation is done.
      *
      * @param  list<string>  $modelKeys
      */
-    private function dropIndexes(array $modelKeys): void
+    private function retire(array $modelKeys): void
     {
-        $indexes = app(IProfileVectorIndex::class);
-        $connection = new ModelEmbedding()->getConnection();
-
-        if (! $indexes->supports($connection)) {
-            return;
-        }
-
-        foreach ($modelKeys as $modelKey) {
-            try {
-                $indexes->drop($connection, $modelKey);
-            } catch (Throwable $exception) {
-                // The activation is done: a failed drop leaves an unused index, never a failed switch.
-                Log::warning("Could not drop the vector index of \"{$modelKey}\" after the embedding model switch; run ai:embeddings:prune --model-key={$modelKey} to retry: {$exception->getMessage()}");
-            }
+        try {
+            DeleteRetiredEmbeddingsJob::dispatch($modelKeys);
+        } catch (Throwable $exception) {
+            Log::warning('Could not queue the delete of the embeddings of the previous model after the embedding model switch; run ai:embeddings:prune --retired to delete them: ' . $exception->getMessage());
         }
     }
 

@@ -36,6 +36,7 @@ function nearDuplicateMedia(string $hash, string $bytes, array $customProperties
         'disk' => 'public',
         'size' => mb_strlen($bytes, '8bit'),
         'manipulations' => [],
+        'content_hash' => $hash,
         'custom_properties' => ['content_hash' => $hash, ...$customProperties],
         'generated_conversions' => [],
         'responsive_images' => [],

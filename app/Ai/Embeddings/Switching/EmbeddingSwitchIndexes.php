@@ -181,7 +181,9 @@ final readonly class EmbeddingSwitchIndexes
 
     /**
      * On pgvector the target's rows are searched through their own partial index: it is created
-     * (idempotently) here, ahead of the activation that makes the target serve search.
+     * (idempotently) here, ahead of the activation that makes the target serve search. This is the
+     * switch path of the index ({@see IProfileVectorIndex::ensure()}), the only one that repairs an
+     * index a failed concurrent build left invalid; the embedding workers never drop one.
      */
     private function ensureProfileIndex(EmbeddingModelProfile $target): void
     {

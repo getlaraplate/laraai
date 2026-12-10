@@ -118,6 +118,7 @@ AI_TRANSCRIPTION_TIMEOUT=120         # Seconds a transcription request may take
 AI_EMBEDDINGS_INDEX_CHUNK_SIZE=250   # Records per IndexDocumentsChunkJob when a switch writes the search indexes (embeddings-index queue); below 1 or not a number: 250, capped at 2000
 AI_EMBEDDINGS_RAG_CHUNK_SIZE=20     # Documentation files per IndexDocumentsChunkJob when a switch rebuilds the Elasticsearch documentation indexes; below 1 or not a number: 20, capped at 200
 AI_EMBEDDINGS_INDEX_CHUNK_STALL_SECONDS=900  # A chunked switch phase fails, naming the queue, when embeddings-index holds jobs and no chunk was written for this long; below 1 or not a number: 900
+AI_EMBEDDINGS_SWITCH_DISPATCH_BATCH=2000     # Records one round of a switch's embeddings phase dispatches at most (several rounds for a larger corpus); below 1 or not a number: 2000
 AI_EMBEDDINGS_STATE_LOCK_WAIT_SECONDS=10     # Seconds a writer of the switch state waits for its lock before failing (the job is retried); below 1 or not a number: 10
 
 # DeepL Configuration (for automatic translation)
@@ -227,6 +228,12 @@ Off by default. The setting `features.media_analysis.near_duplicate_distance` (c
 -   `ai.features.media_analysis.near_duplicate_scan_limit` (config only, `50000`): how many of the newest analyses one lookup compares against. The lookup is linear in it, once per new image that is not an exact duplicate, in the queue job; older duplicates may be analysed again.
 -   The `gd` PHP extension must be installed where the queue worker runs; without it no fingerprint is stored and the feature stays off silently.
 
+### Size cap
+
+A file above the cap of its kind is never sent to a model: `AnalyzeMediaJob` records its analysis row with the status `skipped_too_large` (the sizes are in the `analysis` bag) and the media indexes on the deterministic layer only. Config only, in bytes, `0` = no cap:
+
+-   `ai.features.media_analysis.max_bytes.image` (`20971520`, 20 MiB), `.audio` (`52428800`, 50 MiB), `.video` (`52428800`, 50 MiB). The vision analyzer and the transcriber refuse a file above the cap too. Audio and video are attached to the transcription request as a stream, never read into memory whole; an image goes as base64 inside the request, so the cap is what bounds it.
+
 ### Tokens per role and the data egress indicator
 
 -   **Tokens.** The query analytics log the tokens each model spent on an answered question, per role (`answer`, `judge`, `intent`, `embedding`), as integer fields `tokens_in_{role}` and `tokens_out_{role}`, only for roles whose provider reported usage. Today the answer and the judge are recorded.
@@ -268,6 +275,14 @@ The turns of the assistant run durably on three new tables (`ai_assistant_turns`
 | Migrated before v3.4.0 | `php artisan migrate` creates the three tables; add `turn_id` (nullable uuid, foreign key to `ai_assistant_turns.id`, null on delete), `tool_call_id` (nullable string) and the index `(turn_id, status)` to `ai_write_proposals`, or migrate fresh |
 
 Seed the AI module for the conversation memory settings (`features.chat.history.*`).
+
+### Upgrading to the assistant guards (breaking API changes)
+
+| Change | What to do |
+|--------|------------|
+| **Breaking.** `GET /app/crud/detail/ai/conversations/{conversation}` no longer embeds `messages`: the payload carries `messages_url`, the paginated message list | a client that read the messages from the detail must follow `messages_url` and page through it |
+| **Breaking.** The result of the CRUD `export` tool is a reference: `file.path`, `file.download_url` (signed, temporary, owner-only), `file.rows` and `file.truncated`; `file.contents` (base64) and `file.encoding` are gone | a client or tool consumer that decoded `contents` must download the file from `download_url` before it expires (`ai.assistant.export_link_minutes`, 60). Apply a retention policy to `ai.assistant.export_disk` |
+| **Breaking.** The agent route, the message routes and the suggestion route can answer **429**: the per-user `assistant` rate limiter (`ai.assistant.rate_per_minute`, 20) and the one-turn-in-flight lock | a client must handle 429 (back off, or wait for the running turn to end) instead of treating it as a failure of the turn |
 
 ### Module Priority
 
@@ -336,6 +351,10 @@ The AI Module utilizes several packages to enhance its functionality:
 - **Mistral**: Mistral models for translation
 - **DeepL**: Professional translation service (considered AI-powered)
 
+A translation job collects the strings of a model (fields and `components`) per locale and sends them in batches: one provider request per `ai.features.translation.batch_size` texts (config only, `40`; DeepL accepts at most 50 texts per request). DeepL takes the texts as a list; an AI model gets a JSON list and answers a JSON list of the same size, and falls back to one request per text when its answer is not that. `model:translate-missing` streams the models and dispatches a job per model as it reads them, without keeping them.
+
+The vector search availability check caches a positive answer (an embedding of the active model exists) for 300 seconds, never a negative one (`ai:vector:available:{model key}`); the embedding model switch activation flushes it.
+
 ### Additional Functionalities
 
 The AI Module includes built-in features such as:
@@ -346,7 +365,7 @@ The AI Module includes built-in features such as:
     - Vector search integration with Elasticsearch and Typesense
     - Batch processing for large documents
     - Graceful degradation: a permanent embedding failure indexes the document keyword-only instead of dropping it; backfill missing embeddings with `php artisan ai:embeddings:repair "<Model FQCN>"`. See [docs/SEARCH_AND_TRANSLATION.md](docs/SEARCH_AND_TRANSLATION.md).
-    - Model switch: the model is the setting `features.embeddings.model` (`provider:model`); changing it asks for confirmation and runs `ai:embeddings:switch`, which re-embeds, rebuilds the indexes, verifies and activates the new model (it becomes `features.embeddings.serving_model`) while vector search is off. Each profile declares its `dimensions`, measured with `ai:embeddings:probe {profile}`. Follow a switch with `ai:embeddings:status`, continue or give it up with `--resume` / `--abandon`, delete unused rows with `ai:embeddings:prune --model-key=<key>`. `scout:rebuild` refuses to run while a switch is running or failed after its preflight. The switch job runs on the `embeddings-switch` queue (Horizon supervisor `supervisor-embeddings-switch`, timeout 960 s) and writes the search documents through `IndexDocumentsChunkJob` chunks on the `embeddings-index` queue (supervisor `supervisor-embeddings-index`, 1 process, timeout 300 s; `AI_EMBEDDINGS_INDEX_CHUNK_SIZE` records per chunk); with FAQ on Elasticsearch it writes the documentation indexes through the same chunks (`AI_EMBEDDINGS_RAG_CHUNK_SIZE` files per chunk). The switch job itself writes no document but keeps a 900 s timeout for its corpus walks, the pgvector index build and the activation's row delete, which grow with the corpus and are not timed: the queue connection's `retry_after` must be at least 1000 s. See [docs/rag/MODULE.md](docs/rag/MODULE.md), section *Embedding model and model switch*.
+    - Model switch: the model is the setting `features.embeddings.model` (`provider:model`); changing it asks for confirmation and runs `ai:embeddings:switch`, which re-embeds, rebuilds the indexes, verifies and activates the new model (it becomes `features.embeddings.serving_model`) while vector search is off. Each profile declares its `dimensions`, measured with `ai:embeddings:probe {profile}`. Follow a switch with `ai:embeddings:status`, continue or give it up with `--resume` / `--abandon`, delete unused rows with `ai:embeddings:prune --model-key=<key>`, or every row not of the serving model with `ai:embeddings:prune --retired` (the recovery when the post-activation `DeleteRetiredEmbeddingsJob` did not finish). `scout:rebuild` refuses to run while a switch is running or failed after its preflight. The switch job runs on the `embeddings-switch` queue (Horizon supervisor `supervisor-embeddings-switch`, timeout 960 s) and writes the search documents through `IndexDocumentsChunkJob` chunks on the `embeddings-index` queue (supervisor `supervisor-embeddings-index`, 1 process, timeout 300 s; `AI_EMBEDDINGS_INDEX_CHUNK_SIZE` records per chunk); with FAQ on Elasticsearch it writes the documentation indexes through the same chunks (`AI_EMBEDDINGS_RAG_CHUNK_SIZE` files per chunk). The switch job itself writes no document but keeps a 900 s timeout for its corpus walks and the pgvector index build, which grow with the corpus and are not timed; the activation hands the delete of the previous model's rows to `DeleteRetiredEmbeddingsJob` on the same queue (600 s of chunked deletes per run, re-dispatched until done). The queue connection's `retry_after` must be at least 1000 s. See [docs/rag/MODULE.md](docs/rag/MODULE.md), section *Embedding model and model switch*.
 
 -   **Automatic Translation:**
     - Automatic translation on model creation/update
@@ -386,6 +405,11 @@ The AI Module includes built-in features such as:
     - The in-app assistant can read and propose changes to the entities the operator opts into (`ai.features.tools.crud.entities`), as the signed-in person and under their permissions.
     - A write is only a **proposal**: the person confirms it in the application (`POST /app/crud/update/ai/assistant-writes/{id}/confirm`), and on entities with approvals it then goes to a vote. The model cannot apply, confirm or approve anything.
     - Entities without approvals are written only if listed in `ai.features.tools.crud.unmoderated_writes`. Proposals expire after `ai.features.tools.crud.proposal_ttl_minutes` (30). See [docs/rag/MODULE.md](docs/rag/MODULE.md) (*Writes through the assistant*) and [docs/TOOLS_USAGE_EXAMPLE.md](docs/TOOLS_USAGE_EXAMPLE.md).
+
+-   **Assistant guards (throttle, in-flight lock, exports by reference):**
+    - The agent route, the message routes and the suggestion route share the `assistant` rate limiter, per signed-in user: `ai.assistant.rate_per_minute` (20). A turn also takes a per-user lock (`assistant:turn:{user}`, 120 s) held until the stream ends or fails; a second turn while it is held answers 429.
+    - The contextual-suggestion cooldown starts before the provider call, so a failing provider is called once per cooldown window.
+    - The CRUD `export` tool stores the file on `ai.assistant.export_disk` (`local`) under `ai/exports/{user}/{uuid}.{ext}` and returns the path, name, mime, row count, `truncated` and a signed temporary download link (`ai.assistant.export_link_minutes`, 60) served by `GET /app/ai/exports/{user}/{file}` to the exporting user only. The file contents never reach the model. Exported files are not purged by the module: apply a retention policy to that disk, and never point `export_disk` at a public disk: the files are served only through the signed, owner-only link. The same links are stored in the reply message metadata (`exports`) and sent on the agent stream as a `StateDelta` (`{exports: [{filename, rows, truncated, download_url}]}`), so the client shows them whatever the model writes.
 
 -   **Assistant figures, charts and relation maps:**
     - On an entity opted into `summarize`, the in-app assistant can add a figure (`kpi`) or a chart to its answer through the tool `show_widget`, when the page declares the object types it renders (`context.page.objects`) and the person may read that entity.

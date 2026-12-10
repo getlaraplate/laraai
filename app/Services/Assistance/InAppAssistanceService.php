@@ -130,6 +130,8 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
         $this->assertRequestIdentity($access);
         $application_content = $this->applicationContentCitations();
         $application_content->reset();
+        $exports = app(ExportReferenceCollector::class);
+        $exports->reset();
         $write_proposals = app(WriteProposalService::class);
         $write_proposals->startTurn();
         $turn = null;
@@ -243,6 +245,10 @@ final readonly class InAppAssistanceService implements InAppAssistanceServiceInt
             }
 
             [$output, $metadata] = $this->withPendingWrites($output, $metadata, $write_proposals, $access->locale, $awaiting_decisions);
+
+            if ($exports->exports() !== []) {
+                $metadata['exports'] = $exports->exports();
+            }
 
             if ($widgets instanceof WidgetObjectCollector && $widgets->hasObjects()) {
                 $metadata['objects'] = array_map(

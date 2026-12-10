@@ -16,6 +16,7 @@ use Modules\AI\Http\Requests\SendMessageRequest;
 use Modules\AI\Http\Requests\UpdateConversationMemoryRequest;
 use Modules\AI\Models\Conversation;
 use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
+use Modules\AI\Services\Assistance\AssistantTurnLock;
 use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
 use Modules\AI\Services\MemoryService;
 use Modules\Core\Helpers\ResponseBuilder;
@@ -73,16 +74,18 @@ final class ChatController extends Controller
     }
 
     /**
-     * Get conversation details.
+     * Get conversation details. The messages are not part of the payload: a long conversation has
+     * hundreds, so `messages_url` points at the paginated message list instead.
      */
     public function detailConversation(Conversation $conversation): JsonResponse
     {
         $this->authorizeConversationAccess($conversation);
 
-        $conversation->load('messages');
-
         return new ResponseBuilder(request())
-            ->setData($conversation)
+            ->setData([
+                ...$conversation->withoutRelations()->toArray(),
+                'messages_url' => route('ai.crud.messages.list', $conversation, absolute: false),
+            ])
             ->json();
     }
 
@@ -95,6 +98,7 @@ final class ChatController extends Controller
 
         $messages = $conversation->messages()
             ->latest()
+            ->latest('id')
             ->paginate($request->integer('per_page', 50));
 
         return new ResponseBuilder($request)
@@ -160,13 +164,20 @@ final class ChatController extends Controller
         $user_input = $this->requiredString($validated, 'message');
         $mode = $request->assistantMode();
 
-        $message = $this->inAppAssistance->respond(
-            conversation: $conversation,
-            authenticated_user: $this->authenticatedUser(),
-            user_input: $user_input,
-            request_context: $this->optionalArray($validated, 'context'),
-            mode: $mode,
-        );
+        $user = $this->authenticatedUser();
+        $lock = AssistantTurnLock::acquire($user);
+
+        try {
+            $message = $this->inAppAssistance->respond(
+                conversation: $conversation,
+                authenticated_user: $user,
+                user_input: $user_input,
+                request_context: $this->optionalArray($validated, 'context'),
+                mode: $mode,
+            );
+        } finally {
+            $lock->release();
+        }
 
         return new ResponseBuilder($request)
             ->setData([

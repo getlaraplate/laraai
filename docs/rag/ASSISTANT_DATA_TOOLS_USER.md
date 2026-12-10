@@ -49,7 +49,7 @@ On a page that can show them, the assistant can also add a **figure** (for examp
 
 ## Exporting
 
-Ask to export ("download these as CSV", "give me a PDF") and the assistant produces a **CSV** or **PDF** file of the records you may read, using the filters you asked for. You can then save the file. Large exports are capped and the answer tells you when not every matching row was included.
+Ask to export ("download these as CSV", "give me a PDF") and the assistant produces a **CSV** or **PDF** file of the records you may read, using the filters you asked for. The answer gives you a download link, valid for an hour and usable only by you. Large exports are capped and the answer tells you when not every matching row was included.
 
 ## Changing records
 

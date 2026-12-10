@@ -61,7 +61,7 @@ sequenceDiagram
 - **Idempotent regeneration:** existing embeddings are deleted before the new set is written, so a retry or repair never appends duplicate `ModelEmbedding` rows.
 - **Permanent failure (degrade):** `failed()` still emits `ModelPreProcessingCompleted($model, 'embeddings')`, so the document is indexed **keyword-only** rather than kept out of the index entirely.
 - **Late-retry recovery:** the finalize step reads a `model_indexing` cache entry (10-min TTL). If it has expired (e.g. a manual `queue:retry` hours after the job failed), `FinalizeModelIndexingListener` dispatches `IndexInSearchJob` directly so the regenerated embedding still patches the document. Re-running `->searchable()` on the model achieves the same via the normal flow.
-- **Rate-limit resilience:** the `embeddings` rate limiter (`RateLimiter::for('embeddings')`, 10/min) releases jobs beyond the limit during a mass backfill. `retryUntil()` (default 24h via `ai.features.embeddings.retry_until_minutes`) takes precedence over the `tries` count — including Horizon's supervisor `tries` — so released jobs wait for their slot instead of dying with `MaxAttemptsExceeded`. Real errors remain bounded by `$maxExceptions` (5): nothing on the way catches an embedding error (the job has no `ThrottlesExceptions`), so it reaches the worker, counts against that budget and, once spent, fails the job: a `failed_jobs` row, and `failed()` degrades the document to keyword-only. The five tries are spaced by `$backoff` (30, 60, 120 and 240 seconds, seven and a half minutes in all, inside the ten minutes the indexing coordination event lives in cache), so an outage longer than that degrades the document instead of holding it out of the index. `ai:embeddings:repair` brings those documents back, hourly on its own (below), and refuses to start while the service cannot embed. The equivalent for the `indexing` queue lives in Core (`SCOUT_QUEUE_RETRY_UNTIL_MINUTES`, `SCOUT_QUEUE_MAX_EXCEPTIONS`).
+- **Rate-limit resilience:** the `embeddings` rate limiter (`RateLimiter::for('embeddings')`, 10/min) releases jobs beyond the limit during a mass backfill; a job whose embeddings are already fresh skips the limiter (checked on its first attempt only). `retryUntil()` (a floor of 24h via `ai.features.embeddings.retry_until_minutes`, raised at dispatch to the `embeddings` queue backlog divided by the rate limit plus an hour, so a large backfill drains instead of expiring) takes precedence over the `tries` count — including Horizon's supervisor `tries` — so released jobs wait for their slot instead of dying with `MaxAttemptsExceeded`. Real errors remain bounded by `$maxExceptions` (5): nothing on the way catches an embedding error (the job has no `ThrottlesExceptions`), so it reaches the worker, counts against that budget and, once spent, fails the job: a `failed_jobs` row, and `failed()` degrades the document to keyword-only. The five tries are spaced by `$backoff` (30, 60, 120 and 240 seconds, seven and a half minutes in all, inside the ten minutes the indexing coordination event lives in cache), so an outage longer than that degrades the document instead of holding it out of the index. `ai:embeddings:repair` brings those documents back, hourly on its own (below), and refuses to start while the service cannot embed. The equivalent for the `indexing` queue lives in Core (`SCOUT_QUEUE_RETRY_UNTIL_MINUTES`, `SCOUT_QUEUE_MAX_EXCEPTIONS`).
 
 > **Do not** rely on `queue:retry` alone to re-index a document whose embed had failed: it regenerates the embedding but only patches the search document thanks to the late-retry recovery above. To backfill many degraded documents, use `ai:embeddings:repair` (below).
 
@@ -126,7 +126,7 @@ sequenceDiagram
         AI->>Cache: addRequiredPreProcessing(translation)
     end
     AI->>J: dispatch
-    J->>J: TranslationService / DeepL
+    J->>J: TranslationService / DeepL (one batched call per locale)
     opt searchable + indexing coordinated
         J->>P: translation
     end
@@ -149,6 +149,8 @@ DEEPL_API_KEY=
 ```
 
 Per-model: `translations.auto.{table}` in group `translations` (seeded by Core for `HasTranslations` models).
+
+Rate-limit resilience: the `translations` rate limiter releases jobs beyond the limit during a bulk translation. `TranslateModelJob::retryUntil()` (default 24h via `ai.features.translation.retry_until_minutes`, a fixed value, not a setting) replaces the tries count, so released jobs wait for their slot instead of failing after three releases. Real errors stay bounded by `$maxExceptions` (3).
 
 ---
 
@@ -182,7 +184,7 @@ stateDiagram-v2
 | Pre-processing completes after cache expiry | `FinalizeModelIndexingListener` indexes the model directly (late-retry recovery) |
 | Translation disabled | Indexing may still run with embeddings only |
 | Translation without pending indexing | `TranslateModelJob` runs standalone |
-| Translation provider fails | Nothing is saved or cached for that locale; the other locales are translated; the job retries (3 tries, backoff 30/60/120 s); indexing proceeds when the job succeeds or gives up |
+| Translation provider fails | Nothing is saved or cached for that locale; the other locales are translated; the job retries (up to 3 real exceptions via `$maxExceptions`, backoff 30/60/120 s); indexing proceeds when the job succeeds or gives up |
 
 ---
 

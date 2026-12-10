@@ -929,6 +929,7 @@ it('asks for a metric the model repeats only once', function (): void {
 });
 
 it('exports records to a csv file with the selected columns', function (): void {
+    Illuminate\Support\Facades\Storage::fake('local');
     $user = user_class()::factory()->create();
     Auth::login($user);
     grantSettingAbility($user, 'select');
@@ -947,12 +948,11 @@ it('exports records to a csv file with the selected columns', function (): void 
         ->and($result['request']['format'])->toBe('csv')
         ->and($result['request']['columns'])->toBe(['name', 'group_name'])
         ->and($result['file']['mime'])->toBe('text/csv')
-        ->and($result['file']['encoding'])->toBe('base64')
         ->and($result['file']['filename'])->toBe('core_setting_export.csv')
         ->and($result['meta']['exported_rows'])->toBe(2)
         ->and($result['meta']['truncated'])->toBeFalse();
 
-    $csv = base64_decode($result['file']['contents'], true);
+    $csv = Illuminate\Support\Facades\Storage::disk('local')->get($result['file']['path']);
 
     expect($csv)->toContain('name,group_name')
         ->and($csv)->toContain('alpha,g1')
@@ -960,6 +960,7 @@ it('exports records to a csv file with the selected columns', function (): void 
 });
 
 it('exports records to a pdf file', function (): void {
+    Illuminate\Support\Facades\Storage::fake('local');
     $user = user_class()::factory()->create();
     Auth::login($user);
     grantSettingAbility($user, 'select');
@@ -976,7 +977,7 @@ it('exports records to a pdf file', function (): void {
         ->and($result['file']['mime'])->toBe('application/pdf')
         ->and($result['file']['filename'])->toBe('core_setting_export.pdf');
 
-    $pdf = base64_decode($result['file']['contents'], true);
+    $pdf = Illuminate\Support\Facades\Storage::disk('local')->get($result['file']['path']);
 
     expect($pdf)->toStartWith('%PDF-1.4');
 });

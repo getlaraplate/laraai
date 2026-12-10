@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\AI\Jobs;
 
+use DateTimeInterface;
 use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -29,7 +30,7 @@ final class TranslateModelJob implements ShouldQueue
     use Queueable;
     use SerializesModels;
 
-    public int $tries = 3;
+    public int $maxExceptions = 3;
 
     public bool $deleteWhenMissingModels = true;
 
@@ -49,6 +50,17 @@ final class TranslateModelJob implements ShouldQueue
         private readonly bool $force = false,
     ) {
         $this->onQueue('translations');
+    }
+
+    /**
+     * Time-based retry bound. It replaces the tries count, which a release by the
+     * `translations` rate limiter consumed: a bulk translation burst failed
+     * permanently after three throttled releases. Real errors are still bounded by
+     * $maxExceptions.
+     */
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addMinutes((int) config('ai.features.translation.retry_until_minutes', 1440));
     }
 
     /**
@@ -179,10 +191,10 @@ final class TranslateModelJob implements ShouldQueue
         }
 
         $default_locale = LocaleContext::getDefault();
-        $translatable_fields = $model::getTranslatableFields();
-        $translated_data = [];
+        $sources = [];
+        $strings = [];
 
-        foreach ($translatable_fields as $field) {
+        foreach ($model::getTranslatableFields() as $field) {
             $value = $default_translation->getAttribute($field);
 
             if (empty($value)) {
@@ -190,26 +202,54 @@ final class TranslateModelJob implements ShouldQueue
             }
 
             if ($field === 'components' && is_array($value)) {
-                $translated_data[$field] = $this->translateComponents(
-                    $this->normalizeStringKeyedArray($value),
-                    $default_locale,
-                    $locale,
-                    $translation_service,
-                );
-
-                continue;
+                $value = $this->normalizeStringKeyedArray($value);
+                $this->collectComponentStrings($value, $strings);
+            } elseif (is_string($value)) {
+                $strings[] = $value;
             }
 
-            if (is_string($value)) {
-                $translated_data[$field] = $translation_service->translate($value, $default_locale, $locale);
+            $sources[$field] = $value;
+        }
 
-                continue;
+        $translations = $this->translateStrings($strings, $default_locale, $locale, $translation_service);
+        $translated_data = [];
+
+        foreach ($sources as $field => $value) {
+            if ($field === 'components' && is_array($value)) {
+                $translated_data[$field] = $this->applyComponentTranslations($this->normalizeStringKeyedArray($value), $translations);
+            } elseif (is_string($value)) {
+                $translated_data[$field] = $translations[$value];
+            } else {
+                $translated_data[$field] = $value;
             }
-
-            $translated_data[$field] = $value;
         }
 
         $model->setTranslation($locale, $translated_data);
+    }
+
+    /**
+     * Translates every distinct string in one batch, so a locale costs one provider request per
+     * `ai.features.translation.batch_size` strings instead of one per string.
+     *
+     * @param  list<string>  $strings
+     * @return array<string, string> the translation of each string, by the string
+     */
+    private function translateStrings(array $strings, string $from_locale, string $to_locale, TranslationService $translation_service): array
+    {
+        $distinct = array_values(array_unique($strings));
+
+        if ($distinct === []) {
+            return [];
+        }
+
+        $translated = $translation_service->translateBatch($distinct, $from_locale, $to_locale);
+        $map = [];
+
+        foreach ($distinct as $position => $text) {
+            $map[$text] = $translated[$position];
+        }
+
+        return $map;
     }
 
     /**
@@ -236,31 +276,38 @@ final class TranslateModelJob implements ShouldQueue
     }
 
     /**
-     * Translate components JSON recursively.
+     * The strings of a components tree that are to be translated, in `$strings`.
      *
      * @param  array<string, mixed>  $components
-     * @return array<string, mixed>
-     *
-     * @codeCoverageIgnore
+     * @param  list<string>  $strings
      */
-    private function translateComponents(
-        array $components,
-        string $from_locale,
-        string $to_locale,
-        TranslationService $translation_service,
-    ): array {
+    private function collectComponentStrings(array $components, array &$strings): void
+    {
+        foreach ($components as $value) {
+            if (is_string($value) && ($value !== '' && $value !== '0')) {
+                $strings[] = $value;
+            } elseif (is_array($value)) {
+                $this->collectComponentStrings($this->normalizeStringKeyedArray($value), $strings);
+            }
+        }
+    }
+
+    /**
+     * The components tree with each string replaced by its translation.
+     *
+     * @param  array<string, mixed>  $components
+     * @param  array<string, string>  $translations
+     * @return array<string, mixed>
+     */
+    private function applyComponentTranslations(array $components, array $translations): array
+    {
         $translated = [];
 
         foreach ($components as $key => $value) {
             if (is_string($value) && ($value !== '' && $value !== '0')) {
-                $translated[$key] = $translation_service->translate($value, $from_locale, $to_locale);
+                $translated[$key] = $translations[$value];
             } elseif (is_array($value)) {
-                $translated[$key] = $this->translateComponents(
-                    $this->normalizeStringKeyedArray($value),
-                    $from_locale,
-                    $to_locale,
-                    $translation_service,
-                );
+                $translated[$key] = $this->applyComponentTranslations($this->normalizeStringKeyedArray($value), $translations);
             } else {
                 $translated[$key] = $value;
             }

@@ -62,6 +62,35 @@ it('refuses while a switch is running', function (): void {
     expect(prune_counts()[PRUNE_ORPHAN])->toBe(2);
 });
 
+it('deletes with --retired every row that is not of the serving model, rows with no key included', function (): void {
+    $record = EmbeddableTestModel::query()->firstOrFail();
+    $record->embeddings()->create(['embedding' => [0.1, 0.2], 'locale' => null, 'model_key' => null, 'content_hash' => 'h']);
+
+    $this->artisan('ai:embeddings:prune', ['--retired' => true])
+        ->expectsOutputToContain('Deleted 4')
+        ->assertSuccessful();
+
+    expect(prune_counts())->toBe([PRUNE_ACTIVE => 1])
+        ->and(ModelEmbedding::query()->whereNull('model_key')->count())->toBe(0);
+});
+
+it('refuses --retired while a switch is failed or running, pointing to --resume', function (string $status): void {
+    app(EmbeddingSwitchStore::class)->put(new EmbeddingSwitchState($status, 'verify', PRUNE_OTHER, PRUNE_ACTIVE, error: $status === 'failed' ? 'boom' : null));
+
+    $this->artisan('ai:embeddings:prune', ['--retired' => true])
+        ->expectsOutputToContain('--resume')
+        ->assertFailed();
+
+    expect(prune_counts())->toHaveCount(3);
+})->with(['failed', 'running']);
+
+it('refuses --retired together with --model-key', function (): void {
+    $this->artisan('ai:embeddings:prune', ['--retired' => true, '--model-key' => PRUNE_ORPHAN])
+        ->assertFailed();
+
+    expect(prune_counts())->toHaveCount(3);
+});
+
 it('requires a model key', function (): void {
     $this->artisan('ai:embeddings:prune')
         ->expectsOutputToContain('--model-key')

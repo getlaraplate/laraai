@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\RateLimited;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 use JsonException;
 use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
 use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
@@ -89,11 +90,18 @@ final class GenerateEmbeddingsJob implements ShouldQueue
      * (ThrottlesExceptions) never let an error count, and the job waited out its whole retryUntil
      * without failing or leaving a trace.
      *
+     * The no-op check runs on the first attempt only: a released job is rebuilt from its payload
+     * on every pop, so checking again would cost a model reload and queries per limiter rejection.
+     *
      * @return array<int, RateLimited>
      */
     public function middleware(): array
     {
         if (! $this->throttled) {
+            return [];
+        }
+
+        if ($this->attempts() <= 1 && $this->isNoOp()) {
             return [];
         }
 
@@ -109,7 +117,11 @@ final class GenerateEmbeddingsJob implements ShouldQueue
      */
     public function retryUntil(): DateTimeInterface
     {
-        return now()->addMinutes((int) config('ai.features.embeddings.retry_until_minutes', 1440));
+        $configured = (int) config('ai.features.embeddings.retry_until_minutes', 1440);
+        $per_minute = max(1, (int) config('core.queue_rate_limits.embeddings', 10));
+        $backlog_minutes = (int) ceil(Queue::connection($this->connection)->size(self::QUEUE) / $per_minute) + 60;
+
+        return now()->addMinutes(max($configured, $backlog_minutes));
     }
 
     /**
@@ -147,6 +159,24 @@ final class GenerateEmbeddingsJob implements ShouldQueue
         // vector). Otherwise a failed embedding would keep the document out of the
         // search index entirely.
         event(new ModelPreProcessingCompleted($this->model, 'embeddings'));
+    }
+
+    /**
+     * A job whose embeddings are all fresh does no embedding call, so it must not wait for or
+     * consume a rate limiter slot: with a backlog of no-ops the limiter would pace work that costs
+     * nothing. Same freshness test as handle(), under the same profile.
+     */
+    private function isNoOp(): bool
+    {
+        $registry = app(EmbeddingModelRegistry::class);
+        $synchronizer = new ModelEmbeddingSynchronizer(app(IEmbeddingService::class), $registry);
+        $profile = $this->profile ?? $this->switchTarget();
+
+        if ($profile === null) {
+            return $synchronizer->isUpToDate($this->model, $this->locale);
+        }
+
+        return $registry->withActive($profile, fn (): bool => $synchronizer->isUpToDate($this->model, $this->locale));
     }
 
     /**

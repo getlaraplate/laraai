@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Generator;
 use Illuminate\Http\Response;
 use Illuminate\Http\StreamedEvent;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,7 @@ use Modules\AI\Http\Requests\AgentRunRequest;
 use Modules\AI\Models\Conversation;
 use Modules\AI\Services\AssistAgentService;
 use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
+use Modules\AI\Services\Assistance\AssistantTurnLock;
 use Modules\Core\Models\User;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -47,9 +49,17 @@ final class AgentController extends Controller
         $message = $request->string('message')->value();
         $mode = $request->assistantMode();
 
-        return response()->eventStream(function () use ($agent, $conversation, $user, $message, $context, $mode) {
-            foreach ($agent->events($conversation, $user, $message, $context, $mode) as $event) {
-                yield new StreamedEvent(event: $event['type'], data: $event);
+        // One turn in flight per user. The lock is held until the stream ends or fails, not until this method
+        // returns the response object, so it is released in the stream callback's `finally`.
+        $lock = AssistantTurnLock::acquire($user);
+
+        return response()->eventStream(function () use ($agent, $conversation, $user, $message, $context, $mode, $lock): Generator {
+            try {
+                foreach ($agent->events($conversation, $user, $message, $context, $mode) as $event) {
+                    yield new StreamedEvent(event: $event['type'], data: $event);
+                }
+            } finally {
+                $lock->release();
             }
         }, endStreamWith: null);
     }

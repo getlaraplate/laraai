@@ -29,7 +29,19 @@ function transcriptionPart(Request $request, string $name): ?string
 {
     $part = collect($request->data())->firstWhere('name', $name);
 
-    return $part === null ? null : (string) $part['contents'];
+    if ($part === null) {
+        return null;
+    }
+
+    $contents = $part['contents'];
+
+    if (is_resource($contents)) {
+        rewind($contents);
+
+        return (string) stream_get_contents($contents);
+    }
+
+    return (string) $contents;
 }
 
 beforeEach(function (): void {

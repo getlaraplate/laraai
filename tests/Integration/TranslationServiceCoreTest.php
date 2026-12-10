@@ -62,9 +62,7 @@ it('translateBatch translates each text', function (): void {
     config()->set('core.deepl_api_key', 'test-key');
 
     Http::fake([
-        'https://api-free.deepl.com/v2/translate' => Http::sequence()
-            ->push(['translations' => [['text' => 'Uno']]], 200)
-            ->push(['translations' => [['text' => 'Due']]], 200),
+        'https://api-free.deepl.com/v2/translate' => Http::response(['translations' => [['text' => 'Uno'], ['text' => 'Due']]], 200),
     ]);
 
     $service = new TranslationService;
@@ -72,6 +70,7 @@ it('translateBatch translates each text', function (): void {
     $result = $service->translateBatch(['One', 'Two'], 'en', 'it');
 
     expect($result)->toBe(['Uno', 'Due']);
+    Http::assertSentCount(1);
 });
 
 it('translateBatch returns empty array when texts is empty', function (): void {

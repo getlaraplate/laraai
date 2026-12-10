@@ -259,7 +259,7 @@ All routes are under `/app`.
 | POST | `/app/ai/agent` | `AgentController::run` | The run as an event stream, the answer sent whole |
 | GET | `/app/crud/select/ai/conversations` | `listConversations` | List the user's conversations |
 | POST | `/app/crud/insert/ai/conversations` | `insertConversation` | Create a conversation |
-| GET | `/app/crud/detail/ai/conversations/{conversation}` | `detailConversation` | Conversation details |
+| GET | `/app/crud/detail/ai/conversations/{conversation}` | `detailConversation` | Conversation details without its messages; the payload carries `messages_url`, the paginated message list below |
 | DELETE | `/app/crud/delete/ai/conversations/{conversation}` | `deleteConversation` | Delete a conversation |
 | GET | `/app/crud/select/ai/conversations/{conversation}/messages` | `listMessages` | List messages |
 | POST | `/app/crud/insert/ai/conversations/{conversation}/messages` | `insertMessage` | Send a message, JSON answer |

@@ -7,6 +7,7 @@ namespace Modules\AI\Services;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
 use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
@@ -88,6 +89,47 @@ final readonly class ModelEmbeddingSynchronizer
     }
 
     /**
+     * Whether syncing `$model` would embed nothing: every locale to embed already has rows of the
+     * active embedding model with the current content hash. One model reload and one embeddings
+     * query, the same freshness test {@see sync()} applies; false when the model has no text.
+     */
+    public function isUpToDate(Model $model, ?string $locale = null): bool
+    {
+        $fresh = $model->fresh() ?? $model;
+
+        if (! $this->isEmbeddable($fresh) || ! method_exists($fresh, 'prepareDataToEmbedByLocale')) {
+            return false;
+        }
+
+        $by_locale = $fresh->prepareDataToEmbedByLocale($locale);
+
+        if ($by_locale === []) {
+            return false;
+        }
+
+        $model_key = $this->registry->active()->key;
+        $default_locale = LocaleContext::getDefault();
+        $is_translated = class_uses_trait($fresh, HasTranslations::class);
+
+        /** @phpstan-ignore method.notFound */
+        $existing = ($locale === null ? $fresh->embeddings() : $fresh->embeddings()->forLocale($locale))->get();
+
+        foreach ($by_locale as $loc => $text) {
+            if (! is_string($text)) {
+                continue;
+            }
+
+            $content_hash = self::contentHash($text, self::headerFor($fresh, (string) $loc));
+
+            if (! self::hasFreshRow($existing, self::rowLocale((string) $loc, $default_locale, $is_translated), $model_key, $content_hash)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * @param  iterable<Model>  $models
      * @param  bool  $announceCompletion  When true (per-model path) each stored
      *                                    model emits {@see ModelPreProcessingCompleted}
@@ -146,8 +188,20 @@ final readonly class ModelEmbeddingSynchronizer
     }
 
     /**
+     * @param  Collection<int, ModelEmbedding>  $existing
+     */
+    private static function hasFreshRow(Collection $existing, ?string $row_locale, string $model_key, string $content_hash): bool
+    {
+        return $existing->first(static fn (ModelEmbedding $row): bool => $row->locale === $row_locale
+            && $row->model_key === $model_key
+            && $row->content_hash === $content_hash) !== null;
+    }
+
+    /**
      * On pgvector the rows of a profile are searched through its own partial index, so it exists
-     * before the first row of the profile is written (once per process and key).
+     * before the first row of the profile is written (once per process and key). This is the writer
+     * path ({@see IProfileVectorIndex::ensureOnce()}): it only creates a missing index, and never
+     * drops one, also an invalid one that a parallel worker may still be building.
      *
      * @param  list<Plan>  $plans
      */
@@ -194,7 +248,7 @@ final readonly class ModelEmbeddingSynchronizer
         // filtering in memory; only query per model when it is not loaded
         // (per-model path). The bulk path always passes $locale === null.
         if ($locale === null && $model->relationLoaded('embeddings')) {
-            /** @var \Illuminate\Support\Collection<int, ModelEmbedding> $existing */
+            /** @var Collection<int, ModelEmbedding> $existing */
             $existing = $model->getRelation('embeddings');
         } else {
             $existing = ($locale === null
@@ -218,11 +272,7 @@ final readonly class ModelEmbeddingSynchronizer
             $header = self::headerFor($model, (string) $loc);
             $content_hash = self::contentHash($text, $header);
 
-            $is_fresh = $existing->first(static fn (ModelEmbedding $row): bool => $row->locale === $row_locale
-                && $row->model_key === $model_key
-                && $row->content_hash === $content_hash) !== null;
-
-            if ($is_fresh) {
+            if (self::hasFreshRow($existing, $row_locale, $model_key, $content_hash)) {
                 continue;
             }
 

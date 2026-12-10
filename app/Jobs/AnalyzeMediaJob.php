@@ -14,6 +14,7 @@ use Illuminate\Queue\SerializesModels;
 use Modules\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
 use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
 use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelRegistry;
+use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
 use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
 use Modules\AI\Enums\MediaAnalysisStatus;
 use Modules\AI\Models\MediaAnalysis;
@@ -31,6 +32,8 @@ use Throwable;
  * to the AI-owned {@see MediaAnalysis} row; empty Core display fields are filled
  * (M3c); embeddings are chained so the media vector includes the AI text (M11);
  * and {@see ModelPreProcessingCompleted} is emitted so Core finalizes indexing.
+ * A file above the size cap of its kind (`ai.features.media_analysis.max_bytes.{image|audio|video}`) is not sent to
+ * a model: its row is recorded `skipped_too_large` and completion is signalled, so it indexes on the deterministic layer.
  * An analyzer error fails the attempt so the job retries; once retries are spent
  * it degrades (M12): the row is marked failed and completion is still emitted so
  * the deterministic layer indexes.
@@ -94,7 +97,17 @@ final class AnalyzeMediaJob implements ShouldQueue
         }
 
         $mime = (string) $media->mime_type;
-        $type = mb_strtolower((string) strtok($mime, '/'));
+        $type = MediaSizeLimit::kindOf($mime);
+
+        $bytes = $this->knownSize($media);
+
+        if ($bytes !== null && MediaSizeLimit::exceeds($mime, $bytes)) {
+            $this->recordSkippedTooLarge($hash, $mime, $bytes);
+            event(new ModelPreProcessingCompleted($this->media, 'media_analysis'));
+
+            return;
+        }
+
         $fingerprint = $type === 'image' ? $this->fingerprint($media) : null;
 
         $near = $fingerprint === null ? null : $this->nearDuplicate($fingerprint, $hash, $modelVersion);
@@ -172,6 +185,42 @@ final class AnalyzeMediaJob implements ShouldQueue
         }
 
         event(new ModelPreProcessingCompleted($this->media, 'media_analysis'));
+    }
+
+    /**
+     * The size checked against the cap: `$media->size` when it is set, otherwise the size of the local file.
+     * On a remote disk with no recorded size it is null and the cap does not apply (fail-open).
+     */
+    private function knownSize(Media $media): ?int
+    {
+        if (is_int($media->size) && $media->size > 0) {
+            return $media->size;
+        }
+
+        $path = $media->getPath();
+        $size = is_file($path) ? filesize($path) : false;
+
+        return $size === false ? null : $size;
+    }
+
+    /**
+     * Records the outcome only when no row exists for the hash: an existing row, completed or not, is never overwritten.
+     */
+    private function recordSkippedTooLarge(string $hash, string $mime, int $bytes): void
+    {
+        if (MediaAnalysis::query()->where('content_hash', $hash)->exists()) {
+            return;
+        }
+
+        $analysis = new MediaAnalysis;
+        $analysis->content_hash = $hash;
+        $analysis->analysis_status = MediaAnalysisStatus::SkippedTooLarge;
+        $analysis->analysis = [
+            'skipped' => 'too_large',
+            'bytes' => $bytes,
+            'max_bytes' => MediaSizeLimit::maxBytes(MediaSizeLimit::kindOf($mime)),
+        ];
+        $analysis->save();
     }
 
     private function fingerprint(Media $media): ?string
@@ -258,7 +307,7 @@ final class AnalyzeMediaJob implements ShouldQueue
     {
         $earlier = Media::query()
             ->withoutGlobalScopes()
-            ->where('custom_properties->content_hash', $hash)
+            ->where('content_hash', $hash)
             ->get()
             ->first(static function (Media $candidate): bool {
                 $custom = $candidate->custom_properties;
@@ -288,7 +337,7 @@ final class AnalyzeMediaJob implements ShouldQueue
 
     private function contentHash(Media $media): ?string
     {
-        $hash = $media->custom_properties['content_hash'] ?? null;
+        $hash = $media->content_hash ?? ($media->custom_properties['content_hash'] ?? null);
 
         if (is_string($hash) && $hash !== '') {
             return $hash;

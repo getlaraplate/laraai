@@ -142,7 +142,7 @@ it('keeps translating the other models when one fails in sync mode', function ()
     }
 
     $translations = Mockery::mock(Modules\AI\Services\Translation\TranslationService::class);
-    $translations->shouldReceive('translate')->andThrow(new RuntimeException('provider down'));
+    $translations->shouldReceive('translateBatch')->andThrow(new RuntimeException('provider down'));
     app()->instance(Modules\AI\Services\Translation\TranslationService::class, $translations);
 
     $command = translate_content_command_with_models([TranslatableTestModel::class]);
