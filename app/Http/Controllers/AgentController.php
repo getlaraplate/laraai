@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Generator;
 use Illuminate\Http\Response;
 use Illuminate\Http\StreamedEvent;
 use Illuminate\Support\Facades\Auth;
@@ -52,7 +53,7 @@ final class AgentController extends Controller
         // returns the response object, so it is released in the stream callback's `finally`.
         $lock = AssistantTurnLock::acquire($user);
 
-        return response()->eventStream(function () use ($agent, $conversation, $user, $message, $context, $mode, $lock) {
+        return response()->eventStream(function () use ($agent, $conversation, $user, $message, $context, $mode, $lock): Generator {
             try {
                 foreach ($agent->events($conversation, $user, $message, $context, $mode) as $event) {
                     yield new StreamedEvent(event: $event['type'], data: $event);

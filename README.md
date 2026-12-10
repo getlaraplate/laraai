@@ -276,6 +276,14 @@ The turns of the assistant run durably on three new tables (`ai_assistant_turns`
 
 Seed the AI module for the conversation memory settings (`features.chat.history.*`).
 
+### Upgrading to the assistant guards (breaking API changes)
+
+| Change | What to do |
+|--------|------------|
+| **Breaking.** `GET /app/crud/detail/ai/conversations/{conversation}` no longer embeds `messages`: the payload carries `messages_url`, the paginated message list | a client that read the messages from the detail must follow `messages_url` and page through it |
+| **Breaking.** The result of the CRUD `export` tool is a reference: `file.path`, `file.download_url` (signed, temporary, owner-only), `file.rows` and `file.truncated`; `file.contents` (base64) and `file.encoding` are gone | a client or tool consumer that decoded `contents` must download the file from `download_url` before it expires (`ai.assistant.export_link_minutes`, 60). Apply a retention policy to `ai.assistant.export_disk` |
+| **Breaking.** The agent route, the message routes and the suggestion route can answer **429**: the per-user `assistant` rate limiter (`ai.assistant.rate_per_minute`, 20) and the one-turn-in-flight lock | a client must handle 429 (back off, or wait for the running turn to end) instead of treating it as a failure of the turn |
+
 ### Module Priority
 
 The AI module has priority **999** (loaded after Core and Cms) to ensure proper event listener registration order.

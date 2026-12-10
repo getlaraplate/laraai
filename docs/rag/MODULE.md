@@ -696,7 +696,9 @@ itself, neither search nor documentation: the `indexes` and `verify` phases hand
    `embeddings-switch` queue. That job deletes their rows and the rows with no key by primary key,
    5000 per statement, each chunk in its own short transaction, for at most 600 s per run (its
    timeout is 900 s), dispatches itself again until no row is left, and then, on pgvector, drops their
-   indexes (`DROP INDEX CONCURRENTLY`). It is unique until processing for its set of keys and retried
+   indexes (`DROP INDEX CONCURRENTLY`). The first run fixes the highest embedding id as a ceiling and
+   every follow-up carries it, so rows written after the delete started (by a later switch, with a
+   retired key or with no key) are never deleted; `ai:embeddings:prune --retired` removes any left. It is unique until processing for its set of keys and retried
    for an hour after each dispatch. It never deletes the rows of the serving model or of the target
    of a switch that is running or failed, so a quick switch back keeps them. Vector queries filter on
    the serving model's key on every driver (pgvector, MySQL, SQLite, Oracle), so the old rows are

@@ -104,3 +104,36 @@ it('is unique until it is processed and bounded in time', function (): void {
         ->and($job->timeout)->toBeGreaterThan(DeleteRetiredEmbeddingsJob::BUDGET_SECONDS)
         ->and($job->queue)->toBe(SwitchEmbeddingModelJob::QUEUE);
 });
+
+it('never deletes rows written after the first run started, across its re-dispatches', function (): void {
+    retired_rows(12000, 'legacy:a');
+    $ceiling = (int) ModelEmbedding::query()->max('id');
+    Queue::fake();
+
+    $first = new DeleteRetiredEmbeddingsJob(['legacy:a'], budgetSeconds: 0);
+    (new UniqueLock(app(CacheRepository::class)))->release($first);
+    app()->call([$first, 'handle']);
+
+    // A new switch writes rows of the same key, and a row with no key, while the delete is under way.
+    $morph = (new EmbeddableTestModel)->getMorphClass();
+    ModelEmbedding::query()->insert([
+        ['model_type' => $morph, 'model_id' => 90001, 'embedding' => '[0.1]', 'model_key' => 'legacy:a', 'content_hash' => 'late'],
+        ['model_type' => $morph, 'model_id' => 90002, 'embedding' => '[0.1]', 'model_key' => null, 'content_hash' => 'late'],
+    ]);
+
+    $runs = 1;
+    $job = Queue::pushed(DeleteRetiredEmbeddingsJob::class)->all()[0] ?? null;
+
+    while ($job !== null && $runs < 10) {
+        expect($job->ceilingId)->toBe($ceiling);
+        $runs++;
+        (new UniqueLock(app(CacheRepository::class)))->release($job);
+        app()->call([$job, 'handle']);
+        $job = Queue::pushed(DeleteRetiredEmbeddingsJob::class)->all()[$runs - 1] ?? null;
+    }
+
+    expect($runs)->toBeGreaterThanOrEqual(3)
+        ->and(ModelEmbedding::query()->where('content_hash', 'late')->count())->toBe(2)
+        ->and(ModelEmbedding::query()->where('id', '<=', $ceiling)->where('content_hash', 'h')->count())->toBe(0)
+        ->and(Harness::rowsOf(Harness::ACTIVE))->toBe(3);
+});

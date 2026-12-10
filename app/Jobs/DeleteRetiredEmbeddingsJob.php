@@ -23,7 +23,9 @@ use Throwable;
  * of an embedding model switch; on pgvector it then drops the retired keys' indexes. Each run deletes
  * in chunks for at most {@see self::BUDGET_SECONDS} (inside its {@see self::TIMEOUT_SECONDS} timeout)
  * and dispatches itself again until no row is left, so the delete survives a worker restart and
- * never holds one run for the size of the corpus. It runs on the switch queue
+ * never holds one run for the size of the corpus. The first run fixes the highest embedding id as a
+ * ceiling and every follow-up carries it, so rows written after the delete started are never touched.
+ * It runs on the switch queue
  * ({@see SwitchEmbeddingModelJob::QUEUE}). A key that serves search again, or that a running or failed
  * switch targets, is never deleted: a later switch back to it keeps its rows.
  *
@@ -65,10 +67,14 @@ final class DeleteRetiredEmbeddingsJob implements ShouldBeUniqueUntilProcessing,
 
     /**
      * @param  list<string>  $modelKeys  The retired model keys whose rows are deleted
+     * @param  int|null  $ceilingId  The highest embedding id when the first run started; null on the first run,
+     *                               which captures it. Every follow-up carries it, so rows a later switch writes
+     *                               during the delete (same key, or no key) are never deleted.
      */
     public function __construct(
         public readonly array $modelKeys,
         public readonly int $budgetSeconds = self::BUDGET_SECONDS,
+        public readonly ?int $ceilingId = null,
     ) {
         $this->onQueue(SwitchEmbeddingModelJob::QUEUE);
     }
@@ -89,9 +95,10 @@ final class DeleteRetiredEmbeddingsJob implements ShouldBeUniqueUntilProcessing,
     public function handle(RetiredEmbeddings $retired, EmbeddingModelRegistry $registry, EmbeddingSwitchStore $store): void
     {
         $keys = $this->stillRetired($registry, $store);
+        $ceiling = $this->ceilingId ?? RetiredEmbeddings::ceiling();
 
-        if (! $retired->delete(RetiredEmbeddings::ofKeys($keys), $this->budgetSeconds)['finished']) {
-            self::dispatch($this->modelKeys, $this->budgetSeconds);
+        if (! $retired->delete(RetiredEmbeddings::ofKeys($keys)->where('id', '<=', $ceiling), $this->budgetSeconds)['finished']) {
+            self::dispatch($this->modelKeys, $this->budgetSeconds, $ceiling);
 
             return;
         }

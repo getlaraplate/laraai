@@ -39,6 +39,15 @@ final readonly class RetiredEmbeddings
     }
 
     /**
+     * The highest embedding id now, 0 when there is none: the ceiling a delete that spans several runs
+     * keeps, so it never reaches rows written after it started.
+     */
+    public static function ceiling(): int
+    {
+        return (int) ModelEmbedding::query()->max('id');
+    }
+
+    /**
      * The rows of every key but `$servingKey`, and the rows with no key.
      *
      * @return Builder<ModelEmbedding>
