@@ -251,6 +251,14 @@ class AIServiceProvider extends ModuleServiceProvider
      */
     private function registerRateLimiters(): void
     {
+        // The assistant turns and suggestions call the model: per signed-in user, client address otherwise.
+        RateLimiter::for('assistant', static function (Request $request): Limit {
+            $user = $request->user();
+            $limit = Limit::perMinute(self::perMinute(config('ai.assistant.rate_per_minute', 20), 20));
+
+            return $user === null ? $limit->by($request->ip()) : $limit->by($user->getAuthIdentifier());
+        });
+
         RateLimiter::for('documentation-search', static function (Request $request): Limit {
             $user = $request->user();
             $limit = Limit::perMinute(self::perMinute(config('ai.features.faq.search.rate_per_minute', 60), 60));

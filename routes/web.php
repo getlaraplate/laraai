@@ -8,13 +8,17 @@ use Modules\AI\Http\Controllers\AssistantWriteController;
 use Modules\AI\Http\Controllers\CapabilitiesController;
 use Modules\AI\Http\Controllers\ChatController;
 use Modules\AI\Http\Controllers\DocumentationSearchController;
+use Modules\AI\Http\Controllers\ExportDownloadController;
 use Modules\AI\Http\Controllers\SuggestionController;
 use Modules\AI\Http\Middleware\EnsureAssistantEnabled;
 use Modules\AI\Http\Middleware\ResolveAssistantApplicationContext;
 
 Route::get('ai/capabilities', [CapabilitiesController::class, 'show'])->middleware('auth')->name('capabilities');
 // Authenticated by the controller, like the message routes: an `auth` redirect to a login page cannot serve a stream client.
-Route::post('ai/agent', [AgentController::class, 'run'])->middleware([EnsureAssistantEnabled::class, ResolveAssistantApplicationContext::class])->name('agent');
+Route::post('ai/agent', [AgentController::class, 'run'])->middleware([EnsureAssistantEnabled::class, 'throttle:assistant', ResolveAssistantApplicationContext::class])->name('agent');
+
+// A CRUD export the assistant stored, by the signed temporary link it handed back: the exporting user only.
+Route::get('ai/exports/{user}/{file}', [ExportDownloadController::class, 'download'])->middleware(['auth', 'signed'])->name('exports.download');
 
 Route::prefix('crud')->name('crud.')->group(function (): void {
     // Documentation passages for the command palette, GET or POST like Core's search route. `documentation` is a
@@ -40,8 +44,8 @@ Route::prefix('crud')->name('crud.')->group(function (): void {
         Route::post('update/ai/conversations/{conversation}/memory', 'updateConversationMemory')->name('conversations.memory');
         Route::delete('delete/ai/conversations/{conversation}', 'deleteConversation')->name('conversations.delete');
         Route::get('select/ai/conversations/{conversation}/messages', 'listMessages')->name('messages.list');
-        Route::post('stream/ai/conversations/{conversation}/messages', 'streamMessage')->middleware(ResolveAssistantApplicationContext::class)->name('messages.stream');
-        Route::post('insert/ai/conversations/{conversation}/messages', 'insertMessage')->middleware(ResolveAssistantApplicationContext::class)->name('messages.insert');
+        Route::post('stream/ai/conversations/{conversation}/messages', 'streamMessage')->middleware(['throttle:assistant', ResolveAssistantApplicationContext::class])->name('messages.stream');
+        Route::post('insert/ai/conversations/{conversation}/messages', 'insertMessage')->middleware(['throttle:assistant', ResolveAssistantApplicationContext::class])->name('messages.insert');
     });
 
     // The person decides on what the assistant proposed: outside the model, as the authenticated user
@@ -54,7 +58,7 @@ Route::prefix('crud')->name('crud.')->group(function (): void {
     // Contextual suggestions routes
     Route::controller(SuggestionController::class)->group(function (): void {
         Route::get('select/ai/suggestions', 'listSuggestions')->name('suggestions.list');
-        Route::post('insert/ai/suggestions', 'generateSuggestion')->name('suggestions.generate');
+        Route::post('insert/ai/suggestions', 'generateSuggestion')->middleware('throttle:assistant')->name('suggestions.generate');
         Route::post('update/ai/suggestions/{suggestion}/dismiss', 'dismissSuggestion')->name('suggestions.dismiss');
     });
 });

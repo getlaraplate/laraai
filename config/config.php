@@ -21,6 +21,15 @@ return [
     //     'default_for_new_users' => 'ollama', // Privacy-first default (local)
     // ],
 
+    // In-app assistant guards: calls per minute per signed-in user (the `assistant` rate limiter on the agent,
+    // message and suggestion routes), and where CRUD exports are stored. The model gets a reference to the
+    // file, never its contents; the signed download link lives `export_link_minutes`.
+    'assistant' => [
+        'rate_per_minute' => 20,
+        'export_disk' => 'local',
+        'export_link_minutes' => 60,
+    ],
+
     'features' => [
         'embeddings' => [
             // Optional per-module allowlist. Empty = every module (default).

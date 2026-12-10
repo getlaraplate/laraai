@@ -62,6 +62,9 @@ PROMPT;
             return $this->createSuggestionRecord($user, $context, $cached_suggestion);
         }
 
+        // The cooldown starts before the provider call: a failing provider is not retried on every request.
+        $this->updateRateLimit($user);
+
         try {
             $suggestion = $this->generateSuggestionText($context);
 
@@ -71,8 +74,6 @@ PROMPT;
 
             $cache_ttl = ai_config_int('ai.features.contextual_suggestions.cache_ttl', 3600);
             Cache::put($cache_key, $suggestion, $cache_ttl);
-
-            $this->updateRateLimit($user);
 
             return $this->createSuggestionRecord($user, $context, $suggestion);
         } catch (Exception) {

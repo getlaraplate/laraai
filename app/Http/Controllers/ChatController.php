@@ -16,6 +16,7 @@ use Modules\AI\Http\Requests\SendMessageRequest;
 use Modules\AI\Http\Requests\UpdateConversationMemoryRequest;
 use Modules\AI\Models\Conversation;
 use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
+use Modules\AI\Services\Assistance\AssistantTurnLock;
 use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
 use Modules\AI\Services\MemoryService;
 use Modules\Core\Helpers\ResponseBuilder;
@@ -160,13 +161,20 @@ final class ChatController extends Controller
         $user_input = $this->requiredString($validated, 'message');
         $mode = $request->assistantMode();
 
-        $message = $this->inAppAssistance->respond(
-            conversation: $conversation,
-            authenticated_user: $this->authenticatedUser(),
-            user_input: $user_input,
-            request_context: $this->optionalArray($validated, 'context'),
-            mode: $mode,
-        );
+        $user = $this->authenticatedUser();
+        $lock = AssistantTurnLock::acquire($user);
+
+        try {
+            $message = $this->inAppAssistance->respond(
+                conversation: $conversation,
+                authenticated_user: $user,
+                user_input: $user_input,
+                request_context: $this->optionalArray($validated, 'context'),
+                mode: $mode,
+            );
+        } finally {
+            $lock->release();
+        }
 
         return new ResponseBuilder($request)
             ->setData([

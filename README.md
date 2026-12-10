@@ -387,6 +387,11 @@ The AI Module includes built-in features such as:
     - A write is only a **proposal**: the person confirms it in the application (`POST /app/crud/update/ai/assistant-writes/{id}/confirm`), and on entities with approvals it then goes to a vote. The model cannot apply, confirm or approve anything.
     - Entities without approvals are written only if listed in `ai.features.tools.crud.unmoderated_writes`. Proposals expire after `ai.features.tools.crud.proposal_ttl_minutes` (30). See [docs/rag/MODULE.md](docs/rag/MODULE.md) (*Writes through the assistant*) and [docs/TOOLS_USAGE_EXAMPLE.md](docs/TOOLS_USAGE_EXAMPLE.md).
 
+-   **Assistant guards (throttle, in-flight lock, exports by reference):**
+    - The agent route, the message routes and the suggestion route share the `assistant` rate limiter, per signed-in user: `ai.assistant.rate_per_minute` (20). A turn also takes a per-user lock (`assistant:turn:{user}`, 120 s) held until the stream ends or fails; a second turn while it is held answers 429.
+    - The contextual-suggestion cooldown starts before the provider call, so a failing provider is called once per cooldown window.
+    - The CRUD `export` tool stores the file on `ai.assistant.export_disk` (`local`) under `ai/exports/{user}/{uuid}.{ext}` and returns the path, name, mime, row count, `truncated` and a signed temporary download link (`ai.assistant.export_link_minutes`, 60) served by `GET /app/ai/exports/{user}/{file}` to the exporting user only. The file contents never reach the model. Exported files are not purged by the module: apply a retention policy to that disk.
+
 -   **Assistant figures, charts and relation maps:**
     - On an entity opted into `summarize`, the in-app assistant can add a figure (`kpi`) or a chart to its answer through the tool `show_widget`, when the page declares the object types it renders (`context.page.objects`) and the person may read that entity.
     - When the policy allows `graph_expand` (capability `read_only_graph`), it can also add the relation map (`graph`) of one record, on a page that declares `graph`; no entity needs to offer `summarize`, since Core Graph applies the permission and the ACL itself.

@@ -12,7 +12,10 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Fluent;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\AI\Enums\AssistantProfile;
 use Modules\AI\Enums\WriteProposalStatus;
@@ -981,8 +984,9 @@ final readonly class CrudToolProvider implements ContextualToolProviderInterface
     /**
      * Export an ACL-scoped, filtered recordset to CSV or PDF. Delegates row
      * access to CrudService::list (permission + ACL enforced) and reuses Core's
-     * tabular exporters. The file is returned inline as base64 so the caller can
-     * offer it as a download without a second round-trip.
+     * tabular exporters. The file is stored on the export disk and returned by
+     * reference (path, name, size facts and a signed download link for the
+     * exporting user): its contents never enter the model's context.
      *
      * @return array<string, mixed>
      */
@@ -1024,24 +1028,55 @@ final readonly class CrudToolProvider implements ContextualToolProviderInterface
                 : [$this->csvExporter->export($exportColumns, $rowList), 'text/csv'];
 
             $totalRecords = $result->meta?->totalRecords ?? count($rowList);
+            $truncated = $totalRecords > count($rowList);
+            $stored = $this->storeExport($contents, $formatName, $filename);
 
             return [
                 'request' => $request,
                 'file' => [
+                    'path' => $stored['path'],
                     'filename' => $filename,
                     'mime' => $mime,
-                    'encoding' => 'base64',
-                    'contents' => base64_encode($contents),
+                    'rows' => count($rowList),
+                    'truncated' => $truncated,
+                    'download_url' => $stored['download_url'],
                 ],
                 'meta' => [
                     'total_records' => $totalRecords,
                     'exported_rows' => count($rowList),
-                    'truncated' => $totalRecords > count($rowList),
+                    'truncated' => $truncated,
                 ],
             ];
         } catch (Throwable $exception) {
             return $this->fail($request, $exception);
         }
+    }
+
+    /**
+     * Keep an export on the configured disk under `ai/exports/{user}/{uuid}.{ext}` and sign a temporary link
+     * that only that user may follow (see ExportDownloadController).
+     *
+     * @return array{path: string, download_url: string}
+     */
+    private function storeExport(string $contents, string $extension, string $filename): array
+    {
+        $userId = (string) $this->request->user()?->getAuthIdentifier();
+        $file = Str::uuid()->toString() . '.' . $extension;
+        $path = sprintf('ai/exports/%s/%s', $userId, $file);
+        $disk = config('ai.assistant.export_disk', 'local');
+
+        Storage::disk(is_string($disk) ? $disk : 'local')->put($path, $contents);
+
+        $minutes = config('ai.assistant.export_link_minutes', 60);
+
+        return [
+            'path' => $path,
+            'download_url' => URL::temporarySignedRoute(
+                'ai.exports.download',
+                now()->addMinutes(is_numeric($minutes) ? (int) $minutes : 60),
+                ['user' => $userId, 'file' => $file, 'name' => $filename],
+            ),
+        ];
     }
 
     /**
