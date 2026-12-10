@@ -858,6 +858,12 @@ the start is not repeated.
 `EmbeddingModelSettingConfirmation::warn()` is called twice by Core, before the modal and again
 after the save: it must stay cheap and write nothing.
 
+## Media size cap, translation batching and the availability cache
+
+- **Media size cap.** `ai.features.media_analysis.max_bytes.{image,audio,video}` (config only, 20/50/50 MiB; 0 or less = no cap). `AnalyzeMediaJob` checks the size before any analysis: `$media->size` when set, otherwise the size of the local file; on a remote disk with no recorded size the cap does not apply (fail-open). Above the cap no model is called and no embeddings job is dispatched: a row with status `skipped_too_large` (sizes in `analysis`) is written only when no row exists for that `content_hash` (an existing row is never overwritten), and `ModelPreProcessingCompleted` is emitted. The transcriber also refuses an oversize file and sends the file as a stream; the vision analyzer returns an empty result.
+- **Translation batching.** A translation job collects the strings of a model per locale and sends one provider request per `ai.features.translation.batch_size` (40) uncached, deduplicated texts, keeping the order. DeepL takes a list of texts (its request limit is 50 texts, so keep `batch_size` at or below 50); an AI model gets a JSON list and must answer a JSON list of the same size, otherwise the service falls back to one request per text. Empty and `0` strings are returned as they are.
+- **Vector availability cache.** Only the positive answer (an embedding of the active model exists) is cached, 300 s per model key (`ai:vector:available:{key}`); a negative answer is never cached and the `exists()` check runs again on the next call. The embedding switch activation flushes the key.
+
 ## Near-duplicate image analyses
 
 `AnalyzeMediaJob` reuses an analysis when the file is an exact duplicate (same `content_hash`). With the opt-in near-duplicate match it also reuses the analysis of an image that merely looks like an earlier one, without a call to the vision model.

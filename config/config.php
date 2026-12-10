@@ -184,6 +184,7 @@ return [
 
             // Texts sent to the translation provider in one request: a model's translatable strings are
             // collected per locale and sent in batches of this size (TranslationService::translateBatch()).
+            // DeepL accepts at most 50 texts per request: keep this at or below 50.
             'batch_size' => 40,
         ],
         // Optional one-shot text generation answering Core's

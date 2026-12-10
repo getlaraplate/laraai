@@ -104,3 +104,11 @@ it('hands its provider to the agent factory', function (): void {
     expect($service->translate('hello', 'en', 'it'))->toBe('Ciao')
         ->and($received_provider)->toBe('mistral');
 });
+
+it('translateBatch keeps the alignment of a mixed batch of empty, HTML and plain texts', function (): void {
+    $service = translationServiceAnswering(['["<p>Ciao</p>", "Mondo"]'], $provider);
+
+    $result = $service->translateBatch(['', '<p>Hello</p>', '0', 'World'], 'en', 'it');
+
+    expect($result)->toBe(['', '<p>Ciao</p>', '0', 'Mondo']);
+});

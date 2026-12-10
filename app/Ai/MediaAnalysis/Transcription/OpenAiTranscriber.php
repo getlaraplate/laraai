@@ -78,6 +78,10 @@ final class OpenAiTranscriber implements MediaTranscriber
             self::quietly(static fn () => $request_id->logClientError($exception));
 
             return null;
+        } finally {
+            if (is_resource($contents)) {
+                fclose($contents);
+            }
         }
 
         return is_string($text) && mb_trim($text) !== '' ? mb_trim($text) : null;

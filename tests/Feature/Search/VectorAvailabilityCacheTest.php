@@ -69,14 +69,15 @@ it('runs the embedding lookup once for two availability checks', function (): vo
         ->and(Cache::has('ai:vector:available:' . VECTOR_CACHE_ACTIVE_KEY))->toBeTrue();
 });
 
-it('caches an empty answer too, under the active model key', function (): void {
+it('does not cache a negative answer, so the first embedding written is seen at once', function (): void {
     $availability = vectorCacheAvailability();
 
-    expect($availability->check(new EmbeddableTestModel)->reason)->toBe('no_vectors');
+    expect($availability->check(new EmbeddableTestModel)->reason)->toBe('no_vectors')
+        ->and(Cache::has('ai:vector:available:' . VECTOR_CACHE_ACTIVE_KEY))->toBeFalse();
 
     vectorCacheStampEmbedding(VECTOR_CACHE_ACTIVE_KEY);
 
-    expect($availability->check(new EmbeddableTestModel)->reason)->toBe('no_vectors');
+    expect($availability->check(new EmbeddableTestModel)->available)->toBeTrue();
 });
 
 it('is flushed by the switch activation', function (): void {
@@ -84,7 +85,7 @@ it('is flushed by the switch activation', function (): void {
     Queue::fake();
     $this->seed(AIDatabaseSeeder::class);
     Harness::boot();
-    Cache::put('ai:vector:available:' . Harness::TARGET, false, 300);
+    Cache::put('ai:vector:available:' . Harness::TARGET, true, 300);
 
     app(EmbeddingSwitchActivation::class)->activate(app(EmbeddingModelRegistry::class)->get(Harness::TARGET));
 

@@ -343,9 +343,9 @@ The AI Module utilizes several packages to enhance its functionality:
 - **Mistral**: Mistral models for translation
 - **DeepL**: Professional translation service (considered AI-powered)
 
-A translation job collects the strings of a model (fields and `components`) per locale and sends them in batches: one provider request per `ai.features.translation.batch_size` texts (config only, `40`). DeepL takes the texts as a list; an AI model gets a JSON list and answers a JSON list of the same size, and falls back to one request per text when its answer is not that. `model:translate-missing` streams the models and dispatches a job per model as it reads them, without keeping them.
+A translation job collects the strings of a model (fields and `components`) per locale and sends them in batches: one provider request per `ai.features.translation.batch_size` texts (config only, `40`; DeepL accepts at most 50 texts per request). DeepL takes the texts as a list; an AI model gets a JSON list and answers a JSON list of the same size, and falls back to one request per text when its answer is not that. `model:translate-missing` streams the models and dispatches a job per model as it reads them, without keeping them.
 
-The vector search availability check caches whether an embedding of the active model exists for 300 seconds (`ai:vector:available:{model key}`); the embedding model switch activation flushes it.
+The vector search availability check caches a positive answer (an embedding of the active model exists) for 300 seconds, never a negative one (`ai:vector:available:{model key}`); the embedding model switch activation flushes it.
 
 ### Additional Functionalities
 

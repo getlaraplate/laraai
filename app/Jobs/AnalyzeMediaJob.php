@@ -99,8 +99,10 @@ final class AnalyzeMediaJob implements ShouldQueue
         $mime = (string) $media->mime_type;
         $type = MediaSizeLimit::kindOf($mime);
 
-        if (MediaSizeLimit::fileExceeds($mime, $media->getPath())) {
-            $this->recordSkippedTooLarge($hash, $mime, $media->getPath());
+        $bytes = $this->knownSize($media);
+
+        if ($bytes !== null && MediaSizeLimit::exceeds($mime, $bytes)) {
+            $this->recordSkippedTooLarge($hash, $mime, $bytes);
             event(new ModelPreProcessingCompleted($this->media, 'media_analysis'));
 
             return;
@@ -185,13 +187,37 @@ final class AnalyzeMediaJob implements ShouldQueue
         event(new ModelPreProcessingCompleted($this->media, 'media_analysis'));
     }
 
-    private function recordSkippedTooLarge(string $hash, string $mime, string $path): void
+    /**
+     * The size checked against the cap: `$media->size` when it is set, otherwise the size of the local file.
+     * On a remote disk with no recorded size it is null and the cap does not apply (fail-open).
+     */
+    private function knownSize(Media $media): ?int
     {
-        $analysis = MediaAnalysis::query()->firstOrNew(['content_hash' => $hash]);
+        if (is_int($media->size) && $media->size > 0) {
+            return $media->size;
+        }
+
+        $path = $media->getPath();
+        $size = is_file($path) ? filesize($path) : false;
+
+        return $size === false ? null : $size;
+    }
+
+    /**
+     * Records the outcome only when no row exists for the hash: an existing row, completed or not, is never overwritten.
+     */
+    private function recordSkippedTooLarge(string $hash, string $mime, int $bytes): void
+    {
+        if (MediaAnalysis::query()->where('content_hash', $hash)->exists()) {
+            return;
+        }
+
+        $analysis = new MediaAnalysis;
+        $analysis->content_hash = $hash;
         $analysis->analysis_status = MediaAnalysisStatus::SkippedTooLarge;
         $analysis->analysis = [
             'skipped' => 'too_large',
-            'bytes' => (int) filesize($path),
+            'bytes' => $bytes,
             'max_bytes' => MediaSizeLimit::maxBytes(MediaSizeLimit::kindOf($mime)),
         ];
         $analysis->save();

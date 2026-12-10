@@ -126,7 +126,7 @@ sequenceDiagram
         AI->>Cache: addRequiredPreProcessing(translation)
     end
     AI->>J: dispatch
-    J->>J: TranslationService / DeepL
+    J->>J: TranslationService / DeepL (one batched call per locale)
     opt searchable + indexing coordinated
         J->>P: translation
     end

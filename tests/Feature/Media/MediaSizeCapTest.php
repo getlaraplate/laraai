@@ -57,6 +57,7 @@ function mediaCapSparseFile(Media $media, int $bytes): void
     $handle = fopen($media->getPath(), 'wb');
     ftruncate($handle, $bytes);
     fclose($handle);
+    $media->forceFill(['size' => $bytes])->save();
 }
 
 beforeEach(function (): void {
@@ -147,4 +148,34 @@ it('attaches the audio file as a stream, not as a string', function (): void {
         return is_array($file) && (is_resource($file['contents']) || $file['contents'] instanceof Psr\Http\Message\StreamInterface);
     });
     unlink($path);
+});
+
+it('trusts the recorded size and skips a file that is not on the local disk', function (): void {
+    app()->instance(MediaTranscriber::class, new ForbiddenMediaTranscriber);
+    app()->instance(MediaVisionAnalyzer::class, new FakeMediaVisionAnalyzer);
+    $media = mediaCapMedia('video/mp4', hash('sha256', 'remote-video'));
+    $media->forceFill(['size' => MEDIA_CAP_SIXTY_MB])->save();
+
+    app()->call([new AnalyzeMediaJob($media), 'handle']);
+
+    $analysis = MediaAnalysis::query()->firstWhere('content_hash', hash('sha256', 'remote-video'));
+    expect($analysis->analysis_status)->toBe(MediaAnalysisStatus::SkippedTooLarge)
+        ->and($analysis->analysis['bytes'])->toBe(MEDIA_CAP_SIXTY_MB);
+});
+
+it('never overwrites an existing analysis row with the skipped outcome', function (): void {
+    app()->instance(MediaTranscriber::class, new ForbiddenMediaTranscriber);
+    app()->instance(MediaVisionAnalyzer::class, new FakeMediaVisionAnalyzer);
+    $hash = hash('sha256', 'existing-video');
+    $row = new MediaAnalysis;
+    $row->content_hash = $hash;
+    $row->analysis_status = MediaAnalysisStatus::Failed;
+    $row->save();
+    $media = mediaCapMedia('video/mp4', $hash);
+    mediaCapSparseFile($media, MEDIA_CAP_SIXTY_MB);
+
+    app()->call([new AnalyzeMediaJob($media), 'handle']);
+
+    expect(MediaAnalysis::query()->where('content_hash', $hash)->count())->toBe(1)
+        ->and(MediaAnalysis::query()->firstWhere('content_hash', $hash)->analysis_status)->toBe(MediaAnalysisStatus::Failed);
 });
