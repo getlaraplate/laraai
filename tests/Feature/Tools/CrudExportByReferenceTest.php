@@ -7,12 +7,18 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
+use Modules\AI\Ai\Agents\ChatAgent;
 use Modules\AI\Enums\AssistantProfile;
 use Modules\AI\Enums\AssistantTenantScope;
 use Modules\AI\Models\Conversation;
+use Modules\AI\Services\AssistAgentService;
 use Modules\AI\Services\Assistance\AssistantAccessContext;
+use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
 use Modules\AI\Services\Assistance\Writes\WriteProposalService;
+use Modules\AI\Services\ChatService;
 use Modules\AI\Services\Tools\CrudToolProvider;
+use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Modules\AI\Tests\Stubs\Assistance\ToolCallingFakeProvider;
 use Modules\Core\Models\DynamicEntity;
 use Modules\Core\Models\Permission;
 use Modules\Core\Models\Setting;
@@ -21,6 +27,7 @@ use Modules\Core\Services\Crud\CrudService;
 use Modules\Core\Services\Export\TabularCsvExporter;
 use Modules\Core\Services\Export\TabularPdfExporter;
 use Modules\Core\Support\PermissionName;
+use NeuronAI\Chat\Messages\AssistantMessage;
 
 uses(RefreshDatabase::class);
 
@@ -100,4 +107,48 @@ it('lets only the exporting user download the stored file through the signed lin
     $this->actingAs($other)->get($url)->assertForbidden();
     $this->flushSession();
     $this->actingAs($this->user)->get($url . 'x')->assertForbidden();
+});
+
+it('keeps the download link in the reply metadata and on the agent stream', function (): void {
+    Auth::login($this->user);
+    $name = PermissionName::forModel(DynamicEntity::resolve('setting', module: 'core'), 'select');
+    Permission::factory()->create(['name' => $name, 'guard_name' => 'web']);
+    $this->user->givePermissionTo($name);
+    Config::set('ai.features.tools.crud.entities', ['core.setting' => ['export']]);
+    Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'alpha', 'group_name' => 'g1']);
+    $conversation = Conversation::query()->create(['user_id' => $this->user->getKey()]);
+
+    $request = Request::create('/app/ai/assistance', 'POST', ['message' => 'hello']);
+    $request->setUserResolver(fn () => $this->user);
+    app()->instance(Request::class, $request);
+    $tools = new CrudToolProvider(
+        resolve(CrudService::class),
+        resolve(AuthorizationService::class),
+        $request,
+        resolve(TabularCsvExporter::class),
+        resolve(TabularPdfExporter::class),
+        resolve(WriteProposalService::class),
+    );
+    $real = app(ChatService::class);
+    $chat = Mockery::mock(ChatService::class)->makePartial();
+    $model = new ToolCallingFakeProvider([['crud_export_core_setting', ['format' => 'csv']]], new AssistantMessage('Done.'));
+    $chat->shouldReceive('buildProtectedAgent')->andReturnUsing(
+        fn (...$arguments): ChatAgent => $real->buildProtectedAgent(...$arguments)->setAiProvider($model),
+    );
+    app()->instance(InAppAssistanceServiceInterface::class, ScriptedAssistantFixtures::inAppService($request, chat: $chat, tools: $tools));
+
+    $events = [];
+
+    foreach (resolve(AssistAgentService::class)->events($conversation, $this->user, 'Export the settings.') as $event) {
+        $events[] = $event;
+    }
+
+    $reply = $conversation->messages()->where('role', 'assistant')->sole();
+    $export = $reply->metadata['exports'][0];
+    $deltas = array_values(array_filter($events, static fn (array $event): bool => $event['type'] === 'StateDelta' && isset($event['delta']['exports'])));
+
+    expect($export)->toMatchArray(['filename' => 'core_setting_export.csv', 'rows' => 1, 'truncated' => false])
+        ->and($export['download_url'])->toContain('/ai/exports/' . $this->user->getKey() . '/')->toContain('signature=')
+        ->and($deltas)->toHaveCount(1)
+        ->and($deltas[0]['delta']['exports'][0]['download_url'])->toBe($export['download_url']);
 });

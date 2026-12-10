@@ -21,6 +21,7 @@ use Modules\AI\Enums\AssistantProfile;
 use Modules\AI\Enums\WriteProposalStatus;
 use Modules\AI\Models\WriteProposal;
 use Modules\AI\Services\Assistance\AssistantAccessContext;
+use Modules\AI\Services\Assistance\ExportReferenceCollector;
 use Modules\AI\Services\Assistance\Writes\ActingUserName;
 use Modules\AI\Services\Assistance\Writes\WriteApplyResult;
 use Modules\AI\Services\Assistance\Writes\WriteProposalService;
@@ -1030,6 +1031,7 @@ final readonly class CrudToolProvider implements ContextualToolProviderInterface
             $totalRecords = $result->meta?->totalRecords ?? count($rowList);
             $truncated = $totalRecords > count($rowList);
             $stored = $this->storeExport($contents, $formatName, $filename);
+            app(ExportReferenceCollector::class)->record($filename, count($rowList), $truncated, $stored['download_url']);
 
             return [
                 'request' => $request,

@@ -50,6 +50,7 @@ use Modules\AI\Services\Assistance\Analysis\PerspectiveRetriever;
 use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
 use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Modules\AI\Services\Assistance\ExportReferenceCollector;
 use Modules\AI\Services\Assistance\GlobalAssistantTenantResolver;
 use Modules\AI\Services\Assistance\InAppAssistanceService;
 use Modules\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
@@ -129,6 +130,7 @@ class AIServiceProvider extends ModuleServiceProvider
         $this->app->bind(CrudToolProvider::class);
         $this->app->scoped(ApplicationContentCitationMapper::class);
         $this->app->scoped(AssistantWriteBudget::class);
+        $this->app->scoped(ExportReferenceCollector::class);
         $this->app->scoped(WriteProposalService::class);
         $this->app->bind(ApplicationContentToolProvider::class);
         $this->app->singleton(ApplicationContentEvaluationService::class);

@@ -31,7 +31,7 @@ final readonly class AssistAgentService
     public function __construct(private InAppAssistanceServiceInterface $assistance) {}
 
     /**
-     * The proposals and then the objects of the message follow it, one event each. Only a proposal waits
+     * The exports it stored (a state delta carrying their download links), then the proposals and then the objects of the message follow it, one event each. Only a proposal waits
      * for the user, so only a proposal interrupts the run: an object is shown, never confirmed. The coverage of
      * an answer by perspectives follows the citations as a state delta of its own.
      *
@@ -110,6 +110,12 @@ final readonly class AssistAgentService
 
         if (is_string($analysis_unavailable)) {
             yield AgentEvent::stateDelta(['analysis_unavailable' => $analysis_unavailable]);
+        }
+
+        $exports = self::records($reply->metadata['exports'] ?? null);
+
+        if ($exports !== []) {
+            yield AgentEvent::stateDelta(['exports' => $exports]);
         }
 
         foreach ($proposals as $proposal) {

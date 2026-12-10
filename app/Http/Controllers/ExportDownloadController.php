@@ -19,7 +19,7 @@ final class ExportDownloadController extends Controller
 {
     public function download(Request $request, string $user, string $file): StreamedResponse
     {
-        abort_unless($user === (string) Auth::id(), Response::HTTP_FORBIDDEN);
+        abort_if(Auth::id() === null || $user !== (string) Auth::id(), Response::HTTP_FORBIDDEN);
         abort_unless(preg_match('/^[0-9a-f-]{36}\.(csv|pdf)$/', $file) === 1, Response::HTTP_NOT_FOUND);
 
         $disk = config('ai.assistant.export_disk', 'local');

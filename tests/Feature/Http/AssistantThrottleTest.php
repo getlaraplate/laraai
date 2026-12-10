@@ -7,10 +7,22 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Modules\AI\Ai\Agents\ChatAgent;
 use Modules\AI\Models\Conversation;
+use Modules\AI\Models\Message;
+use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
 use Modules\AI\Services\ContextualSuggestionService;
 use Modules\Core\Models\User;
 
 uses(RefreshDatabase::class);
+
+/**
+ * The in-app service answering `$respond`, so no provider is reached.
+ */
+function assistantTurnAnswering(Closure $respond): void
+{
+    $service = Mockery::mock(InAppAssistanceServiceInterface::class);
+    $service->shouldReceive('respond')->andReturnUsing($respond);
+    app()->instance(InAppAssistanceServiceInterface::class, $service);
+}
 
 beforeEach(function (): void {
     Cache::flush();
@@ -21,15 +33,21 @@ beforeEach(function (): void {
     ]);
     $this->user = User::factory()->create(['lang' => 'en']);
     $this->conversation = Conversation::query()->create(['user_id' => $this->user->id, 'system_message' => null]);
-    $this->callAgent = fn () => $this->actingAs($this->user)->postJson(
+    $this->lockKey = 'assistant:turn:' . $this->user->id;
+    $conversation = $this->conversation;
+    assistantTurnAnswering(static fn (): Message => $conversation->addMessage('assistant', 'ok'));
+    $this->callAgent = fn (?User $as = null) => $this->actingAs($as ?? $this->user)->post(
         route('ai.agent'),
-        ['threadId' => 0, 'message' => 'Hello'],
+        ['threadId' => $this->conversation->id, 'message' => 'Hello'],
+        ['Accept' => 'text/event-stream'],
     );
 });
 
-it('answers 429 on the call past the per-user assistant limit in a minute', function (): void {
+it('answers 429 on the 21st real turn in a minute', function (): void {
     for ($call = 1; $call <= 20; $call++) {
-        expect(($this->callAgent)()->getStatusCode())->not->toBe(429);
+        $response = ($this->callAgent)();
+        $response->assertOk();
+        $response->streamedContent();
     }
 
     ($this->callAgent)()->assertStatus(429);
@@ -38,22 +56,25 @@ it('answers 429 on the call past the per-user assistant limit in a minute', func
 it('counts the assistant limit per user', function (): void {
     config(['ai.assistant.rate_per_minute' => 1]);
 
-    ($this->callAgent)();
+    $first = ($this->callAgent)();
+    $first->streamedContent();
     ($this->callAgent)()->assertStatus(429);
 
     $other = User::factory()->create(['lang' => 'en']);
+    $this->flushSession();
+    $conversation = Conversation::query()->create(['user_id' => $other->id, 'system_message' => null]);
+    assistantTurnAnswering(static fn (): Message => $conversation->addMessage('assistant', 'ok'));
 
-    expect($this->actingAs($other)->postJson(route('ai.agent'), ['threadId' => 0, 'message' => 'Hello'])->getStatusCode())->not->toBe(429);
+    $response = $this->actingAs($other)->post(route('ai.agent'), ['threadId' => $conversation->id, 'message' => 'Hello'], ['Accept' => 'text/event-stream']);
+    $response->assertOk();
+    $response->streamedContent();
 });
 
 it('answers 429 while another turn of the same user is in flight', function (): void {
-    $lock = Cache::lock('assistant:turn:' . $this->user->id, 120);
+    $lock = Cache::lock($this->lockKey, 120);
     expect($lock->get())->toBeTrue();
 
-    $this->actingAs($this->user)->postJson(
-        route('ai.agent'),
-        ['threadId' => $this->conversation->id, 'message' => 'Hello'],
-    )->assertStatus(429);
+    ($this->callAgent)()->assertStatus(429);
 
     $this->actingAs($this->user)->postJson(
         route('ai.crud.messages.insert', ['conversation' => $this->conversation->id]),
@@ -64,17 +85,43 @@ it('answers 429 while another turn of the same user is in flight', function (): 
 });
 
 it('releases the in-flight lock when the stream has finished', function (): void {
-    $response = $this->actingAs($this->user)->post(
-        route('ai.agent'),
-        ['threadId' => $this->conversation->id, 'message' => 'Hello'],
-        ['Accept' => 'text/event-stream'],
-    );
-    $response->streamedContent();
+    ($this->callAgent)()->streamedContent();
 
-    $lock = Cache::lock('assistant:turn:' . $this->user->id, 120);
+    $lock = Cache::lock($this->lockKey, 120);
 
     expect($lock->get())->toBeTrue();
     $lock->release();
+});
+
+it('releases the in-flight lock when the agent run fails inside the stream', function (): void {
+    assistantTurnAnswering(static fn (): never => throw new RuntimeException('provider down'));
+
+    ($this->callAgent)()->streamedContent();
+
+    expect(Cache::lock($this->lockKey, 120)->get())->toBeTrue();
+});
+
+it('releases the in-flight lock when the event generator itself throws', function (): void {
+    // A reply that was never saved has no id: building its message event throws outside the run's own handling.
+    assistantTurnAnswering(static fn (): Message => new Message(['role' => 'assistant', 'content' => 'x']));
+
+    try {
+        ($this->callAgent)()->streamedContent();
+    } catch (Throwable) {
+    }
+
+    expect(Cache::lock($this->lockKey, 120)->get())->toBeTrue();
+});
+
+it('releases the in-flight lock when responding to a message throws', function (): void {
+    assistantTurnAnswering(static fn (): never => throw new RuntimeException('provider down'));
+
+    $this->actingAs($this->user)->postJson(
+        route('ai.crud.messages.insert', ['conversation' => $this->conversation->id]),
+        ['message' => 'Hello'],
+    )->assertStatus(500);
+
+    expect(Cache::lock($this->lockKey, 120)->get())->toBeTrue();
 });
 
 it('calls a failing suggestion provider once inside the cooldown window', function (): void {
