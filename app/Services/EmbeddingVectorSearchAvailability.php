@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Services;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
 use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
 use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
@@ -17,15 +18,28 @@ use Override;
  * Decorates Core's guard: while an embedding model switch keeps vector search suspended
  * ({@see EmbeddingSwitchStore::isSwitching()}, read from the runtime config) the answer is
  * `suspended` at once; otherwise Core's checks run, and once they pass vector search is only
- * available when at least one embedding stamped with the active profile exists.
+ * available when at least one embedding stamped with the active profile exists. That lookup is cached
+ * for {@see self::TTL_SECONDS} seconds per model key; the switch activation flushes it with {@see self::forget()}.
  */
 final readonly class EmbeddingVectorSearchAvailability implements IVectorSearchAvailability
 {
+    private const string CACHE_PREFIX = 'ai:vector:available:';
+
+    private const int TTL_SECONDS = 300;
+
     public function __construct(
         private IVectorSearchAvailability $inner,
         private EmbeddingModelRegistry $registry,
         private EmbeddingSwitchStore $switch = new EmbeddingSwitchStore(),
     ) {}
+
+    /**
+     * Drops the cached answer of `$modelKey`, so the next check looks the embeddings up again.
+     */
+    public static function forget(string $modelKey): void
+    {
+        Cache::forget(self::CACHE_PREFIX . $modelKey);
+    }
 
     #[Override]
     public function check(Model $model): VectorAvailability
@@ -46,7 +60,11 @@ final readonly class EmbeddingVectorSearchAvailability implements IVectorSearchA
             return VectorAvailability::no('no_vectors');
         }
 
-        $exists = ModelEmbedding::query()->where('model_key', $key)->exists();
+        $exists = Cache::remember(
+            self::CACHE_PREFIX . $key,
+            self::TTL_SECONDS,
+            static fn (): bool => ModelEmbedding::query()->where('model_key', $key)->exists(),
+        );
 
         return $exists ? $answer : VectorAvailability::no('no_vectors');
     }

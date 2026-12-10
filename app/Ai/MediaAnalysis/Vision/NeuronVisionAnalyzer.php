@@ -8,6 +8,7 @@ use Closure;
 use Modules\AI\Ai\Agents\ChatAgent;
 use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
 use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
 use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
 use Modules\AI\Data\ImageAnalysisData;
 use Modules\AI\Exceptions\MediaAnalysisException;
@@ -21,7 +22,8 @@ use NeuronAI\Chat\Messages\UserMessage;
  * Anthropic MessageMapper maps {@see ImageContent} to Claude image blocks) and reads the result
  * through Neuron's structured output ({@see ImageAnalysisData}). Requires a configured provider/key.
  *
- * Only an unreadable file yields an empty result. A provider error or an answer that never fits the
+ * Only an unreadable file, or one above `ai.features.media_analysis.max_bytes.image`, yields an empty result (the
+ * provider takes the image as base64 inside the request, so it cannot be streamed). A provider error or an answer that never fits the
  * schema throws, so {@see \Modules\AI\Jobs\AnalyzeMediaJob} retries; once its retries are spent the
  * job marks the analysis failed and still lets the media finalize on the deterministic layer (M12).
  */
@@ -49,6 +51,10 @@ final readonly class NeuronVisionAnalyzer implements MediaVisionAnalyzer
      */
     public function analyze(string $path, string $mimeType, MediaAnalysisModelProfile $profile): MediaVisionResult
     {
+        if (MediaSizeLimit::fileExceeds($mimeType, $path)) {
+            return MediaVisionResult::empty();
+        }
+
         $data = @file_get_contents($path);
 
         if ($data === false) {

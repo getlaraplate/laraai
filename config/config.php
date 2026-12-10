@@ -157,6 +157,13 @@ return [
             // lookup is linear in this number, once per new image that is not an exact duplicate, in a
             // queue job; rows past the limit are not considered, so an old duplicate may be analysed again.
             'near_duplicate_scan_limit' => 50000,
+            // The largest file, per kind of media, that is sent to an analysis model, in bytes (0 = no cap). A larger
+            // file is recorded with the status `skipped_too_large` and indexes on the deterministic layer only.
+            'max_bytes' => [
+                'image' => 20 * 1024 * 1024,
+                'audio' => 50 * 1024 * 1024,
+                'video' => 50 * 1024 * 1024,
+            ],
             // The transcription models the dropdown offers for the transcription server (`ai.servers.transcription`),
             // as the server names them (a Hugging Face id for speaches); the installer adds the ones it serves.
             'transcription' => [
@@ -174,6 +181,10 @@ return [
             // slot before it dies: the time bound that replaces the number of tries (see
             // TranslateModelJob::retryUntil()). A fixed value, not a setting.
             'retry_until_minutes' => 1440,
+
+            // Texts sent to the translation provider in one request: a model's translatable strings are
+            // collected per locale and sent in batches of this size (TranslationService::translateBatch()).
+            'batch_size' => 40,
         ],
         // Optional one-shot text generation answering Core's
         // AiTextGenerationRequested event (e.g. SAO ownership-suggestion

@@ -80,11 +80,11 @@ it('translate asks the model for the text between the two locales and returns th
 });
 
 it('translateBatch translates each text in order', function (): void {
-    $service = translationServiceAnswering(['Ciao', 'Mondo'], $provider);
+    $service = translationServiceAnswering(['["Ciao","Mondo"]'], $provider);
 
     expect($service->translateBatch(['Hello', 'World'], 'en', 'it'))->toBe(['Ciao', 'Mondo']);
 
-    $provider->assertCallCount(2);
+    $provider->assertCallCount(1);
 });
 
 it('hands its provider to the agent factory', function (): void {

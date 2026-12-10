@@ -228,6 +228,12 @@ Off by default. The setting `features.media_analysis.near_duplicate_distance` (c
 -   `ai.features.media_analysis.near_duplicate_scan_limit` (config only, `50000`): how many of the newest analyses one lookup compares against. The lookup is linear in it, once per new image that is not an exact duplicate, in the queue job; older duplicates may be analysed again.
 -   The `gd` PHP extension must be installed where the queue worker runs; without it no fingerprint is stored and the feature stays off silently.
 
+### Size cap
+
+A file above the cap of its kind is never sent to a model: `AnalyzeMediaJob` records its analysis row with the status `skipped_too_large` (the sizes are in the `analysis` bag) and the media indexes on the deterministic layer only. Config only, in bytes, `0` = no cap:
+
+-   `ai.features.media_analysis.max_bytes.image` (`20971520`, 20 MiB), `.audio` (`52428800`, 50 MiB), `.video` (`52428800`, 50 MiB). The vision analyzer and the transcriber refuse a file above the cap too. Audio and video are attached to the transcription request as a stream, never read into memory whole; an image goes as base64 inside the request, so the cap is what bounds it.
+
 ### Tokens per role and the data egress indicator
 
 -   **Tokens.** The query analytics log the tokens each model spent on an answered question, per role (`answer`, `judge`, `intent`, `embedding`), as integer fields `tokens_in_{role}` and `tokens_out_{role}`, only for roles whose provider reported usage. Today the answer and the judge are recorded.
@@ -336,6 +342,10 @@ The AI Module utilizes several packages to enhance its functionality:
 - **Ollama**: Local LLM models for translation
 - **Mistral**: Mistral models for translation
 - **DeepL**: Professional translation service (considered AI-powered)
+
+A translation job collects the strings of a model (fields and `components`) per locale and sends them in batches: one provider request per `ai.features.translation.batch_size` texts (config only, `40`). DeepL takes the texts as a list; an AI model gets a JSON list and answers a JSON list of the same size, and falls back to one request per text when its answer is not that. `model:translate-missing` streams the models and dispatches a job per model as it reads them, without keeping them.
+
+The vector search availability check caches whether an embedding of the active model exists for 300 seconds (`ai:vector:available:{model key}`); the embedding model switch activation flushes it.
 
 ### Additional Functionalities
 

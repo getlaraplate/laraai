@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Modules\AI\Services\Translation;
 
 use function ai_config_bool;
+use function ai_config_int;
 
 use Illuminate\Support\Facades\Cache;
 use Modules\AI\Ai\Providers\AiModelChoice;
 use Modules\AI\Enums\AiModelFeature;
+use Modules\AI\Exceptions\TranslationException;
 
 final class TranslationService implements TranslationServiceInterface
 {
@@ -29,13 +31,21 @@ final class TranslationService implements TranslationServiceInterface
     private array $memory_cache = [];
 
     /**
-     * DeepL or an AI model, as chosen in Settings. No fallback: a failure propagates, so
-     * nothing is cached and the queued translation is retried.
+     * DeepL or an AI model, as chosen in Settings, unless `$service` is given (a test double). No fallback:
+     * a failure propagates, so nothing is cached and the queued translation is retried.
      */
-    public function __construct()
+    public function __construct(?TranslationServiceInterface $service = null)
     {
-        $choice = AiModelChoice::forFeature(AiModelFeature::Translation);
         $this->cache_enabled = ai_config_bool('core.translations.cache.enabled', true);
+
+        if ($service instanceof TranslationServiceInterface) {
+            $this->cache_scope = $service::class;
+            $this->service = $service;
+
+            return;
+        }
+
+        $choice = AiModelChoice::forFeature(AiModelFeature::Translation);
         $this->cache_scope = $choice->value();
 
         $this->service = $choice->provider === 'deepl'
@@ -73,16 +83,65 @@ final class TranslationService implements TranslationServiceInterface
         return $translated;
     }
 
+    /**
+     * Translates `$texts` with one provider request per `ai.features.translation.batch_size` texts (40 by
+     * default) that neither the request nor the cache already answers; a text that repeats is sent once.
+     * The result keeps the order of `$texts`.
+     */
     public function translateBatch(array $texts, string $from_locale, string $to_locale): array
     {
         if ($texts === []) {
             return [];
         }
 
+        $pending = [];
+
+        foreach ($texts as $text) {
+            if ($text === '' || $text === '0') {
+                continue;
+            }
+
+            $cache_key = $this->getCacheKey($text, $from_locale, $to_locale);
+
+            if (isset($this->memory_cache[$cache_key])) {
+                continue;
+            }
+
+            $cached = $this->cache_enabled ? Cache::get($cache_key) : null;
+
+            if (is_string($cached)) {
+                $this->memory_cache[$cache_key] = $cached;
+
+                continue;
+            }
+
+            $pending[$cache_key] = $text;
+        }
+
+        $size = max(1, ai_config_int('ai.features.translation.batch_size', 40));
+
+        foreach (array_chunk($pending, $size, true) as $chunk) {
+            $translated = array_values($this->service->translateBatch(array_values($chunk), $from_locale, $to_locale));
+
+            if (count($translated) !== count($chunk)) {
+                throw new TranslationException('The translation provider answered ' . count($translated) . ' texts for ' . count($chunk) . '.');
+            }
+
+            foreach (array_keys($chunk) as $position => $cache_key) {
+                $this->memory_cache[$cache_key] = $translated[$position];
+
+                if ($this->cache_enabled) {
+                    Cache::put($cache_key, $translated[$position], now()->addDays(30));
+                }
+            }
+        }
+
         $translations = [];
 
         foreach ($texts as $text) {
-            $translations[] = $this->translate($text, $from_locale, $to_locale);
+            $translations[] = $text === '' || $text === '0'
+                ? $text
+                : $this->memory_cache[$this->getCacheKey($text, $from_locale, $to_locale)];
         }
 
         return $translations;

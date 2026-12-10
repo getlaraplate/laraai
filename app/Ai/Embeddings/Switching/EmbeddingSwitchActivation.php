@@ -7,6 +7,7 @@ namespace Modules\AI\Ai\Embeddings\Switching;
 use Illuminate\Support\Facades\Log;
 use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
 use Modules\AI\Jobs\DeleteRetiredEmbeddingsJob;
+use Modules\AI\Services\EmbeddingVectorSearchAvailability;
 use Modules\Core\Models\Setting;
 use Modules\Core\Search\Services\VectorSearchAvailability;
 use Throwable;
@@ -45,6 +46,7 @@ final readonly class EmbeddingSwitchActivation
         $this->store->put($idle);
 
         app(VectorSearchAvailability::class)->forget();
+        EmbeddingVectorSearchAvailability::forget($target->key);
 
         $this->retire(RetiredEmbeddings::keysIn(RetiredEmbeddings::notOf($target->key)));
 

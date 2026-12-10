@@ -46,7 +46,7 @@ it('returns early when model not found', function (): void {
     $model->shouldReceive('fresh')->andReturn(null);
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldNotReceive('translate');
+    $translationService->shouldNotReceive('translateBatch');
 
     $job = new TranslateModelJob($model, [], false);
     $job->handle($translationService);
@@ -60,7 +60,7 @@ it('returns early when default translation not found', function (): void {
     $model->shouldReceive('getTranslation')->with('en')->andReturn(null);
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldNotReceive('translate');
+    $translationService->shouldNotReceive('translateBatch');
 
     $job = new TranslateModelJob($model, ['it'], false);
     $job->handle($translationService);
@@ -77,12 +77,10 @@ it('translates model for each locale', function (): void {
     TranslateModelJobStub::$translatableFields = ['title', 'content'];
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldReceive('translate')
-        ->with('Hello', 'en', 'it')
-        ->andReturn('Ciao');
-    $translationService->shouldReceive('translate')
-        ->with('World', 'en', 'it')
-        ->andReturn('Mondo');
+    $translationService->shouldReceive('translateBatch')
+        ->once()
+        ->with(['Hello', 'World'], 'en', 'it')
+        ->andReturn(['Ciao', 'Mondo']);
 
     $job = new TranslateModelJob($model, ['it'], true);
     $job->handle($translationService);
@@ -106,10 +104,10 @@ it('uses original translation before locale fallback', function (): void {
     TranslateModelJobStub::$translatableFields = ['title'];
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldReceive('translate')
+    $translationService->shouldReceive('translateBatch')
         ->once()
-        ->with('Source', 'en', 'it')
-        ->andReturn('Origine');
+        ->with(['Source'], 'en', 'it')
+        ->andReturn(['Origine']);
 
     $job = new TranslateModelJob($model, ['it'], true);
     $job->handle($translationService);
@@ -127,7 +125,7 @@ it('skips existing translations when force is false', function (): void {
     $model->hasTranslationResult = true;
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldNotReceive('translate');
+    $translationService->shouldNotReceive('translateBatch');
 
     $job = new TranslateModelJob($model, ['it'], false);
     $job->handle($translationService);
@@ -145,9 +143,9 @@ it('translates components recursively', function (): void {
     TranslateModelJobStub::$translatableFields = ['components'];
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldReceive('translate')
-        ->with('Block Title', 'en', 'it')
-        ->andReturn('Titolo Blocco');
+    $translationService->shouldReceive('translateBatch')
+        ->with(['Block Title'], 'en', 'it')
+        ->andReturn(['Titolo Blocco']);
 
     $job = new TranslateModelJob($model, ['it'], true);
     $job->handle($translationService);
@@ -177,8 +175,8 @@ it('translates the other locales and rethrows the first failure', function (): v
     TranslateModelJobStub::$translatableFields = ['title'];
 
     $translationService = Mockery::mock(TranslationService::class);
-    $translationService->shouldReceive('translate')->with('Hello', 'en', 'fr')->andThrow(new RuntimeException('DeepL down'));
-    $translationService->shouldReceive('translate')->with('Hello', 'en', 'it')->andReturn('Ciao');
+    $translationService->shouldReceive('translateBatch')->with(['Hello'], 'en', 'fr')->andThrow(new RuntimeException('DeepL down'));
+    $translationService->shouldReceive('translateBatch')->with(['Hello'], 'en', 'it')->andReturn(['Ciao']);
 
     $job = new TranslateModelJob($model, ['fr', 'it'], true);
 

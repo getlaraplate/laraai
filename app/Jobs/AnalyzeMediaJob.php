@@ -14,6 +14,7 @@ use Illuminate\Queue\SerializesModels;
 use Modules\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
 use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
 use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelRegistry;
+use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
 use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
 use Modules\AI\Enums\MediaAnalysisStatus;
 use Modules\AI\Models\MediaAnalysis;
@@ -31,6 +32,8 @@ use Throwable;
  * to the AI-owned {@see MediaAnalysis} row; empty Core display fields are filled
  * (M3c); embeddings are chained so the media vector includes the AI text (M11);
  * and {@see ModelPreProcessingCompleted} is emitted so Core finalizes indexing.
+ * A file above the size cap of its kind (`ai.features.media_analysis.max_bytes.{image|audio|video}`) is not sent to
+ * a model: its row is recorded `skipped_too_large` and completion is signalled, so it indexes on the deterministic layer.
  * An analyzer error fails the attempt so the job retries; once retries are spent
  * it degrades (M12): the row is marked failed and completion is still emitted so
  * the deterministic layer indexes.
@@ -94,7 +97,15 @@ final class AnalyzeMediaJob implements ShouldQueue
         }
 
         $mime = (string) $media->mime_type;
-        $type = mb_strtolower((string) strtok($mime, '/'));
+        $type = MediaSizeLimit::kindOf($mime);
+
+        if (MediaSizeLimit::fileExceeds($mime, $media->getPath())) {
+            $this->recordSkippedTooLarge($hash, $mime, $media->getPath());
+            event(new ModelPreProcessingCompleted($this->media, 'media_analysis'));
+
+            return;
+        }
+
         $fingerprint = $type === 'image' ? $this->fingerprint($media) : null;
 
         $near = $fingerprint === null ? null : $this->nearDuplicate($fingerprint, $hash, $modelVersion);
@@ -172,6 +183,18 @@ final class AnalyzeMediaJob implements ShouldQueue
         }
 
         event(new ModelPreProcessingCompleted($this->media, 'media_analysis'));
+    }
+
+    private function recordSkippedTooLarge(string $hash, string $mime, string $path): void
+    {
+        $analysis = MediaAnalysis::query()->firstOrNew(['content_hash' => $hash]);
+        $analysis->analysis_status = MediaAnalysisStatus::SkippedTooLarge;
+        $analysis->analysis = [
+            'skipped' => 'too_large',
+            'bytes' => (int) filesize($path),
+            'max_bytes' => MediaSizeLimit::maxBytes(MediaSizeLimit::kindOf($mime)),
+        ];
+        $analysis->save();
     }
 
     private function fingerprint(Media $media): ?string

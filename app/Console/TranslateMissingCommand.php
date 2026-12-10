@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Modules\AI\Contracts\ITranslatableModelClassNames;
 use Modules\AI\Jobs\TranslateModelJob;
@@ -81,33 +82,25 @@ final class TranslateMissingCommand extends Command
 
         $this->info('Finding models with missing translations...');
 
-        $models_to_translate = [];
         $key_name = $model_class::query()->getModel()->getKeyName();
 
-        foreach ($locales_to_check as $check_locale) {
-            $query = $model_class::query()
-                ->whereHas('translations', function (\Illuminate\Database\Eloquent\Builder $q) use ($default_locale): void {
-                    $q->where('locale', $default_locale);
-                })
-                ->whereDoesntHave('translations', function (\Illuminate\Database\Eloquent\Builder $q) use ($check_locale): void {
-                    $q->where('locale', $check_locale);
-                });
-
-            foreach ($query->lazyById(100, $key_name) as $model) {
-                if (! isset($models_to_translate[$model->id])) {
-                    $models_to_translate[$model->id] = [
-                        'model' => $model,
-                        'locales' => [],
-                    ];
+        // One query for every locale: a model is missing when it lacks any of them, and which ones is read from
+        // the translations loaded with each chunk, so the models are dispatched as they stream and never kept.
+        $query = $locales_to_check === [] ? null : $model_class::query()
+            ->whereHas('translations', function (Builder $q) use ($default_locale): void {
+                $q->where('locale', $default_locale);
+            })
+            ->where(function (Builder $outer) use ($locales_to_check): void {
+                foreach ($locales_to_check as $check_locale) {
+                    $outer->orWhereDoesntHave('translations', function (Builder $q) use ($check_locale): void {
+                        $q->where('locale', $check_locale);
+                    });
                 }
+            });
 
-                $models_to_translate[$model->id]['locales'][] = $check_locale;
-            }
-        }
+        $count = $query?->count() ?? 0;
 
-        $count = count($models_to_translate);
-
-        if ($count === 0) {
+        if ($query === null || $count === 0) {
             $this->info('No models with missing translations found');
 
             return Command::SUCCESS;
@@ -117,10 +110,16 @@ final class TranslateMissingCommand extends Command
 
         $bar = $this->output->createProgressBar($count);
         $bar->start();
+        $dispatched = 0;
 
-        foreach ($models_to_translate as $data) {
-            $model = $data['model'];
-            $locales = $data['locales'];
+        foreach ($query->with('translations')->lazyById(100, $key_name) as $model) {
+            $present = $model->translations->pluck('locale')->all();
+            $locales = array_values(array_filter($locales_to_check, static fn (string $l): bool => ! in_array($l, $present, true)));
+            $model->unsetRelation('translations');
+
+            if ($locales === []) {
+                continue;
+            }
 
             if ($sync) {
                 $job = new TranslateModelJob($model, $locales, false);
@@ -138,12 +137,13 @@ final class TranslateMissingCommand extends Command
                 dispatch(new TranslateModelJob($model, $locales, false));
             }
 
+            $dispatched++;
             $bar->advance();
         }
 
         $bar->finish();
         $this->newLine();
-        $this->info("Translation job(s) dispatched for {$count} model(s)");
+        $this->info("Translation job(s) dispatched for {$dispatched} model(s)");
 
         return Command::SUCCESS;
     }

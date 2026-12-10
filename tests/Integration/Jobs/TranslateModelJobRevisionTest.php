@@ -49,7 +49,7 @@ afterEach(function (): void {
 
 it('writes every locale of the job in one atomic revision of its own', function (): void {
     $translator = Mockery::mock(TranslationService::class);
-    $translator->shouldReceive('translate')->andReturnUsing(static fn (string $text, string $from, string $to): string => "{$text} ({$to})");
+    $translator->shouldReceive('translateBatch')->andReturnUsing(static fn (array $texts, string $from, string $to): array => array_map(static fn (string $text): string => "{$text} ({$to})", $texts));
 
     (new TranslateModelJob($this->document, ['it', 'de'], true))->handle($translator);
 
@@ -63,12 +63,12 @@ it('writes every locale of the job in one atomic revision of its own', function 
 
 it('keeps the locales that succeeded when another one fails', function (): void {
     $translator = Mockery::mock(TranslationService::class);
-    $translator->shouldReceive('translate')->andReturnUsing(static function (string $text, string $from, string $to): string {
+    $translator->shouldReceive('translateBatch')->andReturnUsing(static function (array $texts, string $from, string $to): array {
         if ($to === 'de') {
             throw new RuntimeException('translation service down');
         }
 
-        return "{$text} ({$to})";
+        return array_map(static fn (string $text): string => "{$text} ({$to})", $texts);
     });
 
     expect(fn () => (new TranslateModelJob($this->document, ['it', 'de'], true))->handle($translator))->toThrow(RuntimeException::class);
