@@ -13,6 +13,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\RateLimited;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
 use JsonException;
 use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
 use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
@@ -97,6 +98,10 @@ final class GenerateEmbeddingsJob implements ShouldQueue
             return [];
         }
 
+        if ($this->isNoOp()) {
+            return [];
+        }
+
         return [new RateLimited('embeddings')];
     }
 
@@ -109,7 +114,11 @@ final class GenerateEmbeddingsJob implements ShouldQueue
      */
     public function retryUntil(): DateTimeInterface
     {
-        return now()->addMinutes((int) config('ai.features.embeddings.retry_until_minutes', 1440));
+        $configured = (int) config('ai.features.embeddings.retry_until_minutes', 1440);
+        $per_minute = max(1, (int) config('core.queue_rate_limits.embeddings', 10));
+        $backlog_minutes = (int) ceil(Queue::connection($this->connection)->size(self::QUEUE) / $per_minute) + 60;
+
+        return now()->addMinutes(max($configured, $backlog_minutes));
     }
 
     /**
@@ -147,6 +156,24 @@ final class GenerateEmbeddingsJob implements ShouldQueue
         // vector). Otherwise a failed embedding would keep the document out of the
         // search index entirely.
         event(new ModelPreProcessingCompleted($this->model, 'embeddings'));
+    }
+
+    /**
+     * A job whose embeddings are all fresh does no embedding call, so it must not wait for or
+     * consume a rate limiter slot: with a backlog of no-ops the limiter would pace work that costs
+     * nothing. Same freshness test as handle(), under the same profile.
+     */
+    private function isNoOp(): bool
+    {
+        $registry = app(EmbeddingModelRegistry::class);
+        $synchronizer = new ModelEmbeddingSynchronizer(app(IEmbeddingService::class), $registry);
+        $profile = $this->profile ?? $this->switchTarget();
+
+        if ($profile === null) {
+            return $synchronizer->isUpToDate($this->model, $this->locale);
+        }
+
+        return $registry->withActive($profile, fn (): bool => $synchronizer->isUpToDate($this->model, $this->locale));
     }
 
     /**

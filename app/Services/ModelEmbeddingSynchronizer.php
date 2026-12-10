@@ -88,6 +88,47 @@ final readonly class ModelEmbeddingSynchronizer
     }
 
     /**
+     * Whether syncing `$model` would embed nothing: every locale to embed already has rows of the
+     * active embedding model with the current content hash. One model reload and one embeddings
+     * query, the same freshness test {@see sync()} applies; false when the model has no text.
+     */
+    public function isUpToDate(Model $model, ?string $locale = null): bool
+    {
+        $fresh = $model->fresh() ?? $model;
+
+        if (! $this->isEmbeddable($fresh) || ! method_exists($fresh, 'prepareDataToEmbedByLocale')) {
+            return false;
+        }
+
+        $by_locale = $fresh->prepareDataToEmbedByLocale($locale);
+
+        if ($by_locale === []) {
+            return false;
+        }
+
+        $model_key = $this->registry->active()->key;
+        $default_locale = LocaleContext::getDefault();
+        $is_translated = class_uses_trait($fresh, HasTranslations::class);
+
+        /** @phpstan-ignore method.notFound */
+        $existing = ($locale === null ? $fresh->embeddings() : $fresh->embeddings()->forLocale($locale))->get();
+
+        foreach ($by_locale as $loc => $text) {
+            if (! is_string($text)) {
+                continue;
+            }
+
+            $content_hash = self::contentHash($text, self::headerFor($fresh, (string) $loc));
+
+            if (! self::hasFreshRow($existing, self::rowLocale((string) $loc, $default_locale, $is_translated), $model_key, $content_hash)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * @param  iterable<Model>  $models
      * @param  bool  $announceCompletion  When true (per-model path) each stored
      *                                    model emits {@see ModelPreProcessingCompleted}
@@ -143,6 +184,16 @@ final readonly class ModelEmbeddingSynchronizer
         foreach ($plans as $plan) {
             $this->writePlan($plan, $model_key, $embedded, $announceCompletion);
         }
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, ModelEmbedding>  $existing
+     */
+    private static function hasFreshRow(\Illuminate\Support\Collection $existing, ?string $row_locale, string $model_key, string $content_hash): bool
+    {
+        return $existing->first(static fn (ModelEmbedding $row): bool => $row->locale === $row_locale
+            && $row->model_key === $model_key
+            && $row->content_hash === $content_hash) !== null;
     }
 
     /**
@@ -218,11 +269,7 @@ final readonly class ModelEmbeddingSynchronizer
             $header = self::headerFor($model, (string) $loc);
             $content_hash = self::contentHash($text, $header);
 
-            $is_fresh = $existing->first(static fn (ModelEmbedding $row): bool => $row->locale === $row_locale
-                && $row->model_key === $model_key
-                && $row->content_hash === $content_hash) !== null;
-
-            if ($is_fresh) {
+            if (self::hasFreshRow($existing, $row_locale, $model_key, $content_hash)) {
                 continue;
             }
 
