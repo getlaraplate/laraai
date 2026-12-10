@@ -74,16 +74,18 @@ final class ChatController extends Controller
     }
 
     /**
-     * Get conversation details.
+     * Get conversation details. The messages are not part of the payload: a long conversation has
+     * hundreds, so `messages_url` points at the paginated message list instead.
      */
     public function detailConversation(Conversation $conversation): JsonResponse
     {
         $this->authorizeConversationAccess($conversation);
 
-        $conversation->load('messages');
-
         return new ResponseBuilder(request())
-            ->setData($conversation)
+            ->setData([
+                ...$conversation->withoutRelations()->toArray(),
+                'messages_url' => route('ai.crud.messages.list', $conversation, absolute: false),
+            ])
             ->json();
     }
 

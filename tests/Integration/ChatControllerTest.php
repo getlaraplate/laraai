@@ -128,7 +128,7 @@ it('listConversations returns paginated conversations', function (): void {
         ->and($data)->toHaveKey('data');
 });
 
-it('detailConversation returns conversation with messages', function (): void {
+it('detailConversation returns the conversation without its messages', function (): void {
     Auth::shouldReceive('id')->andReturn($this->user->id);
 
     $conversation = Conversation::query()->create(['user_id' => $this->user->id, 'title' => 'Test']);
@@ -141,7 +141,9 @@ it('detailConversation returns conversation with messages', function (): void {
 
     $data = $response->getData(true);
     expect($response->getStatusCode())->toBe(200)
-        ->and($data['data']['id'])->toBe($conversation->id);
+        ->and($data['data']['id'])->toBe($conversation->id)
+        ->and($data['data'])->not->toHaveKey('messages')
+        ->and($data['data'])->toHaveKey('messages_url');
 });
 
 it('deleteConversation deletes conversation', function (): void {

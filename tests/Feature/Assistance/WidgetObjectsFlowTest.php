@@ -507,13 +507,11 @@ it('returns the objects of a message wherever it is read: the answer, the messag
         'context' => ['page' => ['objects' => ['kpi']]],
     ])->assertCreated()->json('data.metadata.objects');
     $listed = collect($this->getJson(route('ai.crud.messages.list', $this->conversation))->assertOk()->json('data'))->firstWhere('role', 'assistant');
-    $detailed = collect($this->getJson(route('ai.crud.conversations.detail', $this->conversation))->assertOk()->json('data.messages'))->firstWhere('role', 'assistant');
     $generic = collect($this->getJson(route('core.crud.list', ['module' => 'ai', 'entity' => 'messages']))->assertOk()->json('data'))->firstWhere('role', 'assistant');
 
     expect($objects)->toHaveCount(1)
         ->and($objects[0])->toMatchArray(['type' => 'kpi', 'title' => 'Settings'])
         ->and($listed['metadata']['objects'])->toBe($objects)
-        ->and($detailed['metadata']['objects'])->toBe($objects)
         ->and($generic['metadata']['objects'])->toBe($objects);
 });
 
