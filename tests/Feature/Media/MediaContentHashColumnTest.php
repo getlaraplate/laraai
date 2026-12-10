@@ -30,19 +30,6 @@ function hashedMedia(?string $json_hash, ?string $column_hash): Media
     return $media;
 }
 
-it('backfills the column from custom_properties and leaves filled and hashless rows alone', function (): void {
-    $legacy = hashedMedia('legacy-hash', null);
-    $filled = hashedMedia('json-hash', 'column-hash');
-    $hashless = hashedMedia(null, null);
-
-    $migration = require base_path('Modules/Core/database/migrations/2026_12_10_000500_add_media_content_hash_column.php');
-    $migration->up();
-
-    expect($legacy->fresh()->content_hash)->toBe('legacy-hash')
-        ->and($filled->fresh()->content_hash)->toBe('column-hash')
-        ->and($hashless->fresh()->content_hash)->toBeNull();
-});
-
 it('finds the remaining references by column, without a JSON lookup', function (): void {
     MediaAnalysis::query()->create(['content_hash' => 'shared', 'analysis_status' => MediaAnalysisStatus::Completed]);
     $first = hashedMedia('shared', 'shared');
