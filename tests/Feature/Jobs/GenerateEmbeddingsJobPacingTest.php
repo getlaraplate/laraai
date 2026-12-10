@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Queue\Middleware\RateLimited;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
@@ -51,6 +53,7 @@ it('keeps the rate limiter for a job whose embedding is missing or changed', fun
 });
 
 it('sizes retryUntil from the queue backlog so a large backfill drains', function (): void {
+    $this->freezeTime();
     config()->set('core.queue_rate_limits.embeddings', 10);
     config()->set('ai.features.embeddings.retry_until_minutes', 1440);
     Queue::shouldReceive('connection')->andReturnSelf();
@@ -59,10 +62,11 @@ it('sizes retryUntil from the queue backlog so a large backfill drains', functio
     $model = new EmbeddableTestModel(['title' => 'Alpha']);
 
     expect((new GenerateEmbeddingsJob($model))->retryUntil()->getTimestamp())
-        ->toBeGreaterThanOrEqual(now()->addMinutes(3060)->getTimestamp() - 5);
+        ->toBe(now()->addMinutes(3060)->getTimestamp());
 });
 
 it('keeps the configured minutes as the floor for a small backlog', function (): void {
+    $this->freezeTime();
     config()->set('ai.features.embeddings.retry_until_minutes', 1440);
     Queue::shouldReceive('connection')->andReturnSelf();
     Queue::shouldReceive('size')->andReturn(5);
@@ -70,5 +74,30 @@ it('keeps the configured minutes as the floor for a small backlog', function ():
     $model = new EmbeddableTestModel(['title' => 'Alpha']);
 
     expect((new GenerateEmbeddingsJob($model))->retryUntil()->getTimestamp())
-        ->toBeGreaterThanOrEqual(now()->addMinutes(1440)->getTimestamp() - 5);
+        ->toBe(now()->addMinutes(1440)->getTimestamp());
+});
+
+it('runs no freshness check on a released attempt: it goes straight to the limiter', function (): void {
+    $model = new EmbeddableTestModel(['title' => 'Alpha']);
+    $model->saveQuietly();
+
+    $model->embeddings()->create([
+        'embedding' => [0.1, 0.2],
+        'locale' => null,
+        'model_key' => app(EmbeddingModelRegistry::class)->active()->key,
+        'content_hash' => ModelEmbeddingSynchronizer::contentHash('Alpha'),
+    ]);
+
+    $queue_job = Mockery::mock(Job::class);
+    $queue_job->shouldReceive('attempts')->andReturn(2);
+    $job = new GenerateEmbeddingsJob($model);
+    $job->job = $queue_job;
+
+    DB::connection($model->getConnectionName())->enableQueryLog();
+    $middleware = $job->middleware();
+    $queries = DB::connection($model->getConnectionName())->getQueryLog();
+
+    expect($middleware)->toHaveCount(1)
+        ->and($middleware[0])->toBeInstanceOf(RateLimited::class)
+        ->and($queries)->toBe([]);
 });

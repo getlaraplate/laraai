@@ -90,6 +90,9 @@ final class GenerateEmbeddingsJob implements ShouldQueue
      * (ThrottlesExceptions) never let an error count, and the job waited out its whole retryUntil
      * without failing or leaving a trace.
      *
+     * The no-op check runs on the first attempt only: a released job is rebuilt from its payload
+     * on every pop, so checking again would cost a model reload and queries per limiter rejection.
+     *
      * @return array<int, RateLimited>
      */
     public function middleware(): array
@@ -98,7 +101,7 @@ final class GenerateEmbeddingsJob implements ShouldQueue
             return [];
         }
 
-        if ($this->isNoOp()) {
+        if ($this->attempts() <= 1 && $this->isNoOp()) {
             return [];
         }
 

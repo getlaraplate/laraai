@@ -7,6 +7,7 @@ namespace Modules\AI\Services;
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
 use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
@@ -187,9 +188,9 @@ final readonly class ModelEmbeddingSynchronizer
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, ModelEmbedding>  $existing
+     * @param  Collection<int, ModelEmbedding>  $existing
      */
-    private static function hasFreshRow(\Illuminate\Support\Collection $existing, ?string $row_locale, string $model_key, string $content_hash): bool
+    private static function hasFreshRow(Collection $existing, ?string $row_locale, string $model_key, string $content_hash): bool
     {
         return $existing->first(static fn (ModelEmbedding $row): bool => $row->locale === $row_locale
             && $row->model_key === $model_key
@@ -245,7 +246,7 @@ final readonly class ModelEmbeddingSynchronizer
         // filtering in memory; only query per model when it is not loaded
         // (per-model path). The bulk path always passes $locale === null.
         if ($locale === null && $model->relationLoaded('embeddings')) {
-            /** @var \Illuminate\Support\Collection<int, ModelEmbedding> $existing */
+            /** @var Collection<int, ModelEmbedding> $existing */
             $existing = $model->getRelation('embeddings');
         } else {
             $existing = ($locale === null
