@@ -174,27 +174,71 @@ final readonly class EmbeddingSwitchOrchestrator
         );
     }
 
+    /**
+     * The queue is checked before anything is counted: while the previous round still runs, a pass
+     * costs no query on the corpus. Each round dispatches at most
+     * {@see EmbeddingSwitchCorpus::dispatchBatch()} records, so a corpus larger than that takes
+     * several rounds; `rounds` counts the consecutive rounds that embedded nothing new (it starts
+     * again from zero when `done` grew), and {@see self::MAX_EMBEDDING_ROUNDS} of them fail the phase.
+     * The first pass of the phase (no round yet) that finds rows of the target already also looks for
+     * the ones written before their record was edited, which counting cannot see
+     * ({@see EmbeddingSwitchCorpus::staleRecords()}): the one pass that reads every record, and only
+     * when a resumed or repeated switch has something to compare.
+     */
     private function embed(EmbeddingSwitchState $state): EmbeddingSwitchState
     {
+        if ($state->rounds > 0 && Queue::size(GenerateEmbeddingsJob::QUEUE) > 0) {
+            return $state;
+        }
+
         $target = $this->target($state)->key;
         $progress = $this->corpus->progress($target);
-        $counted = $state->with(total: $progress['total'], done: $progress['done']);
+        $pending = $progress['pending'];
+        $done = $progress['done'];
 
-        if ($progress['pending'] === []) {
+        if ($state->rounds === 0 && $done > 0) {
+            $stale = $this->corpus->staleRecords($target, EmbeddingSwitchCorpus::dispatchBatch());
+            $pending = [...$pending, ...$stale];
+            $done -= count($stale);
+        }
+
+        $counted = $state->with(total: $progress['total'], done: $done);
+
+        if ($pending === []) {
             return $this->afterEmbeddings($counted);
         }
 
-        if ($state->rounds > 0 && Queue::size(GenerateEmbeddingsJob::QUEUE) > 0) {
-            return $counted;
+        $idleRounds = $done > $state->done ? 0 : $state->rounds;
+
+        if ($idleRounds >= self::MAX_EMBEDDING_ROUNDS) {
+            return $this->settleUnembeddable($counted, $pending, $target);
         }
 
-        if ($state->rounds >= self::MAX_EMBEDDING_ROUNDS) {
-            throw new EmbeddingSwitchPhaseFailed(count($progress['pending']) . " record(s) still have no embedding of \"{$target}\" after " . self::MAX_EMBEDDING_ROUNDS . ' rounds: ' . EmbeddingSwitchCorpus::describe($progress['pending']));
+        $this->dispatchEmbeddings($this->corpus->hydrate($pending), $target);
+
+        return $counted->with(rounds: $idleRounds + 1);
+    }
+
+    /**
+     * Rounds ran out with records still missing a row. Records with no embeddable text never get
+     * one, so only the others fail the phase; when none of them is left and the list was the whole
+     * of what was missing, the embeddings are complete.
+     *
+     * @param  list<array{class: class-string<Model>, key: int|string}>  $pending
+     *
+     * @throws EmbeddingSwitchPhaseFailed
+     */
+    private function settleUnembeddable(EmbeddingSwitchState $counted, array $pending, string $target): EmbeddingSwitchState
+    {
+        $missing = $this->corpus->withEmbeddableText($pending);
+
+        if ($missing === [] && count($pending) < EmbeddingSwitchCorpus::dispatchBatch()) {
+            return $this->afterEmbeddings($counted);
         }
 
-        $this->dispatchEmbeddings($progress['pending'], $target);
+        $listed = $missing === [] ? $pending : $missing;
 
-        return $counted->with(rounds: $state->rounds + 1);
+        throw new EmbeddingSwitchPhaseFailed(count($listed) . " record(s) still have no embedding of \"{$target}\" after " . self::MAX_EMBEDDING_ROUNDS . ' rounds without progress: ' . EmbeddingSwitchCorpus::describe($listed));
     }
 
     /**

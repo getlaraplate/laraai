@@ -685,7 +685,7 @@ itself, neither search nor documentation: the `indexes` and `verify` phases hand
    text `test` runs.
 5. **activate**: in one transaction writes `features.embeddings.serving_model` (the target) and records the
    target in `features.embeddings.model`; then sets the state `idle`, which lifts the suspension, forgets the guard's cached dimension
-   checks, deletes the rows of every other model key (and rows with none) and, on pgvector, drops
+   checks, deletes the rows of every other model key (and rows with none), by primary key in chunks of 5000 each in its own short transaction (vector queries filter on the serving model's key, so the old rows are never served while they go; a run cut short leaves unreachable rows that repeating the activation or `ai:embeddings:prune` removes) and, on pgvector, drops
    their indexes. A failed drop is logged with the `ai:embeddings:prune` command that retries it and
    does not fail the activation. This is the first moment the new model serves anything.
 
@@ -727,6 +727,18 @@ the start is not repeated.
   the number of records per index chunk. It is plain config, not a setting. Smaller chunks give
   finer progress and cheaper retries, larger ones fewer jobs. A value below 1 or not a number falls
   back to 250; a value above 2000 is capped at 2000, so a chunk still fits in its 240 s.
+- `ai.features.embeddings.switch_dispatch_batch` (env `AI_EMBEDDINGS_SWITCH_DISPATCH_BATCH`, default
+  2000; below 1 or not a number: 2000) is the most records one round of the `embeddings` phase
+  dispatches. The progress is counted in SQL on `core_model_embeddings` (aggregates by `model_key`,
+  records with at least one row of the target are done) without loading a record; only the ids of
+  the missing ones, in key order, are read, and loaded just to be dispatched. The phase checks the
+  `embeddings` queue before counting, so a waiting pass costs no query on the corpus. Rounds repeat
+  until nothing is missing; the 3-round limit counts consecutive rounds that embedded nothing new.
+  A record whose text is empty never gets a row: when the limit is reached the phase ignores such
+  records, and fails only for the others. A row written before its record was edited counts as done
+  (a hash is not comparable in SQL); the edit itself is embedded with the target by the normal
+  pipeline while the switch runs. A model with its own `shouldBeSearchable()` (Media) is counted
+  in chunks instead.
 - `ai.features.embeddings.index_chunk_stall_seconds` (env `AI_EMBEDDINGS_INDEX_CHUNK_STALL_SECONDS`,
   default 900) is how long a chunked phase waits on a non-empty `embeddings-index` queue with no
   chunk written before it fails. The default is above the 760 s one chunk may take over its 3 tries

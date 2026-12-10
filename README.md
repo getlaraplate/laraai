@@ -118,6 +118,7 @@ AI_TRANSCRIPTION_TIMEOUT=120         # Seconds a transcription request may take
 AI_EMBEDDINGS_INDEX_CHUNK_SIZE=250   # Records per IndexDocumentsChunkJob when a switch writes the search indexes (embeddings-index queue); below 1 or not a number: 250, capped at 2000
 AI_EMBEDDINGS_RAG_CHUNK_SIZE=20     # Documentation files per IndexDocumentsChunkJob when a switch rebuilds the Elasticsearch documentation indexes; below 1 or not a number: 20, capped at 200
 AI_EMBEDDINGS_INDEX_CHUNK_STALL_SECONDS=900  # A chunked switch phase fails, naming the queue, when embeddings-index holds jobs and no chunk was written for this long; below 1 or not a number: 900
+AI_EMBEDDINGS_SWITCH_DISPATCH_BATCH=2000     # Records one round of a switch's embeddings phase dispatches at most (several rounds for a larger corpus); below 1 or not a number: 2000
 AI_EMBEDDINGS_STATE_LOCK_WAIT_SECONDS=10     # Seconds a writer of the switch state waits for its lock before failing (the job is retried); below 1 or not a number: 10
 
 # DeepL Configuration (for automatic translation)

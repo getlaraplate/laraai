@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection as BaseCollection;
 use Illuminate\Support\Facades\Log;
 use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
 use Modules\Core\Models\ModelEmbedding;
@@ -25,6 +26,8 @@ use Throwable;
  */
 final readonly class EmbeddingSwitchActivation
 {
+    private const int DELETE_CHUNK = 5000;
+
     private const string SERVING_MODEL_SETTING = 'features.embeddings.serving_model';
 
     /**
@@ -46,21 +49,44 @@ final readonly class EmbeddingSwitchActivation
 
         app(VectorSearchAvailability::class)->forget();
 
-        $previous = ModelEmbedding::query()
+        $previous = static fn (): Builder => ModelEmbedding::query()
             ->where(static function (Builder $query) use ($target): void {
                 $query->where('model_key', '!=', $target->key)->orWhereNull('model_key');
             });
 
         $previous_keys = array_values(array_filter(
-            (clone $previous)->whereNotNull('model_key')->distinct()->pluck('model_key')->all(),
+            $previous()->whereNotNull('model_key')->distinct()->pluck('model_key')->all(),
             is_string(...),
         ));
 
-        $previous->delete();
+        $this->deleteInChunks($previous());
 
         $this->dropIndexes($previous_keys);
 
         return $idle;
+    }
+
+    /**
+     * Deletes `$previous` by primary key, {@see self::DELETE_CHUNK} rows per statement, each in its
+     * own short transaction on the embeddings' connection, so no statement or lock grows with the
+     * corpus. Search never sees these rows meanwhile: the settings written first name the target as
+     * the serving model, and every vector query filters on the serving model's `model_key`
+     * ({@see \Modules\Core\Search\Engines\DatabaseEngine}). A run cut short leaves unreachable
+     * rows, which repeating the activation or `ai:embeddings:prune` removes.
+     *
+     * @param  Builder<ModelEmbedding>  $previous
+     */
+    private function deleteInChunks(Builder $previous): void
+    {
+        $connection = new ModelEmbedding()->getConnection();
+
+        $previous->toBase()->select('id')->chunkById(self::DELETE_CHUNK, static function (BaseCollection $rows) use ($connection): void {
+            $ids = $rows->pluck('id')->all();
+
+            $connection->transaction(static function () use ($ids): void {
+                ModelEmbedding::query()->whereIn('id', $ids)->delete();
+            });
+        }, 'id');
     }
 
     /**
