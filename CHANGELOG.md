@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0] - 2026-12-10
+
+### 🐛 Bug Fixes
+
+- *(ai)* Bound TranslateModelJob by time so throttled releases do not exhaust it
+- *(ai)* Run the embeddings no-op check on the first attempt only
+- *(ai)* Carry export links in reply metadata and stream, prove lock release paths
+- *(ai)* Count JSON-only legacy siblings in the media analysis refcount
+- *(ai)* Stable message paging and doc for the detail without messages
+- *(ai)* Finish the embedding switch with unembeddable records, bounded stale scan, per-locale verify, capped rounds and a recoverable retired-vector delete
+- *(ai)* Decide translated models by trait, compute a missing round cap and refuse prune --retired during a switch
+- *(ai)* Cache only positive vector availability, size cap uses recorded size, keep existing analysis rows
+- *(ai)* Bound the retired embeddings delete by an id ceiling, type the agent stream closure, document breaking assistant API changes
+
+### ⚡ Performance
+
+- *(ai)* Skip the embeddings limiter for no-op jobs and size retryUntil from the backlog
+- *(ai)* Throttle and lock assistant turns, start the suggestion cooldown first, export by reference
+- *(ai)* Look up media by the content_hash column instead of the JSON path
+- *(ai)* Serve the conversation detail without its messages
+- *(ai)* Count embedding switch progress with SQL aggregates and delete old vectors in chunks
+- *(ai)* Cap media analysis size, batch translations per locale, stream translate-missing, cache vector availability
+
+### 🧪 Testing
+
+- *(ai)* Make the export flow test deterministic and assert the generator failure
+
 ## [3.6.0] - 2026-12-09
 
 ### 🚀 Features
