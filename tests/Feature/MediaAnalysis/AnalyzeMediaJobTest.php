@@ -29,6 +29,7 @@ function persistMedia(string $mime, string $hash): Media
         'disk' => 'public',
         'size' => 10,
         'manipulations' => [],
+        'content_hash' => $hash,
         'custom_properties' => ['content_hash' => $hash],
         'generated_conversions' => [],
         'responsive_images' => [],

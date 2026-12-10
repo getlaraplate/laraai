@@ -258,7 +258,7 @@ final class AnalyzeMediaJob implements ShouldQueue
     {
         $earlier = Media::query()
             ->withoutGlobalScopes()
-            ->where('custom_properties->content_hash', $hash)
+            ->where('content_hash', $hash)
             ->get()
             ->first(static function (Media $candidate): bool {
                 $custom = $candidate->custom_properties;
@@ -288,7 +288,7 @@ final class AnalyzeMediaJob implements ShouldQueue
 
     private function contentHash(Media $media): ?string
     {
-        $hash = $media->custom_properties['content_hash'] ?? null;
+        $hash = $media->content_hash ?? ($media->custom_properties['content_hash'] ?? null);
 
         if (is_string($hash) && $hash !== '') {
             return $hash;
