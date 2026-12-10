@@ -194,7 +194,8 @@ final readonly class EmbeddingSwitchOrchestrator
      *   `ceil(total / batch) * 2 + 3`.
      *
      * A pass with `rounds` at 0 (the first of the phase, or of a resume) starts the round counting
-     * again; the cursors and the counter of unembeddable records stay.
+     * again; the cursors and the counter of unembeddable records stay. A `maxRounds` of 0 (a state
+     * stored before the cap existed) is computed on the next pass.
      *
      * @throws EmbeddingSwitchPhaseFailed
      */
@@ -208,9 +209,12 @@ final readonly class EmbeddingSwitchOrchestrator
         $batch = EmbeddingSwitchCorpus::dispatchBatch();
         $progress = $this->corpus->progress($target);
 
+        $cap = (int) ceil($progress['total'] / $batch) * 2 + 3;
+
+        // A state stored before the cap existed loads it as 0: it is computed now, not taken as a cap.
         $state = $state->rounds === 0
-            ? $state->with(idleRounds: 0, dispatched: [], dispatchedRows: 0, maxRounds: (int) ceil($progress['total'] / $batch) * 2 + 3)
-            : $state->with(idleRounds: $this->idleRounds($state, $target));
+            ? $state->with(idleRounds: 0, dispatched: [], dispatchedRows: 0, maxRounds: $cap)
+            : $state->with(idleRounds: $this->idleRounds($state, $target), maxRounds: $state->maxRounds === 0 ? $cap : $state->maxRounds);
 
         [$stale, $staleCursor, $staleScanDone] = $this->scanStale($state, $target, $batch, $progress['done']);
         $walk = $this->walkMissing($state, $target, $batch);

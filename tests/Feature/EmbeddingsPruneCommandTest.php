@@ -74,6 +74,16 @@ it('deletes with --retired every row that is not of the serving model, rows with
         ->and(ModelEmbedding::query()->whereNull('model_key')->count())->toBe(0);
 });
 
+it('refuses --retired while a switch is failed or running, pointing to --resume', function (string $status): void {
+    app(EmbeddingSwitchStore::class)->put(new EmbeddingSwitchState($status, 'verify', PRUNE_OTHER, PRUNE_ACTIVE, error: $status === 'failed' ? 'boom' : null));
+
+    $this->artisan('ai:embeddings:prune', ['--retired' => true])
+        ->expectsOutputToContain('--resume')
+        ->assertFailed();
+
+    expect(prune_counts())->toHaveCount(3);
+})->with(['failed', 'running']);
+
 it('refuses --retired together with --model-key', function (): void {
     $this->artisan('ai:embeddings:prune', ['--retired' => true, '--model-key' => PRUNE_ORPHAN])
         ->assertFailed();

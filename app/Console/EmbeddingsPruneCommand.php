@@ -18,7 +18,8 @@ use Override;
  * that is not of the serving model, rows with no key included, which is what the activation of a
  * switch hands to `DeleteRetiredEmbeddingsJob` and what recovers a delete cut short. On pgvector the
  * index of every deleted key is dropped. It refuses the active model and any key while a switch is
- * running.
+ * running; `--retired` also refuses while a switch is failed, since its target's rows are not of the
+ * serving model yet.
  */
 final class EmbeddingsPruneCommand extends Command
 {
@@ -57,6 +58,12 @@ final class EmbeddingsPruneCommand extends Command
         }
 
         $state = $store->get();
+
+        if ($allRetired && $state->status !== 'idle') {
+            $this->error("An embedding model switch is {$state->status} (phase {$state->phase}, target {$state->target}): its target's rows are not served yet, so --retired would delete them. Finish it with ai:embeddings:switch --resume, or give it up with --abandon, then prune. Nothing was deleted.");
+
+            return self::FAILURE;
+        }
 
         if ($state->status === 'running') {
             $this->error("An embedding model switch is running (phase {$state->phase}, target {$state->target}): prune once it ends. Nothing was deleted.");

@@ -16,7 +16,6 @@ use Laravel\Scout\Searchable;
 use Modules\AI\Contracts\IEmbeddableModels;
 use Modules\AI\Services\ModelEmbeddingSynchronizer;
 use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Contracts\ITranslatableModel;
 use Modules\Core\Helpers\LocaleContext;
 use Modules\Core\Models\Concerns\HasTranslations;
 use Modules\Core\Models\ModelEmbedding;
@@ -485,7 +484,10 @@ final readonly class EmbeddingSwitchCorpus
     /**
      * Up to {@see self::CHUNK} keys after `$from`, in key order, of the records of `$class` missing a
      * row of `$modelKey` for a locale, decided in SQL with correlated subqueries: no row at all, or
-     * for a translated model fewer locales with a row than translation rows. A record found here may
+     * for a translated model fewer locales with a row than translation rows. A model is translated
+     * when it uses `HasTranslations`, the test {@see self::expectedRows()}, {@see self::withRows()}
+     * and `prepareDataToEmbedByLocale()` apply: a model with the contract but not the trait embeds
+     * one text with no locale. A record found here may
      * still have nothing to embed, or no text in the locale without a row: the caller loads it to tell.
      *
      * @param  class-string<Model&ISearchableModel>  $class
@@ -500,7 +502,8 @@ final readonly class EmbeddingSwitchCorpus
             ->orderBy($key)
             ->limit(self::CHUNK);
 
-        if ($instance instanceof ITranslatableModel) {
+        if (class_uses_trait($instance, HasTranslations::class)) {
+            /** @phpstan-ignore method.notFound (HasTranslations declares it) */
             $translations = $instance->translations();
             $embeddings = new ModelEmbedding();
             $locales = ModelEmbedding::query()->toBase()

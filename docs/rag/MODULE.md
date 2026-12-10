@@ -618,7 +618,7 @@ even once approved: run `ai:embeddings:switch <profile>` afterwards.
 | `ai:embeddings:switch --abandon` | gives the switch up (below) |
 | `ai:embeddings:status` | prints the active model, status (flagged as interrupted after 30 minutes without progress), last progress, phase, target, previous, `done/total records`, start time and error |
 | `ai:embeddings:prune --model-key=<key>` | deletes the rows of one model key, in chunks, and on pgvector its index; refuses the active key and any key while a switch runs. Manual cleanup for rows nobody uses |
-| `ai:embeddings:prune --retired` | deletes, in chunks, every row that is not of the serving model, rows with no model key included, and on pgvector the index of each deleted key; refuses while a switch runs. The recovery of a delete after an activation that did not finish (below) |
+| `ai:embeddings:prune --retired` | deletes, in chunks, every row that is not of the serving model, rows with no model key included, and on pgvector the index of each deleted key; refuses while a switch is running or failed (its target's rows are not served yet: finish it with `--resume` or `--abandon` first). The recovery of a delete after an activation that did not finish (below) |
 | `ai:embeddings:repair [--stale]` | backfills missing embeddings; `--stale` targets records that have embeddings but **no** row of the active key (rows of other models are kept until an activation removes them) |
 
 `--report-failure` is internal: the settings confirmation passes it so that a refusal is stored as a
@@ -707,7 +707,7 @@ itself, neither search nor documentation: the `indexes` and `verify` phases hand
 (the activation logs a warning) or spent its retries, the rows it did not delete stay: they are never
 served, only stored. `php artisan ai:embeddings:prune --retired` deletes every row that is not of the
 serving model, rows with no key included, with the same chunked delete, and drops their pgvector
-indexes; it refuses while a switch runs. It can be run at any time and repeated.
+indexes; it refuses while a switch is running or failed. It can be run at any time and repeated.
 
 **Failure.** A check that does not hold stores `failed` with the phase and the error. Any other error
 is retried by the job (3 tries, backoff 10 and 30 s) and recorded when they are spent, including a
@@ -776,13 +776,17 @@ the start is not repeated.
   (`ModelEmbeddingSynchronizer`, `ensureOnce()`) only ever run `CREATE INDEX [CONCURRENTLY] IF NOT
   EXISTS`, concurrently outside a transaction, and only when the catalog holds no index of that name
   in the current schema (`to_regclass()`): an index found there, valid or not, counts as present,
-  so parallel workers never drop each other's build. They take the session advisory lock of the
-  index name without waiting, and skip the build when another session holds it. Only the switch job,
+  so parallel workers never drop each other's build. They take the advisory lock of the index name
+  without waiting (the session's outside a transaction, released after the build; the
+  transaction's, `pg_try_advisory_xact_lock`, inside one, released by the commit or rollback), and
+  skip the build when another session holds it. Only the switch job,
   in the `indexes` phase (`ensure()`), repairs an index left INVALID by a failed concurrent build:
   under the same advisory lock, taken with a wait, it runs `DROP INDEX CONCURRENTLY IF EXISTS` then
   `CREATE INDEX CONCURRENTLY`, outside any transaction, so the writers of `core_model_embeddings` are
   never blocked. Index drops (the delete job, `ai:embeddings:prune`) use `DROP INDEX CONCURRENTLY`
-  outside a transaction.
+  outside a transaction. Session advisory locks and `CREATE INDEX CONCURRENTLY` need a direct
+  connection to PostgreSQL or a pooler in session mode (PgBouncer `pool_mode = session`), not one in
+  transaction mode, which hands each statement to whatever server connection is free.
 - `ai.features.embeddings.index_chunk_stall_seconds` (env `AI_EMBEDDINGS_INDEX_CHUNK_STALL_SECONDS`,
   default 900) is how long a chunked phase waits on a non-empty `embeddings-index` queue with no
   chunk written before it fails. The default is above the 760 s one chunk may take over its 3 tries

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Event;
 use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
 use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
 use Modules\AI\Contracts\IEmbeddingService;
 use Modules\AI\Database\Seeders\AIDatabaseSeeder;
 use Modules\AI\Jobs\GenerateEmbeddingsJob;
@@ -66,4 +67,23 @@ it('fails the phase past its round cap while the corpus keeps growing with recor
         ->and($state->phase)->toBe('embeddings')
         ->and($state->error)->toContain('5 rounds')
         ->and($state->error)->toContain('#' . $this->records[1]->getKey());
+});
+
+it('computes the round cap of a state stored before it existed instead of failing on it', function (): void {
+    app(EmbeddingSwitchStore::class)->put(EmbeddingSwitchState::fromJson(json_encode([
+        'status' => 'running',
+        'phase' => 'embeddings',
+        'target' => Harness::TARGET,
+        'previous' => Harness::ACTIVE,
+        'total' => 3,
+        'done' => 0,
+        'rounds' => 2,
+        'startedAt' => now()->toIso8601String(),
+    ], JSON_THROW_ON_ERROR)));
+
+    $state = app(EmbeddingSwitchOrchestrator::class)->advance();
+
+    expect($state->status)->toBe('running')
+        ->and($state->maxRounds)->toBe(5)
+        ->and($state->rounds)->toBe(3);
 });

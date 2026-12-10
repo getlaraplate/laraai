@@ -11,6 +11,7 @@ use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchPhaseFailed;
 use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchVerifier;
 use Modules\AI\Ai\Embeddings\Switching\SearchIndexInspector;
 use Modules\AI\Contracts\IEmbeddableModels;
+use Modules\AI\Tests\Stubs\ContractTranslatableEmbeddableTestModel;
 use Modules\AI\Tests\Stubs\TranslatedEmbeddableTestModel;
 use Modules\AI\Tests\Stubs\TranslatedEmbeddableTestModelTranslation;
 use Modules\Core\Models\ModelEmbedding;
@@ -90,4 +91,18 @@ it('verifies a translated corpus whose records have a row of the target for ever
     $target = app(EmbeddingModelRegistry::class)->get(PER_LOCALE_TARGET);
 
     expect(fn () => per_locale_verifier()->verify($target))->not->toThrow(EmbeddingSwitchPhaseFailed::class);
+});
+
+it('decides a model is translated the way the embedding does, by the HasTranslations trait', function (): void {
+    Schema::create('embeddable_test_models', static function ($table): void {
+        $table->id();
+        $table->string('title')->nullable();
+    });
+    $record = new ContractTranslatableEmbeddableTestModel(['title' => 'Alone']);
+    $record->saveQuietly();
+    $corpus = new EmbeddingSwitchCorpus(Mockery::mock(IEmbeddableModels::class));
+
+    $missing = $corpus->missing(PER_LOCALE_TARGET, 10, null, ContractTranslatableEmbeddableTestModel::class);
+
+    expect($missing['pending'])->toBe([['class' => ContractTranslatableEmbeddableTestModel::class, 'key' => $record->getKey()]]);
 });
