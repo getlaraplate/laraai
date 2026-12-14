@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.1] - 2026-12-14
+
+### 🧪 Testing
+
+- *(ai)* Drop the media content_hash backfill test
+
 ## [4.0.0] - 2026-12-10
 
 ### 🐛 Bug Fixes
