@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use Modules\AI\Services\FeatureModuleGate;
 use Modules\AI\Tests\Unit\SearchableModelStub;
+use Modules\Core\Contracts\IModuleNamespaceResolver;
 use Modules\Core\Models\Setting;
+use Modules\Core\Tests\Stubs\FakeModuleNamespaceResolver;
 
 it('allows any module when the allowlist is empty', function (): void {
     Config::set('ai.features.embeddings.modules', []);
@@ -47,4 +50,24 @@ it('reads the allowlist per feature independently', function (): void {
 
     expect(FeatureModuleGate::allows('embeddings', new SearchableModelStub))->toBeTrue()
         ->and(FeatureModuleGate::allows('translation', new SearchableModelStub))->toBeFalse();
+});
+
+it('asks the namespace resolver which module owns a model', function (): void {
+    // The stub's namespace is declared as the root of a module called Blog: only the resolver can know that.
+    $real = app(IModuleNamespaceResolver::class);
+    $root = Str::beforeLast(SearchableModelStub::class, '\\');
+    app()->instance(IModuleNamespaceResolver::class, new FakeModuleNamespaceResolver(['Blog' => $root], [], $real));
+
+    try {
+        Config::set('ai.features.embeddings.modules', ['blog']);
+        $allowed_as_blog = FeatureModuleGate::allows('embeddings', new SearchableModelStub);
+
+        Config::set('ai.features.embeddings.modules', ['ai']);
+        $allowed_as_ai = FeatureModuleGate::allows('embeddings', new SearchableModelStub);
+    } finally {
+        app()->instance(IModuleNamespaceResolver::class, $real);
+    }
+
+    expect($allowed_as_blog)->toBeTrue()
+        ->and($allowed_as_ai)->toBeFalse();
 });
