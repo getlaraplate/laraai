@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis;
+namespace Laraplate\AI\Ai\MediaAnalysis;
 
 use InvalidArgumentException;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Enums\AiModelFeature;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Enums\AiModelFeature;
 
 /**
  * Resolves the media-analysis profile of a capability from its model setting

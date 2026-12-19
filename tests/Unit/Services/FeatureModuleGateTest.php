@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Str;
-use Modules\AI\Services\FeatureModuleGate;
-use Modules\AI\Tests\Unit\SearchableModelStub;
-use Modules\Core\Contracts\IModuleNamespaceResolver;
-use Modules\Core\Models\Setting;
-use Modules\Core\Tests\Stubs\FakeModuleNamespaceResolver;
+use Laraplate\AI\Services\FeatureModuleGate;
+use Laraplate\AI\Tests\Unit\SearchableModelStub;
+use Laraplate\Core\Contracts\IModuleNamespaceResolver;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Tests\Stubs\FakeModuleNamespaceResolver;
 
 it('allows any module when the allowlist is empty', function (): void {
     Config::set('ai.features.embeddings.modules', []);
@@ -26,9 +26,9 @@ it('allows any module when the allowlist key is missing', function (): void {
 it('restricts to the listed modules', function (): void {
     Config::set('ai.features.embeddings.modules', ['ai']);
 
-    // SearchableModelStub is Modules\AI\Tests\Unit\... → module "AI".
+    // SearchableModelStub is Laraplate\AI\Tests\Unit\... → module "AI".
     expect(FeatureModuleGate::allows('embeddings', new SearchableModelStub))->toBeTrue()
-        // Setting is Modules\Core\... → module "Core", not listed.
+        // Setting is Laraplate\Core\... → module "Core", not listed.
         ->and(FeatureModuleGate::allows('embeddings', new Setting))->toBeFalse();
 });
 

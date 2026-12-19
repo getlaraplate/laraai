@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\ModelCapability;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\ModelCapability;
 
 it('splits a choice on the first colon only', function (): void {
     $choice = AiModelChoice::parse('ollama:llama3.2:3b');

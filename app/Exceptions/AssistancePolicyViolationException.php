@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Exceptions;
+namespace Laraplate\AI\Exceptions;
 
 use RuntimeException;
 

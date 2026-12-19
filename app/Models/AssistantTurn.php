@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Models;
+namespace Laraplate\AI\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -10,12 +10,12 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Modules\AI\Ai\Runs\AgentRunStorage;
-use Modules\AI\Enums\AITables;
-use Modules\AI\Enums\AssistantTurnStatus;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
+use Laraplate\AI\Ai\Runs\AgentRunStorage;
+use Laraplate\AI\Enums\AITables;
+use Laraplate\AI\Enums\AssistantTurnStatus;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
 use Override;
 
 /**

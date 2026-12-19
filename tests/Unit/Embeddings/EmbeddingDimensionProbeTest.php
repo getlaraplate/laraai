@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
-use Modules\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
-use Modules\AI\Tests\Stubs\ScriptedHttpClient;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionProbe;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
+use Laraplate\AI\Tests\Stubs\ScriptedHttpClient;
 use NeuronAI\HttpClient\HttpRequest;
 use NeuronAI\HttpClient\HttpResponse;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;

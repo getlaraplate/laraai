@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\Core\Models\User;
 
 uses(RefreshDatabase::class);
 

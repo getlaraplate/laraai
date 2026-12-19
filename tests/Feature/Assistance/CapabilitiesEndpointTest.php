@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
-use Modules\Core\Models\User;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
+use Laraplate\Core\Models\User;
 
 uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
 
@@ -206,11 +206,11 @@ it('answers the same whatever the query string says', function (): void {
 });
 
 it('tells the signed-in user what the assistant may do for them, and what then goes to a vote', function (): void {
-    Modules\Core\Tests\Support\HttpContext::pretendHttpRequest();
+    Laraplate\Core\Tests\Support\HttpContext::pretendHttpRequest();
 
     foreach (['select', 'update'] as $ability) {
-        $name = Modules\Core\Support\PermissionName::forModel(Modules\Core\Models\DynamicEntity::resolve('setting', module: 'core'), $ability);
-        Modules\Core\Models\Permission::findOrCreate($name, 'web');
+        $name = Laraplate\Core\Support\PermissionName::forModel(Laraplate\Core\Models\DynamicEntity::resolve('setting', module: 'core'), $ability);
+        Laraplate\Core\Models\Permission::findOrCreate($name, 'web');
         $this->user->givePermissionTo($name);
     }
 

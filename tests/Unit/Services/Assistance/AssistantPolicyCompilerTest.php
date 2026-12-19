@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
 
 it('compiles only approved server-owned policy identifiers', function (): void {
     $catalog = AssistantPolicyCatalog::defaults();

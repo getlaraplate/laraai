@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Models;
+namespace Laraplate\AI\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Enums\AITables;
+use Laraplate\AI\Enums\AITables;
 use Override;
 
 /**

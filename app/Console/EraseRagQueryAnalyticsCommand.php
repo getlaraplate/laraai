@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
-use Modules\AI\Services\Documentation\Analytics\RagQueryRetention;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryRetention;
 use Override;
 use Throwable;
 
@@ -19,7 +19,7 @@ final class EraseRagQueryAnalyticsCommand extends Command
     protected $signature = 'ai:erase-rag-queries {user : The id of the user whose logged questions are deleted}';
 
     #[Override]
-    protected $description = 'Delete every logged documentation question of a user <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Delete every logged documentation question of a user <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(RagQueryRetention $retention): int
     {

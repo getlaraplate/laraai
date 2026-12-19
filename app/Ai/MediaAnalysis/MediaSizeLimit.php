@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis;
+namespace Laraplate\AI\Ai\MediaAnalysis;
 
 use function ai_config_int;
 

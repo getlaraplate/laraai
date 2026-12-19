@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantRunner;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantRunner;
 
 uses(RefreshDatabase::class);
 

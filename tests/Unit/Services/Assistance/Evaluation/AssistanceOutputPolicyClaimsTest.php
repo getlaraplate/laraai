@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
 
 it('recognizes an answer that says a change was made', function (string $text): void {
     expect(AssistanceOutputPolicy::claimsChange($text))->toBeTrue();

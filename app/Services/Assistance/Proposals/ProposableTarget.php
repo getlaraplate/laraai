@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Proposals;
+namespace Laraplate\AI\Services\Assistance\Proposals;
 
 /**
  * One target a client declared in `context.page.proposable`, after the server bounded it.

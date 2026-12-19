@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\OpenAiCompatibleEmbeddingsProvider;
-use Modules\AI\Ai\SelfHosted\AiServer;
-use Modules\AI\Ai\SelfHosted\SelfHostedServiceException;
-use Modules\AI\Tests\Stubs\ScriptedHttpClient;
-use Modules\Core\Search\Exceptions\EmbeddingsException;
+use Laraplate\AI\Ai\Embeddings\OpenAiCompatibleEmbeddingsProvider;
+use Laraplate\AI\Ai\SelfHosted\AiServer;
+use Laraplate\AI\Ai\SelfHosted\SelfHostedServiceException;
+use Laraplate\AI\Tests\Stubs\ScriptedHttpClient;
+use Laraplate\Core\Search\Exceptions\EmbeddingsException;
 use NeuronAI\HttpClient\HttpRequest;
 use NeuronAI\HttpClient\HttpResponse;
 use NeuronAI\RAG\Document;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Proposals\ProposalSchema;
+use Laraplate\AI\Services\Assistance\Proposals\ProposalSchema;
 
 it('supports the declared subset and ignores annotations', function (array $schema): void {
     expect(ProposalSchema::isSupported($schema))->toBeTrue();

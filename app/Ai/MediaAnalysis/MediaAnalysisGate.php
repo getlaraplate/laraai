@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis;
+namespace Laraplate\AI\Ai\MediaAnalysis;
 
 use function ai_config_bool;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Services\FeatureModuleGate;
+use Laraplate\AI\Services\FeatureModuleGate;
 
 /**
  * The runtime master switch for the whole media LLM analysis subsystem (M18), plus the

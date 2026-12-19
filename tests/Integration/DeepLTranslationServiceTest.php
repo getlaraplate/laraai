@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Services\Translation\DeepLTranslationService;
+use Laraplate\AI\Services\Translation\DeepLTranslationService;
 
 beforeEach(function (): void {
     config()->set('core.deepl_api_key', 'test-key');

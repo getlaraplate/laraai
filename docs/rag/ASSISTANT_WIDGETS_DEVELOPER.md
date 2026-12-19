@@ -337,7 +337,7 @@ Paths are under `Modules/AI/app/`.
 | `Services/Assistance/InAppAssistanceService` | Builds the tool for the turn, tells the collector which types the run can use (a graph declared and allowed, with the `GraphToolGatewayInterface` of the container; the `summarize` gate for figures and charts), and writes `metadata.objects`. |
 | `Services/Assistance/Stream/AgentEvent::object()`, `Services/AssistAgentService` | The stream event. |
 | `Services/Assistance/AssistantCapabilities` | `WIDGETS_CAPABILITY`, `GRAPH_CAPABILITY`, `widgets()`, `summaries()`, `objects()`, `limits` in `toArray()`. |
-| `Modules\Core\Graph\Contracts\GraphToolGatewayInterface` (Core) | The gateway a graph expands through, shared with the graph tools. |
+| `Laraplate\Core\Graph\Contracts\GraphToolGatewayInterface` (Core) | The gateway a graph expands through, shared with the graph tools. |
 | `Services/Assistance/Policies/AssistantPolicyCatalog` | The capability and its instruction to the model. |
 
 ## Testing

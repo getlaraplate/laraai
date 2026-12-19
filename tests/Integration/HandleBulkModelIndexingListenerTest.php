@@ -5,11 +5,11 @@ declare(strict_types=1);
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
-use Modules\AI\Listeners\HandleBulkModelIndexingListener;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\AI\Tests\Unit\SearchableModelStub;
-use Modules\Core\Events\ModelsRequireIndexing;
+use Laraplate\AI\Listeners\HandleBulkModelIndexingListener;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\AI\Tests\Unit\SearchableModelStub;
+use Laraplate\Core\Events\ModelsRequireIndexing;
 
 beforeEach(function (): void {
     Config::set('ai.features.embeddings.enabled', true);

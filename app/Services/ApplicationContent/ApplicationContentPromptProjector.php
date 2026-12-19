@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent;
+namespace Laraplate\AI\Services\ApplicationContent;
 
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
 
 final readonly class ApplicationContentPromptProjector
 {

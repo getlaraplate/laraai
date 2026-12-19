@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\SelfHosted\AiServer;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\AI\Ai\SelfHosted\RerankDialect;
-use Modules\AI\Ai\SelfHosted\SelfHostedServiceException;
-use Modules\AI\Ai\SelfHosted\ServiceRequestId;
-use Modules\Core\Search\Contracts\IRerankerWithModel;
-use Modules\Core\Search\DTOs\RerankResult;
+use Laraplate\AI\Ai\SelfHosted\AiServer;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Ai\SelfHosted\RerankDialect;
+use Laraplate\AI\Ai\SelfHosted\SelfHostedServiceException;
+use Laraplate\AI\Ai\SelfHosted\ServiceRequestId;
+use Laraplate\Core\Search\Contracts\IRerankerWithModel;
+use Laraplate\Core\Search\DTOs\RerankResult;
 use RuntimeException;
 use Throwable;
 

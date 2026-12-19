@@ -6,17 +6,17 @@ use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchActivation;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Jobs\DeleteRetiredEmbeddingsJob;
-use Modules\AI\Jobs\SwitchEmbeddingModelJob;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
-use Modules\AI\Tests\Stubs\RecordingProfileVectorIndex;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchActivation;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Jobs\DeleteRetiredEmbeddingsJob;
+use Laraplate\AI\Jobs\SwitchEmbeddingModelJob;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
+use Laraplate\AI\Tests\Stubs\RecordingProfileVectorIndex;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IProfileVectorIndex;
 
 beforeEach(function (): void {
     Event::fake([ModelPreProcessingCompleted::class]);

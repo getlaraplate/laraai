@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Database\Eloquent\Model;
@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Jobs\IndexDocumentsChunkJob;
-use Modules\Core\Search\Support\VectorProfileContext;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Jobs\IndexDocumentsChunkJob;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 use Throwable;
 
 /**

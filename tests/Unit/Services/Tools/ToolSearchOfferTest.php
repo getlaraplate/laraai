@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Services\Tools\CallbackTool;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\AI\Services\Tools\ToolSearchOffer;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Services\Tools\CallbackTool;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\AI\Services\Tools\ToolSearchOffer;
 use NeuronAI\Tools\Tool;
 
 /**

@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Controllers;
+namespace Laraplate\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Contracts\IChatService;
-use Modules\AI\Http\Requests\InsertConversationRequest;
-use Modules\AI\Http\Requests\ListConversationsRequest;
-use Modules\AI\Http\Requests\ListMessagesRequest;
-use Modules\AI\Http\Requests\SendMessageRequest;
-use Modules\AI\Http\Requests\UpdateConversationMemoryRequest;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\AssistantTurnLock;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\MemoryService;
-use Modules\Core\Helpers\ResponseBuilder;
-use Modules\Core\Models\User;
+use Laraplate\AI\Contracts\IChatService;
+use Laraplate\AI\Http\Requests\InsertConversationRequest;
+use Laraplate\AI\Http\Requests\ListConversationsRequest;
+use Laraplate\AI\Http\Requests\ListMessagesRequest;
+use Laraplate\AI\Http\Requests\SendMessageRequest;
+use Laraplate\AI\Http\Requests\UpdateConversationMemoryRequest;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\AssistantTurnLock;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\MemoryService;
+use Laraplate\Core\Helpers\ResponseBuilder;
+use Laraplate\Core\Models\User;
 
 final class ChatController extends Controller
 {

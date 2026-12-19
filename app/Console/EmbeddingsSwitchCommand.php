@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Bus\Dispatcher;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingServerIdentity;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Jobs\SwitchEmbeddingModelJob;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionProbe;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingServerIdentity;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Jobs\SwitchEmbeddingModelJob;
+use Laraplate\Core\Models\Setting;
 use Override;
 use Throwable;
 
@@ -54,7 +54,7 @@ final class EmbeddingsSwitchCommand extends Command
                             {--report-failure : Internal (the settings confirmation): record a refused start as a failed switch, so the settings page shows why}';
 
     #[Override]
-    protected $description = 'Start switching the embedding model to another profile: preflight, then re-embed and reindex in the background while vector search is off <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Start switching the embedding model to another profile: preflight, then re-embed and reindex in the background while vector search is off <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(
         EmbeddingModelRegistry $registry,

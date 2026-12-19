@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationService;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantRunner;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationService;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantRunner;
 
 uses(RefreshDatabase::class);
 

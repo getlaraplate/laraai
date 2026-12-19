@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Closure;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
-use Modules\AI\Services\Assistance\Evaluation\Live\LiveAssistantEvaluator;
-use Modules\AI\Services\Assistance\Evaluation\Live\LiveAssistantRun;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
+use Laraplate\AI\Services\Assistance\Evaluation\Live\LiveAssistantEvaluator;
+use Laraplate\AI\Services\Assistance\Evaluation\Live\LiveAssistantRun;
 use NeuronAI\Chat\Messages\ToolCallMessage;
 use NeuronAI\Evaluation\AssertionFailure;
 use NeuronAI\Evaluation\Conversation\Trajectory;

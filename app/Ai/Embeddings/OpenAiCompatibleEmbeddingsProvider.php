@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
 use JsonException;
-use Modules\AI\Ai\SelfHosted\AiServer;
-use Modules\AI\Ai\SelfHosted\SelfHostedServiceException;
-use Modules\AI\Ai\SelfHosted\ServiceRequestId;
-use Modules\Core\Search\AdaptiveBatchController;
-use Modules\Core\Search\Exceptions\EmbeddingsException;
+use Laraplate\AI\Ai\SelfHosted\AiServer;
+use Laraplate\AI\Ai\SelfHosted\SelfHostedServiceException;
+use Laraplate\AI\Ai\SelfHosted\ServiceRequestId;
+use Laraplate\Core\Search\AdaptiveBatchController;
+use Laraplate\Core\Search\Exceptions\EmbeddingsException;
 use NeuronAI\Exceptions\HttpException;
 use NeuronAI\HttpClient\Curl\CurlHttpClient;
 use NeuronAI\HttpClient\HttpClientInterface;

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Documentation;
+namespace Laraplate\AI\Tests\Stubs\Documentation;
 
 use BadMethodCallException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Contracts\IEmbeddingService;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 
 final class StubDocumentationEmbeddingService implements IEmbeddingService

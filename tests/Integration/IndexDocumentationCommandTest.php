@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Console\IndexDocumentationCommand;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Console\IndexDocumentationCommand;
+use Laraplate\AI\Services\DocumentationService;
 use Symfony\Component\Console\Tester\CommandTester;
 
 beforeEach(function (): void {

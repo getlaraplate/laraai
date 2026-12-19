@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Search;
+namespace Laraplate\AI\Services\Documentation\Search;
 
-use Modules\AI\Services\Documentation\HeadingBreadcrumb;
+use Laraplate\AI\Services\Documentation\HeadingBreadcrumb;
 use NeuronAI\RAG\Document;
 
 /**

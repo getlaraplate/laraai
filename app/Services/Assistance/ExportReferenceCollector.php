@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 /**
  * The CRUD exports one assistant turn stored, by reference. The reply keeps them in its metadata (`exports`),

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Filament;
+namespace Laraplate\AI\Filament;
 
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
@@ -10,11 +10,11 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisGate;
-use Modules\AI\Jobs\AnalyzeMediaJob;
-use Modules\AI\Models\MediaAnalysis;
-use Modules\Core\Filament\Contracts\IResourceSchemaContributor;
-use Modules\Core\Models\Media;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisGate;
+use Laraplate\AI\Jobs\AnalyzeMediaJob;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\Core\Filament\Contracts\IResourceSchemaContributor;
+use Laraplate\Core\Models\Media;
 
 /**
  * Contributes the AI analysis surface to a media's Filament view (M22), through

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
 /**
  * The tokens of one answered question per {@see AiRole}: only the roles whose provider reported a

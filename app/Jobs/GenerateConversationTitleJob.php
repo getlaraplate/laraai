@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\ConversationTitleService;
-use Modules\Core\Helpers\LocaleContext;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\ConversationTitleService;
+use Laraplate\Core\Helpers\LocaleContext;
 
 /**
  * Gives a conversation its title after the first answer that is not a refusal. It carries the id of

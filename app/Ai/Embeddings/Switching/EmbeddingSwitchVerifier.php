@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Search\Contracts\IReportsVectorDimensions;
-use Modules\Core\Search\Contracts\ITextEmbedder;
-use Modules\Core\Search\Support\VectorProfileContext;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Search\Contracts\IReportsVectorDimensions;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 use Throwable;
 
 /**

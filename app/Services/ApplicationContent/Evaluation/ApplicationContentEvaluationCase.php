@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation;
 
 use InvalidArgumentException;
-use Modules\AI\Services\Evaluation\EvaluationCaseRules;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\AI\Services\Evaluation\EvaluationCaseRules;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
 
 final readonly class ApplicationContentEvaluationCase
 {

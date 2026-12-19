@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Modules\Core\Contracts\ITranslatableModel;
+use Laraplate\Core\Contracts\ITranslatableModel;
 use Override;
 
 /**

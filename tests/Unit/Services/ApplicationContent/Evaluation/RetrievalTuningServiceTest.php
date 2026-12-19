@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
-use Modules\AI\Services\ApplicationContent\Evaluation\RetrievalTuningSafeguards;
-use Modules\AI\Services\ApplicationContent\Evaluation\RetrievalTuningService;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RetrievalTuningSafeguards;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RetrievalTuningService;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 function retrievalTuningCase(string $id, string $query): ApplicationContentEvaluationCase
 {

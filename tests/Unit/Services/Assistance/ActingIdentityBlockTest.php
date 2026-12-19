@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Writes\ActingIdentityBlock;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\Core\Models\User;
+use Laraplate\AI\Services\Assistance\Writes\ActingIdentityBlock;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\Core\Models\User;
 
 function identityTool(string $name, ?string $entity, ?string $operation): ToolDefinition
 {

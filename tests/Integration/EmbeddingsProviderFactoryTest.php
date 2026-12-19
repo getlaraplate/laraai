@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
-use Modules\AI\Ai\Embeddings\OpenAiCompatibleEmbeddingsProvider;
-use Modules\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Embeddings\OpenAiCompatibleEmbeddingsProvider;
+use Laraplate\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 use NeuronAI\RAG\Embeddings\MistralEmbeddingsProvider;
 use NeuronAI\RAG\Embeddings\OllamaEmbeddingsProvider;
@@ -104,14 +104,14 @@ it('refuses an OpenAI-compatible provider that is not the active profile and has
     config()->set('ai.features.embeddings.models.voyageai:voyage-3-lite', ['dimensions' => 512]);
 
     EmbeddingsProviderFactory::make('openai_compatible');
-})->throws(Modules\Core\Exceptions\ConfigurationException::class, 'no model');
+})->throws(Laraplate\Core\Exceptions\ConfigurationException::class, 'no model');
 
 it('throws when no embeddings server is configured for the profile', function (): void {
     config()->set('ai.servers.embeddings.url', '');
     config()->set('ai.features.embeddings.serving_model', 'openai_compatible:intfloat/multilingual-e5-small');
 
     EmbeddingsProviderFactory::make();
-})->throws(Modules\Core\Exceptions\ConfigurationException::class, 'embeddings server');
+})->throws(Laraplate\Core\Exceptions\ConfigurationException::class, 'embeddings server');
 
 it('keeps the 60-second request timeout of Neuron 3 on the embeddings providers that call an API', function (string $name, array $config): void {
     foreach ($config as $key => $value) {
@@ -146,7 +146,7 @@ it('throws when the Ollama URL is missing for embeddings', function (): void {
     config()->set('ai.providers.ollama.api_url', null);
 
     EmbeddingsProviderFactory::make('ollama');
-})->throws(Modules\Core\Exceptions\ConfigurationException::class, 'Ollama API URL is not configured');
+})->throws(Laraplate\Core\Exceptions\ConfigurationException::class, 'Ollama API URL is not configured');
 
 it('sends the model of the profile in force, not the provider\'s configured model', function (string $profileKey, string $configuredModelKey): void {
     config()->set('ai.providers.openai.api_key', 'test-key');

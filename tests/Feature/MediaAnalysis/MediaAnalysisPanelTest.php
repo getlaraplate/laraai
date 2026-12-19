@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Bus;
+use Laraplate\AI\Enums\MediaAnalysisStatus;
+use Laraplate\AI\Jobs\AnalyzeMediaJob;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\Core\Filament\Resources\Media\Pages\ViewMedia;
+use Laraplate\Core\Models\Media;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
 use Livewire\Livewire;
-use Modules\AI\Enums\MediaAnalysisStatus;
-use Modules\AI\Jobs\AnalyzeMediaJob;
-use Modules\AI\Models\MediaAnalysis;
-use Modules\Core\Filament\Resources\Media\Pages\ViewMedia;
-use Modules\Core\Models\Media;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
 
 function aiPanelUser(): User
 {

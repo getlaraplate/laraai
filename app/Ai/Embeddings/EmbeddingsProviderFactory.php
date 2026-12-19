@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
 use function ai_config_string;
 
 use InvalidArgumentException;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\Core\Exceptions\ConfigurationException;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\Core\Exceptions\ConfigurationException;
 use NeuronAI\HttpClient\Curl\CurlHttpClient;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 use NeuronAI\RAG\Embeddings\MistralEmbeddingsProvider;

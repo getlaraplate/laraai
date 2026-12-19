@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Data\Search\SearchPlanData;
-use Modules\Core\Search\Contracts\ISearchPlanner;
-use Modules\Core\Search\Contracts\IVectorProfileProvider;
-use Modules\Core\Search\Support\SearchDegradations;
+use Laraplate\AI\Data\Search\SearchPlanData;
+use Laraplate\Core\Search\Contracts\ISearchPlanner;
+use Laraplate\Core\Search\Contracts\IVectorProfileProvider;
+use Laraplate\Core\Search\Support\SearchDegradations;
 use Throwable;
 
 /**

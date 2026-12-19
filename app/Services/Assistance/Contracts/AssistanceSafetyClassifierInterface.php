@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Contracts;
+namespace Laraplate\AI\Services\Assistance\Contracts;
 
-use Modules\AI\Services\Assistance\Policies\AssistanceSafetyDecision;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceSafetyDecision;
 
 interface AssistanceSafetyClassifierInterface
 {

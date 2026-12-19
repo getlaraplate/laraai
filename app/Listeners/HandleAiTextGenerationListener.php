@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use function ai_config_bool;
 use function ai_config_int;
@@ -11,10 +11,10 @@ use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\Core\Events\AiTextGenerationRequested;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\Core\Events\AiTextGenerationRequested;
 use Throwable;
 
 /**

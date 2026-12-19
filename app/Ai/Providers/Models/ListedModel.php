@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers\Models;
+namespace Laraplate\AI\Ai\Providers\Models;
 
-use Modules\AI\Enums\ModelCapability;
+use Laraplate\AI\Enums\ModelCapability;
 
 /**
  * A model a provider lists. `null` capabilities means the provider does not say: such a

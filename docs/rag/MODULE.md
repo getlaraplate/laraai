@@ -309,7 +309,7 @@ flowchart TB
 
 Analysis mode answers a question by perspectives over one content source. It starts only from an explicit request: the message request field `mode` (`nullable|in:chat,analysis`, `AssistantMode`) on `POST /app/crud/insert/ai/conversations/{conversation}/messages` and on the agent route, passed to `InAppAssistanceService::respond(..., AssistantMode $mode = AssistantMode::Chat)`. There is no automatic routing. Off by default (`features.analysis.enabled`), independent of `search.variants.enabled`.
 
-**Pipeline** (`Modules\AI\Services\Assistance\Analysis`, `PerspectiveAnalysisService::analyze()`):
+**Pipeline** (`Laraplate\AI\Services\Assistance\Analysis`, `PerspectiveAnalysisService::analyze()`):
 
 1. `SearchCostGuard::allowsDeep()` for the person: one analysis counts as one deep search (`core.search.deep_per_minute`).
 2. The source is the one the content tool would choose for the question (`ApplicationContentToolProvider::selectSource()`); its provider must implement Core's `ProvidesVariantRetrieval`. The configured perspectives come from `ProvidesAnalysisPerspectives` (see the CMS setting `cms.analysis.perspectives` in `Modules/CMS/docs/rag/MODULE.md`; the three optional contracts are described in `Modules/Core/docs/rag/MODULE.md`). The AI pipeline knows no perspective by name.
@@ -542,8 +542,8 @@ A model may declare a one-line **context header** with `Searchable::embedHeader(
 
 Core keeps no `search.vector.*` setting (`enabled`, `model`, `dimensions`, `similarity` and
 `suspended_reason` do not exist). The vector profile that Core's engines, `Searchable` trait and
-availability guard read is `Modules\Core\Search\DTOs\VectorProfile` (`modelKey`, `dimensions`,
-`similarity`), answered by the contract `Modules\Core\Search\Contracts\IVectorProfileProvider`. Core
+availability guard read is `Laraplate\Core\Search\DTOs\VectorProfile` (`modelKey`, `dimensions`,
+`similarity`), answered by the contract `Laraplate\Core\Search\Contracts\IVectorProfileProvider`. Core
 binds `NullVectorProfileProvider` (no profile: keyword search only); this module rebinds it to
 `ActiveEmbeddingProfileProvider`, which returns `null` unless `features.embeddings.enabled` is on and
 otherwise the profile of the model named by `features.embeddings.serving_model`, with the
@@ -576,7 +576,7 @@ DELETE FROM core_settings WHERE name IN ('search.vector.enabled','search.vector.
 ```
 
 ```bash
-php artisan db:seed --class="Modules\AI\Database\Seeders\AIDatabaseSeeder"
+php artisan db:seed --class="Laraplate\AI\Database\Seeders\AIDatabaseSeeder"
 ```
 
 ### Changing the model from Settings
@@ -650,7 +650,7 @@ itself, neither search nor documentation: the `indexes` and `verify` phases hand
    row, or past its round cap (details in *Operating notes*). Progress is counted in records. Rows of
    the previous model are kept, so a failed switch leaves the serving model intact. Records created
    or edited during the switch are embedded with the target.
-3. **indexes**: every step runs inside `Modules\Core\Search\Support\VectorProfileContext::using()` with
+3. **indexes**: every step runs inside `Laraplate\Core\Search\Support\VectorProfileContext::using()` with
    the target profile (model key, dimensions and similarity) in that process only, so every document
    carries only the target's vectors. The orchestrator resolves the target profile before every phase,
    so a profile that disappears from config after the start fails in `preflight` (clear it with
@@ -774,7 +774,7 @@ the start is not repeated.
     `ceil(total / batch) * 2 + 3` rounds, `total` taken on its first round: a record that always
     fails ends the phase even while the corpus keeps growing. `--resume` counts the rounds again.
 - **The pgvector profile index.** Two paths create the partial HNSW index of a model key
-  (`Modules\Core\Search\Support\PgvectorProfileIndex`). The embedding workers
+  (`Laraplate\Core\Search\Support\PgvectorProfileIndex`). The embedding workers
   (`ModelEmbeddingSynchronizer`, `ensureOnce()`) only ever run `CREATE INDEX [CONCURRENTLY] IF NOT
   EXISTS`, concurrently outside a transaction, and only when the catalog holds no index of that name
   in the current schema (`to_regclass()`): an index found there, valid or not, counts as present,
@@ -971,7 +971,7 @@ What each change needs on an installation that already runs:
 
 | Change | Needs |
 |--------|-------|
-| New settings (`features.rag.judge.*`, `features.media_analysis.near_duplicate_distance`) | seed the AI module (`php artisan db:seed --class="Modules\AI\Database\Seeders\AIDatabaseSeeder"`); an operator's existing values survive a re-seed |
+| New settings (`features.rag.judge.*`, `features.media_analysis.near_duplicate_distance`) | seed the AI module (`php artisan db:seed --class="Laraplate\AI\Database\Seeders\AIDatabaseSeeder"`); an operator's existing values survive a re-seed |
 | Relevance judge | `php artisan ai:create-rag-query-index --force` before enabling it (loses the logged questions); no documentation reindex |
 | Tokens per role in the query log | optional `php artisan ai:create-rag-query-index --force`; until then an older index still logs, without the `tokens_*` fields (notice `rag_query_analytics_tokens_not_mapped`) |
 | Embedding context header of a model | a reindex of that model (`scout:import`), the next save of each record, or a model switch; **not** `ai:embeddings:repair`; every locale of every record of the model is embedded again |
@@ -1050,8 +1050,8 @@ corpus (driver `database-generated-fixture`), exact-match gated in CI:
 
 | Module | Baseline artifact | Fixture dataset | Gate test |
 |---|---|---|---|
-| CMS | `Modules/CMS/docs/evaluations/application-content/2026-07-record-baseline.json` | `Modules/CMS/tests/Fixtures/application-content/cms-contents.json` (seeded by `Modules\CMS\Tests\Stubs\ApplicationContent\EvaluationContentCorpus`) | `tests/Integration/ApplicationContent/CmsApplicationContentEvaluationBaselineTest.php` in the application, skipped when AI or CMS is not installed |
-| SAO | `Modules/SAO/docs/evaluations/application-content/2026-09-record-baseline.json` | `Modules/SAO/tests/Fixtures/application-content/sao-tickets.json` (anchored to the deterministic `SAO-1..SAO-8` dev tickets, seeded by `Modules\SAO\Tests\Support\ApplicationContent\EvaluationTicketCorpus`) | `tests/Integration/ApplicationContent/SaoApplicationContentEvaluationBaselineTest.php` in the application, skipped when AI or SAO is not installed |
+| CMS | `Modules/CMS/docs/evaluations/application-content/2026-07-record-baseline.json` | `Modules/CMS/tests/Fixtures/application-content/cms-contents.json` (seeded by `Laraplate\CMS\Tests\Stubs\ApplicationContent\EvaluationContentCorpus`) | `tests/Integration/ApplicationContent/CmsApplicationContentEvaluationBaselineTest.php` in the application, skipped when AI or CMS is not installed |
+| SAO | `Modules/SAO/docs/evaluations/application-content/2026-09-record-baseline.json` | `Modules/SAO/tests/Fixtures/application-content/sao-tickets.json` (anchored to the deterministic `SAO-1..SAO-8` dev tickets, seeded by `Laraplate\SAO\Tests\Support\ApplicationContent\EvaluationTicketCorpus`) | `tests/Integration/ApplicationContent/SaoApplicationContentEvaluationBaselineTest.php` in the application, skipped when AI or SAO is not installed |
 
 A gate that scores another module's provider needs both modules, which do not depend on each other, so it lives in the application's `tests/Integration` and skips itself when either module is missing; the module keeps its dataset, its corpus seeding and a test of its own provider over the dataset.
 
@@ -1087,7 +1087,7 @@ ranking).
 same IR metrics (`precision_at_{1,3,5}`, `recall_at_{1,3,5}`,
 `ndcg_at_{1,3,5}`, plus `hit_at_5`/`mean_reciprocal_rank`) per strategy under
 `metrics`, sharing the `@k` math with Phase 1 via
-`Modules\AI\Services\ApplicationContent\Evaluation\IrMetrics::atK()`.
+`Laraplate\AI\Services\ApplicationContent\Evaluation\IrMetrics::atK()`.
 Per-strategy averages divide by the scored cases where that strategy
 actually ran (`meta['per_strategy']` had a key for it) — a case it didn't
 run on isn't counted against it; `fused`/`reranked` always run, so they
@@ -1130,7 +1130,7 @@ when the Core setting `search.adaptive_tuning` is on; see
 `expected_hit_ids` it retrieves **once** with the reranker off through
 `PerStrategyEngineRetrieverInterface` (recording `meta['per_strategy']`) and once
 with it on. Every grid candidate then re-fuses the recorded rankings with
-`Modules\Core\Search\Services\RankFusion` instead of re-querying the engine,
+`Laraplate\Core\Search\Services\RankFusion` instead of re-querying the engine,
 and is scored with `IrMetrics::atK()` overall and per `QueryClass`
 (`identifier`, `short_keyword`, `multi_term`, `natural_language`, derived from the
 same query analysis the runtime uses).

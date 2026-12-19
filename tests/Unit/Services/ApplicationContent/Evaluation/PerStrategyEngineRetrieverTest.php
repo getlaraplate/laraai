@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Services\ApplicationContent\Evaluation\PerStrategyEngineRetriever;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
-use Modules\Core\Search\Services\EnsembleSearchService;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\PerStrategyEngineRetriever;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\Services\EnsembleSearchService;
 
 /**
  * An evaluation case names the language its results are requested in. A model whose `LocaleScope` shows

@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Bus;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Listeners\HandleModelTranslationListener;
-use Modules\Core\Casts\SettingTypeEnum;
-use Modules\Core\Events\TranslatedModelSaved;
-use Modules\Core\Models\Setting;
-use Modules\Core\Services\PerModelSettingResolver;
-use Modules\Core\Tests\Fixtures\FakeTranslatableModel;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Listeners\HandleModelTranslationListener;
+use Laraplate\Core\Casts\SettingTypeEnum;
+use Laraplate\Core\Events\TranslatedModelSaved;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Services\PerModelSettingResolver;
+use Laraplate\Core\Tests\Fixtures\FakeTranslatableModel;
 
 beforeEach(function (): void {
     app(PerModelSettingResolver::class)->flush();

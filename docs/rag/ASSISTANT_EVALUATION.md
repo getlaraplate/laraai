@@ -13,17 +13,17 @@ See also: `ASSISTANT_SCOPE.md` (module-scoped documentation retrieval that L1 ve
 
 | Concern | Owner | Artifact |
 |---------|-------|----------|
-| Dataset schema and case value object | AI | `Modules\AI\Services\Assistance\Evaluation\{AssistantEvaluationCase, AssistantEvaluationDataset}` |
-| Level-1 scoring service (deterministic) | AI | `Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationService::evaluate()` |
-| Scripted-completion fixture | AI | `Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantRunner`, `ScriptedAssistantFixtures` |
-| CI regression gate (Level 1) | AI | `Modules\AI\Tests\Feature\Assistance\AssistantBaselineGateTest` |
+| Dataset schema and case value object | AI | `Laraplate\AI\Services\Assistance\Evaluation\{AssistantEvaluationCase, AssistantEvaluationDataset}` |
+| Level-1 scoring service (deterministic) | AI | `Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationService::evaluate()` |
+| Scripted-completion fixture | AI | `Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantRunner`, `ScriptedAssistantFixtures` |
+| CI regression gate (Level 1) | AI | `Laraplate\AI\Tests\Feature\Assistance\AssistantBaselineGateTest` |
 | Per-module dataset (JSON) | Each module | `Modules/{Module}/docs/rag/evaluations/assistant-{slug}.json` |
 | Proposals dataset (JSON) and its gate | AI | `Modules/AI/docs/rag/evaluations/assistant-proposals.json`, the second test of `AssistantBaselineGateTest` |
 
-| Level-2 evaluator (live model, Neuron evaluation) | AI | `Modules\AI\Services\Assistance\Evaluation\Live\{LiveAssistantEvaluator, LiveAssistantRunner, LiveAssistantRun, LiveCaseAssertion}` |
-| CLI command (Level 2) | AI | `Modules\AI\Console\EvaluateAssistantCommand`, `test:ai:evaluate-assistant` |
+| Level-2 evaluator (live model, Neuron evaluation) | AI | `Laraplate\AI\Services\Assistance\Evaluation\Live\{LiveAssistantEvaluator, LiveAssistantRunner, LiveAssistantRun, LiveCaseAssertion}` |
+| CLI command (Level 2) | AI | `Laraplate\AI\Console\EvaluateAssistantCommand`, `test:ai:evaluate-assistant` |
 
-The dataset contract mirrors `DocumentationEvaluationDataset`: JSON with exact-key validation, bounded sizes, and synthetic-only data classification. The reading of the file, the typed accessors and the statistics are shared code (`Modules\AI\Services\Evaluation\*`, see `DOCUMENTATION_EVALUATION_DEVELOPER.md`); the assistant dataset keeps its own optional-key helpers.
+The dataset contract mirrors `DocumentationEvaluationDataset`: JSON with exact-key validation, bounded sizes, and synthetic-only data classification. The reading of the file, the typed accessors and the statistics are shared code (`Laraplate\AI\Services\Evaluation\*`, see `DOCUMENTATION_EVALUATION_DEVELOPER.md`); the assistant dataset keeps its own optional-key helpers.
 
 ## Internal Flow
 

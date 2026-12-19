@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Translation;
+namespace Laraplate\AI\Services\Translation;
 
 use function ai_config_string;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Exceptions\TranslationException;
-use Modules\Core\Exceptions\ConfigurationException;
+use Laraplate\AI\Exceptions\TranslationException;
+use Laraplate\Core\Exceptions\ConfigurationException;
 use Throwable;
 
 final class DeepLTranslationService implements TranslationServiceInterface

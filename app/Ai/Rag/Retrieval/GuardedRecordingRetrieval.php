@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Retrieval;
+namespace Laraplate\AI\Ai\Rag\Retrieval;
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use NeuronAI\Chat\Messages\Message;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Retrieval\RetrievalInterface;

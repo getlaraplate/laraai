@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
-use Modules\AI\Services\Documentation\Chunking\SplitterFactory;
+use Laraplate\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
+use Laraplate\AI\Services\Documentation\Chunking\SplitterFactory;
 use NeuronAI\RAG\Splitter\DelimiterTextSplitter;
 use NeuronAI\RAG\Splitter\SentenceTextSplitter;
 

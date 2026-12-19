@@ -6,12 +6,12 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\Providers\Models\AnthropicModelLister;
-use Modules\AI\Ai\Providers\Models\ListedModel;
-use Modules\AI\Ai\Providers\Models\MistralModelLister;
-use Modules\AI\Ai\Providers\Models\OllamaModelLister;
-use Modules\AI\Ai\Providers\Models\OpenAiModelLister;
-use Modules\AI\Enums\ModelCapability;
+use Laraplate\AI\Ai\Providers\Models\AnthropicModelLister;
+use Laraplate\AI\Ai\Providers\Models\ListedModel;
+use Laraplate\AI\Ai\Providers\Models\MistralModelLister;
+use Laraplate\AI\Ai\Providers\Models\OllamaModelLister;
+use Laraplate\AI\Ai\Providers\Models\OpenAiModelLister;
+use Laraplate\AI\Enums\ModelCapability;
 
 /**
  * @param  list<ListedModel>  $models

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
 use Closure;
 use InvalidArgumentException;
-use Modules\AI\Ai\Providers\Models\ProviderConfiguration;
-use Modules\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Ai\Providers\Models\ProviderConfiguration;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
 
 /**
  * Resolves embedding-model profiles from `ai.features.embeddings.models`.

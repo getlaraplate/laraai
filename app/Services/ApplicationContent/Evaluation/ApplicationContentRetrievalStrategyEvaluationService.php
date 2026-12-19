@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation;
 
 use Closure;
 use InvalidArgumentException;
-use Modules\AI\Services\Evaluation\EvaluationStatistics;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Services\Evaluation\EvaluationStatistics;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
  * Evaluates retrieval ranking quality per strategy (keyword, vector, hybrid,

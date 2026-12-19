@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
-use Modules\AI\Services\LlmSearchService;
-use Modules\AI\Services\SearchOrchestratorAgent;
-use Modules\Core\Search\Contracts\ISearchPlanner;
-use Modules\Core\Tests\Support\FakeVectorProfile;
+use Laraplate\AI\Services\LlmSearchService;
+use Laraplate\AI\Services\SearchOrchestratorAgent;
+use Laraplate\Core\Search\Contracts\ISearchPlanner;
+use Laraplate\Core\Tests\Support\FakeVectorProfile;
 
 beforeEach(function (): void {
     $container = Container::getInstance();
@@ -83,7 +83,7 @@ function orchestratorAnswering(?string $reply): SearchOrchestratorAgent
     $provider = new NeuronAI\Testing\FakeAIProvider(...($reply === null ? [] : [new NeuronAI\Chat\Messages\AssistantMessage($reply)]));
 
     return new SearchOrchestratorAgent(new LlmSearchService(
-        chatAgentFactory: static fn (string $system): Modules\AI\Ai\Agents\ChatAgent => Modules\AI\Ai\Agents\ChatAgent::make(systemPrompt: $system)->setAiProvider($provider),
+        chatAgentFactory: static fn (string $system): Laraplate\AI\Ai\Agents\ChatAgent => Laraplate\AI\Ai\Agents\ChatAgent::make(systemPrompt: $system)->setAiProvider($provider),
     ));
 }
 
@@ -137,7 +137,7 @@ it('caches the plan of a query under a stable key', function (): void {
 });
 
 it('notes the unavailable model each time the plan is the rule-based fallback, cached or not', function (): void {
-    $degradations = app(Modules\Core\Search\Support\SearchDegradations::class);
+    $degradations = app(Laraplate\Core\Search\Support\SearchDegradations::class);
     $llm = Mockery::mock(LlmSearchService::class);
     $llm->shouldReceive('generateSearchPlan')->once()->andReturnNull();
     $agent = new SearchOrchestratorAgent($llm);

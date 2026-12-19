@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
 
 final readonly class AssistantAccessContext
 {

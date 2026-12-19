@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
-use Modules\AI\Exceptions\UnknownDocumentAudienceException;
-use Modules\AI\Services\Documentation\FileDocumentReader;
+use Laraplate\AI\Exceptions\UnknownDocumentAudienceException;
+use Laraplate\AI\Services\Documentation\FileDocumentReader;
 use NeuronAI\RAG\Schema\DocumentSchemaException;
 
 it('returns no documents when the path does not exist', function (): void {

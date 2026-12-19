@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Closure;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\ModerationResult;
-use Modules\AI\Data\ModerationVerdictData;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\ModerationVerdict;
-use Modules\Core\Data\ModerationRequest;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\ModerationResult;
+use Laraplate\AI\Data\ModerationVerdictData;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\ModerationVerdict;
+use Laraplate\Core\Data\ModerationRequest;
 use NeuronAI\Chat\Messages\UserMessage;
 use Throwable;
 use UnexpectedValueException;

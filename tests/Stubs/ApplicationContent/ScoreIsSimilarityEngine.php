@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\ApplicationContent;
+namespace Laraplate\AI\Tests\Stubs\ApplicationContent;
 
-use Modules\Core\Search\Contracts\IReportsVectorSimilarity;
-use Modules\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Search\Contracts\IReportsVectorSimilarity;
+use Laraplate\Core\Search\DTOs\VectorProfile;
 
 /**
  * An engine whose vector score is the similarity itself, for a `cosine` profile only, so a test reads

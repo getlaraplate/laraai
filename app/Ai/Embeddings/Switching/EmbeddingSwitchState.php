@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Date;
@@ -46,7 +46,7 @@ final readonly class EmbeddingSwitchState
 
     /**
      * A running switch whose state has not been written for this long has lost its job: no pass of
-     * the switch job runs longer than {@see \Modules\AI\Jobs\SwitchEmbeddingModelJob::TIMEOUT_SECONDS},
+     * the switch job runs longer than {@see \Laraplate\AI\Jobs\SwitchEmbeddingModelJob::TIMEOUT_SECONDS},
      * a waiting phase writes the state on every pass, and every chunk written writes it too.
      */
     public const int INTERRUPTED_AFTER_SECONDS = 1800;

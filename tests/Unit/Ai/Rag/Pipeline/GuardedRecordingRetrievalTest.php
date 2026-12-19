@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Rag\Retrieval\ClosureRetrieval;
-use Modules\AI\Ai\Rag\Retrieval\GuardedRecordingRetrieval;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Ai\Rag\Retrieval\ClosureRetrieval;
+use Laraplate\AI\Ai\Rag\Retrieval\GuardedRecordingRetrieval;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\RAG\Document;
 use NeuronAI\Tools\Toolkits\RetrievalTool;

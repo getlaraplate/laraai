@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Cache;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\QueryEmbeddingCache;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchCorpus;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchVerifier;
+use Laraplate\AI\Ai\Embeddings\Switching\SearchIndexInspector;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
 use Mockery\MockInterface;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\QueryEmbeddingCache;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchCorpus;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchVerifier;
-use Modules\AI\Ai\Embeddings\Switching\SearchIndexInspector;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
-use Modules\Core\Search\Contracts\ITextEmbedder;
 
 /**
  * A verifier over an empty corpus whose target provider records the texts it is sent.

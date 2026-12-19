@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Analysis;
+namespace Laraplate\AI\Services\Assistance\Analysis;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\Search\Contracts\IReranker;
-use Modules\Core\Search\DTOs\QueryVariant;
-use Modules\Core\Search\DTOs\VariantFusionOptions;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalService;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\Search\Contracts\IReranker;
+use Laraplate\Core\Search\DTOs\QueryVariant;
+use Laraplate\Core\Search\DTOs\VariantFusionOptions;
 use Throwable;
 
 /**

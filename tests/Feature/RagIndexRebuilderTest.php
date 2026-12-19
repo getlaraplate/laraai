@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Ai\Rag\RagIndexRebuilder;
-use Modules\AI\Exceptions\UnknownDocumentAudienceException;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Ai\Rag\RagIndexRebuilder;
+use Laraplate\AI\Exceptions\UnknownDocumentAudienceException;
+use Laraplate\AI\Services\DocumentationService;
 
 const RAG_ACTIVE = 'openai_compatible:intfloat/multilingual-e5-small';
 const RAG_WIDE = 'openai_compatible:wide-768';

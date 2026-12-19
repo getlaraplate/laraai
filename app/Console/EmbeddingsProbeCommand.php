@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
-use Modules\AI\Ai\Embeddings\EmbeddingDriftReference;
-use Modules\AI\Ai\Embeddings\EmbeddingDriftReferenceException;
-use Modules\AI\Ai\Embeddings\EmbeddingLanguageCheck;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingServerIdentity;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionProbe;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDriftReference;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDriftReferenceException;
+use Laraplate\AI\Ai\Embeddings\EmbeddingLanguageCheck;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingServerIdentity;
 use Override;
 use Throwable;
 
@@ -40,7 +40,7 @@ final class EmbeddingsProbeCommand extends Command
                             {--cross-language : report the cosine of the same sentence in Italian and English, as information}';
 
     #[Override]
-    protected $description = 'Measure the vector length an embedding profile really produces and compare it with its declared dimensions <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Measure the vector length an embedding profile really produces and compare it with its declared dimensions <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(EmbeddingModelRegistry $registry, EmbeddingDimensionProbe $probe, EmbeddingDriftReference $reference, EmbeddingLanguageCheck $languages, EmbeddingServerIdentity $identity): int
     {

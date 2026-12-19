@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Retrieval;
+namespace Laraplate\AI\Ai\Rag\Retrieval;
 
 use function ai_config_int;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\Scope\AssistantScope;
-use Modules\AI\Services\Assistance\Scope\DocScope;
-use Modules\AI\Services\Documentation\PermissionRequirementPatterns;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScope;
+use Laraplate\AI\Services\Assistance\Scope\DocScope;
+use Laraplate\AI\Services\Documentation\PermissionRequirementPatterns;
 
 final readonly class DocumentationRetrievalContext
 {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation;
 
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
  * How many evaluated cases the reranker really ran for.

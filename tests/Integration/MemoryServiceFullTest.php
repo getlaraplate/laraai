@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\ConversationSummary;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\MemoryService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\ConversationSummary;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\MemoryService;
+use Laraplate\Core\Models\User;
 
 uses(RefreshDatabase::class);
 
@@ -270,7 +270,7 @@ it('extractFacts returns the facts the model answers, without the empty ones', f
     $service = memoryServiceAnswering(['{"facts": ["User prefers dark mode", "", "Deadline is March 15"]}'], $provider);
 
     expect($service->extractFacts(conversationWithAMessage()))->toBe(['User prefers dark mode', 'Deadline is March 15'])
-        ->and($provider->getRecorded()[0]->structuredClass)->toBe(Modules\AI\Data\ExtractedFacts::class)
+        ->and($provider->getRecorded()[0]->structuredClass)->toBe(Laraplate\AI\Data\ExtractedFacts::class)
         ->and((string) $provider->getRecorded()[0]->messages[0]->getContent())->toContain('I prefer dark mode.');
 });
 

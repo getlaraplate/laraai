@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Database\QueryException;
-use Modules\AI\Enums\MediaAnalysisStatus;
-use Modules\AI\Models\MediaAnalysis;
+use Laraplate\AI\Enums\MediaAnalysisStatus;
+use Laraplate\AI\Models\MediaAnalysis;
 
 uses()->group('db2');
 

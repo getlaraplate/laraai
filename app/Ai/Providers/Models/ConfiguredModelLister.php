@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers\Models;
+namespace Laraplate\AI\Ai\Providers\Models;
 
 use Override;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\HeadingBreadcrumb;
+use Laraplate\AI\Services\Documentation\HeadingBreadcrumb;
 
 it('joins a list of headings with a separator', function (): void {
     expect(HeadingBreadcrumb::fromMetadata(['Approvals', 'Approve a modification']))->toBe('Approvals > Approve a modification');

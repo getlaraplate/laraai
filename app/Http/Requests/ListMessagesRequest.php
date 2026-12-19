@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Requests;
+namespace Laraplate\AI\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 

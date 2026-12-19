@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Enums;
+namespace Laraplate\AI\Enums;
 
 /**
  * Where an assistant turn is. A turn runs, and either completes or pauses on writes the person has to decide

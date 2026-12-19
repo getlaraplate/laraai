@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
-use Modules\AI\Http\Middleware\ResolveAssistantApplicationContext;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\InAppAssistanceService;
-use Modules\AI\Services\Assistance\Scope\AssistantScope;
-use Modules\AI\Services\Assistance\Scope\DataAccess;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Setting;
-use Modules\Core\Models\User;
-use Modules\Core\Support\PermissionName;
+use Laraplate\AI\Http\Middleware\ResolveAssistantApplicationContext;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\InAppAssistanceService;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScope;
+use Laraplate\AI\Services\Assistance\Scope\DataAccess;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Support\PermissionName;
 use NeuronAI\RAG\Document;
 use NeuronAI\Tools\Tool;
 

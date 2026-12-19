@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation;
+namespace Laraplate\AI\Services\Documentation;
 
 /**
  * Reads the heading breadcrumb of a documentation chunk from its metadata. The index stores it as a

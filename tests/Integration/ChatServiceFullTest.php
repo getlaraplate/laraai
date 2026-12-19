@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\Policies\CompiledAssistantPolicy;
-use Modules\AI\Services\ChatService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\Policies\CompiledAssistantPolicy;
+use Laraplate\AI\Services\ChatService;
+use Laraplate\Core\Models\User;
 
 uses(RefreshDatabase::class);
 

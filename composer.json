@@ -37,9 +37,9 @@
   },
   "autoload": {
     "psr-4": {
-      "Modules\\AI\\": "app/",
-      "Modules\\AI\\Database\\Factories\\": "database/factories/",
-      "Modules\\AI\\Database\\Seeders\\": "database/seeders/"
+      "Laraplate\\AI\\": "app/",
+      "Laraplate\\AI\\Database\\Factories\\": "database/factories/",
+      "Laraplate\\AI\\Database\\Seeders\\": "database/seeders/"
     },
     "files": [
       "app/Helpers/helpers.php"
@@ -47,9 +47,9 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Modules\\AI\\Tests\\Unit\\": "tests/Unit",
-      "Modules\\AI\\Tests\\Feature\\": "tests/Feature",
-      "Modules\\AI\\Tests\\Stubs\\": "tests/Stubs"
+      "Laraplate\\AI\\Tests\\Unit\\": "tests/Unit",
+      "Laraplate\\AI\\Tests\\Feature\\": "tests/Feature",
+      "Laraplate\\AI\\Tests\\Stubs\\": "tests/Stubs"
     },
     "classmap": [
       "tests/TestCase.php"

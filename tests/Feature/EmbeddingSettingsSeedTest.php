@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\Core\Models\Setting;
 
 function embeddingSetting(string $name): Setting
 {

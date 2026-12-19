@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
-use Modules\AI\Exceptions\AssistancePolicyViolationException;
+use Laraplate\AI\Exceptions\AssistancePolicyViolationException;
 
 final readonly class AssistanceOutputPolicy
 {

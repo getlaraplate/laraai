@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests;
+namespace Laraplate\AI\Tests;
 
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Jobs\GenerateConversationTitleJob;
+use Laraplate\AI\Jobs\GenerateConversationTitleJob;
 
 /**
  * AI tests use the full Laraplate application bootstrap (same as production).

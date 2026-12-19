@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Widgets;
+namespace Laraplate\AI\Services\Assistance\Widgets;
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
@@ -11,23 +11,23 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use JsonException;
-use Modules\AI\Data\WidgetObject;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\PlainText;
-use Modules\AI\Services\Tools\CrudToolProvider;
-use Modules\AI\Services\Tools\GraphToolProvider;
-use Modules\AI\Services\Tools\ShowWidgetTool;
-use Modules\Core\Enums\TimeBucket;
-use Modules\Core\Exceptions\AggregateException;
-use Modules\Core\Graph\Contracts\GraphToolGatewayInterface;
-use Modules\Core\Http\Requests\ListRequest;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Rules\ClientScopeFilters;
-use Modules\Core\Rules\QueryBuilder;
-use Modules\Core\Services\Crud\Aggregate\AggregateGroup;
-use Modules\Core\Services\Crud\Aggregate\AggregateLimits;
-use Modules\Core\Services\Crud\Aggregate\AggregateQuery;
-use Modules\Core\Services\Crud\Aggregate\AggregateResult;
+use Laraplate\AI\Data\WidgetObject;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\PlainText;
+use Laraplate\AI\Services\Tools\CrudToolProvider;
+use Laraplate\AI\Services\Tools\GraphToolProvider;
+use Laraplate\AI\Services\Tools\ShowWidgetTool;
+use Laraplate\Core\Enums\TimeBucket;
+use Laraplate\Core\Exceptions\AggregateException;
+use Laraplate\Core\Graph\Contracts\GraphToolGatewayInterface;
+use Laraplate\Core\Http\Requests\ListRequest;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Rules\ClientScopeFilters;
+use Laraplate\Core\Rules\QueryBuilder;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateGroup;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateLimits;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateQuery;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateResult;
 use Throwable;
 
 /**

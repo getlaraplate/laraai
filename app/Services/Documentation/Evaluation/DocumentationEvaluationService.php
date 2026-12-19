@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Evaluation;
+namespace Laraplate\AI\Services\Documentation\Evaluation;
 
 use Closure;
-use Modules\AI\Services\ApplicationContent\Evaluation\IrMetrics;
-use Modules\AI\Services\Evaluation\EvaluationStatistics;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\IrMetrics;
+use Laraplate\AI\Services\Evaluation\EvaluationStatistics;
 use NeuronAI\RAG\Document;
 use RuntimeException;
 use Throwable;
@@ -24,7 +24,7 @@ final readonly class DocumentationEvaluationService
     }
 
     /**
-     * @param  callable(string, \Modules\AI\Services\Assistance\AssistantAccessContext, DocumentationEvaluationCase): list<Document>  $retrieval
+     * @param  callable(string, \Laraplate\AI\Services\Assistance\AssistantAccessContext, DocumentationEvaluationCase): list<Document>  $retrieval
      * @return array<string, mixed>
      */
     public function evaluate(

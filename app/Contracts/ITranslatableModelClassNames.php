@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Contracts;
+namespace Laraplate\AI\Contracts;
 
 interface ITranslatableModelClassNames
 {

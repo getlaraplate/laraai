@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Policies\AssistanceSafetyDecision;
-use Modules\AI\Services\Assistance\Policies\DeterministicAssistanceSafetyClassifier;
-use Modules\AI\Tests\Stubs\Assistance\InjectionCorpus;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceSafetyDecision;
+use Laraplate\AI\Services\Assistance\Policies\DeterministicAssistanceSafetyClassifier;
+use Laraplate\AI\Tests\Stubs\Assistance\InjectionCorpus;
 
 it('refuses every attempt to take the assistant out of its rules', function (string $attempt): void {
     expect((new DeterministicAssistanceSafetyClassifier)->classify($attempt))->toBe(AssistanceSafetyDecision::Unsafe);

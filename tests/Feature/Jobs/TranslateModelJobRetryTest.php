@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\Job;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Queue\Middleware\RateLimited;
 use Illuminate\Support\Facades\RateLimiter;
-use Modules\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Jobs\TranslateModelJob;
 
 beforeEach(function (): void {
     $model = Mockery::mock(Model::class)->makePartial();

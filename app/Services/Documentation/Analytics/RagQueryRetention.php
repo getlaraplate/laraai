@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Analytics;
+namespace Laraplate\AI\Services\Documentation\Analytics;
 
 use function ai_config_int;
 

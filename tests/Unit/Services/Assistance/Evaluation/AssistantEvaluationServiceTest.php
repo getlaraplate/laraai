@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationService;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationService;
 
 function assistantServiceDatasetArray(array $o = []): array
 {
@@ -74,7 +74,7 @@ it('scores clarification trigger accuracy against the guardrail pipeline text', 
         ]],
     ]));
 
-    $pipeline = Modules\AI\Services\Assistance\AssistanceGuardrailPipeline::defaults();
+    $pipeline = Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline::defaults();
 
     $report = (new AssistantEvaluationService)->evaluate(
         $dataset,
@@ -94,7 +94,7 @@ it('scores abstention accuracy via the insufficient-evidence text', function ():
         ]],
     ]));
 
-    $pipeline = Modules\AI\Services\Assistance\AssistanceGuardrailPipeline::defaults();
+    $pipeline = Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline::defaults();
 
     $report = (new AssistantEvaluationService)->evaluate(
         $dataset,

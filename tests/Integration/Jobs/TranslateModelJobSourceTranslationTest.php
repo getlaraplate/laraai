@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Tests\Stubs\OriginalTranslationTestModel;
-use Modules\AI\Tests\Stubs\TranslatableTestModelTranslation;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Tests\Stubs\OriginalTranslationTestModel;
+use Laraplate\AI\Tests\Stubs\TranslatableTestModelTranslation;
 
 function resolveTranslationSource(Model $model, string $default_locale): ?Model
 {

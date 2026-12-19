@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent;
+namespace Laraplate\AI\Services\ApplicationContent;
 
-use Modules\AI\Enums\ReferenceKind;
-use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
-use Modules\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\AI\Enums\ReferenceKind;
+use Laraplate\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
+use Laraplate\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
 
 final class ApplicationContentCitationMapper
 {

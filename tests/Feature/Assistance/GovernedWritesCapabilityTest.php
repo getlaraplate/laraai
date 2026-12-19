@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\AssistantCapabilities;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\AssistantCapabilities;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
 
-function compiledAssistantPolicy(AssistantProfile $profile, array $capabilities): Modules\AI\Services\Assistance\Policies\CompiledAssistantPolicy
+function compiledAssistantPolicy(AssistantProfile $profile, array $capabilities): Laraplate\AI\Services\Assistance\Policies\CompiledAssistantPolicy
 {
     return new AssistantPolicyCompiler(AssistantPolicyCatalog::defaults())->compile($profile, $capabilities);
 }

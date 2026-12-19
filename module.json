@@ -14,7 +14,7 @@
     ],
     "priority": 10,
     "providers": [
-        "Modules\\AI\\Providers\\AIServiceProvider"
+        "Laraplate\\AI\\Providers\\AIServiceProvider"
     ],
     "files": [],
     "requires": [

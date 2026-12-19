@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Writes;
+namespace Laraplate\AI\Services\Assistance\Writes;
 
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\Core\Models\User;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\Core\Models\User;
 
 /**
  * The part of the system prompt that says who the assistant acts for and exactly what it may do for them.

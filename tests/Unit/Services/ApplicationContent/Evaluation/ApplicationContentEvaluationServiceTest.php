@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationService;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\Casts\Filter;
-use Modules\Core\Casts\FiltersGroup;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationService;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\Casts\Filter;
+use Laraplate\Core\Casts\FiltersGroup;
 
 function evaluationHit(string $recordKey, string $reference): ApplicationContentHit
 {

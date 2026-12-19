@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
 use function ai_config_bool;
 
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
-use Modules\Core\Search\Contracts\IVectorProfileProvider;
-use Modules\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Search\Contracts\IVectorProfileProvider;
+use Laraplate\Core\Search\DTOs\VectorProfile;
 
 /**
  * Answers Core's question "which vector profile does search run against": the profile of the model

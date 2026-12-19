@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use function ai_config_int;
 
@@ -11,16 +11,16 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelRegistry;
-use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
-use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
-use Modules\AI\Enums\MediaAnalysisStatus;
-use Modules\AI\Models\MediaAnalysis;
-use Modules\AI\Services\Media\ImageFingerprint;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Models\Media;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelRegistry;
+use Laraplate\AI\Ai\MediaAnalysis\MediaSizeLimit;
+use Laraplate\AI\Ai\MediaAnalysis\MediaVisionResult;
+use Laraplate\AI\Enums\MediaAnalysisStatus;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\AI\Services\Media\ImageFingerprint;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Models\Media;
 use Smalot\PdfParser\Parser as PdfParser;
 use Throwable;
 

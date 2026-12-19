@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudge;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudgeStage;
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
-use Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
-use Modules\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudge;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudgeStage;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
+use Laraplate\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

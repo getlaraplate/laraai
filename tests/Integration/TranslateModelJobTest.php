@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\Translation\TranslationService;
-use Modules\AI\Tests\Stubs\PlainTestModel;
-use Modules\AI\Tests\Stubs\TranslateModelJobStub;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\Translation\TranslationService;
+use Laraplate\AI\Tests\Stubs\PlainTestModel;
+use Laraplate\AI\Tests\Stubs\TranslateModelJobStub;
 
 beforeEach(function (): void {
     Config::set('app.locale', 'en');
@@ -187,13 +187,13 @@ it('translates the other locales and rethrows the first failure', function (): v
 });
 
 it('signals translation completion when the job gives up', function (): void {
-    Illuminate\Support\Facades\Event::fake([Modules\Core\Events\ModelPreProcessingCompleted::class]);
+    Illuminate\Support\Facades\Event::fake([Laraplate\Core\Events\ModelPreProcessingCompleted::class]);
 
-    $job = new TranslateModelJob(new Modules\AI\Tests\Stubs\TranslatedEmbeddableTestModel, ['it']);
+    $job = new TranslateModelJob(new Laraplate\AI\Tests\Stubs\TranslatedEmbeddableTestModel, ['it']);
     $job->failed(new RuntimeException('DeepL down'));
 
     Illuminate\Support\Facades\Event::assertDispatched(
-        Modules\Core\Events\ModelPreProcessingCompleted::class,
-        static fn (Modules\Core\Events\ModelPreProcessingCompleted $event): bool => $event->processing_type === 'translation',
+        Laraplate\Core\Events\ModelPreProcessingCompleted::class,
+        static fn (Laraplate\Core\Events\ModelPreProcessingCompleted $event): bool => $event->processing_type === 'translation',
     );
 });

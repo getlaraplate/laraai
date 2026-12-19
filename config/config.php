@@ -34,7 +34,7 @@ return [
         'embeddings' => [
             // Optional per-module allowlist. Empty = every module (default).
             // When non-empty, only models whose owning module is listed are embedded,
-            // e.g. ['cms']. Matched case-insensitively against the model's Modules\{Name}\ namespace.
+            // e.g. ['cms']. Matched case-insensitively against the model's module (class_module()).
             'modules' => [],
 
             // Records per chunk when an embedding model switch writes the search indexes
@@ -144,7 +144,7 @@ return [
         // per-module allowlist is config.
         'media_analysis' => [
             // Optional per-module allowlist. Empty = every module (default).
-            // Matched by FeatureModuleGate against the model's Modules\{Name}\ namespace.
+            // Matched by FeatureModuleGate against the model's module (class_module()).
             'modules' => [],
             // Near-duplicate images. `near_duplicate_distance` is the setting
             // `features.media_analysis.near_duplicate_distance`; this is the default until it is seeded.
@@ -174,7 +174,7 @@ return [
         'translation' => [
             // Optional per-module allowlist. Empty = every module (default).
             // When non-empty, only models whose owning module is listed are translated,
-            // e.g. ['cms']. Matched case-insensitively against the model's Modules\{Name}\ namespace.
+            // e.g. ['cms']. Matched case-insensitively against the model's module (class_module()).
             'modules' => [],
 
             // Minutes a job that the `translations` rate limiter keeps releasing may wait for its

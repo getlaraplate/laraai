@@ -6,8 +6,8 @@ use Illuminate\Auth\GenericUser;
 use Illuminate\Cache\Lock;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Sleep;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\QueryEmbeddingCache;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\QueryEmbeddingCache;
 
 beforeEach(function (): void {
     Cache::flush();

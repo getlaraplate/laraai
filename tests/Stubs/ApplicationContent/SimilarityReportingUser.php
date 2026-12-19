@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\ApplicationContent;
+namespace Laraplate\AI\Tests\Stubs\ApplicationContent;
 
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 
 /**
  * A user model whose search engine tells the similarity behind a vector score, so the tuning command

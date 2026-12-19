@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Writes\AssistantWriteBudget;
+use Laraplate\AI\Services\Assistance\Writes\AssistantWriteBudget;
 
 it('lets a turn apply a fixed number of writes and refuses the next without taking it', function (): void {
     $budget = new AssistantWriteBudget;

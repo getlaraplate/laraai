@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\Core\Contracts\ISearchableModel;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\Core\Contracts\ISearchableModel;
 use Override;
 
 /**

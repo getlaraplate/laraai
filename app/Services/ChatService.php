@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use function ai_config_int;
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Ai\Runs\AgentRunStorage;
-use Modules\AI\Contracts\IChatService;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\Policies\CompiledAssistantPolicy;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Ai\Runs\AgentRunStorage;
+use Laraplate\AI\Contracts\IChatService;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\Policies\CompiledAssistantPolicy;
 use NeuronAI\Agent\Middleware\Summarization;
 use NeuronAI\Agent\Nodes\InferenceNode;
 use NeuronAI\Chat\Messages\ContentBlocks\TextContent;
@@ -64,7 +64,7 @@ class ChatService implements IChatService
      */
     #[Override]
     public function createConversation(
-        \Modules\Core\Models\User $user,
+        \Laraplate\Core\Models\User $user,
         ?string $title = null,
         ?string $systemMessage = null,
         ?array $metadata = null,

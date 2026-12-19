@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
 /**
  * DTO for a registered tool (name, description, parameters, risk level, handler).

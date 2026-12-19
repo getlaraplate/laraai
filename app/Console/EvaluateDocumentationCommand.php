@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudgeStage;
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
-use Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
-use Modules\AI\Console\Concerns\WritesJsonReport;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudgeStage;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
+use Laraplate\AI\Console\Concerns\WritesJsonReport;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
 use Override;
 use Throwable;
 
@@ -30,7 +30,7 @@ final class EvaluateDocumentationCommand extends Command
                             {--force : Replace an existing report}';
 
     #[Override]
-    protected $description = 'Evaluate documentation RAG retrieval for a module without calling the chat model (the user index goes through the relevance judge when it is on) <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Evaluate documentation RAG retrieval for a module without calling the chat model (the user index goes through the relevance judge when it is on) <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(
         DocumentationEvaluationService $evaluation,

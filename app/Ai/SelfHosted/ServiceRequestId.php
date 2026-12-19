@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\SelfHosted;
+namespace Laraplate\AI\Ai\SelfHosted;
 
 use GuzzleHttp\Exception\ResponseException as GuzzleResponseException;
 use Illuminate\Http\Client\RequestException;

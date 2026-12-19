@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
-use Modules\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Search\DTOs\VectorProfile;
 
 /**
  * Immutable description of a single embedding model's attributes: which

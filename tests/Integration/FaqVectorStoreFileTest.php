@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\FaqVectorStoreConfig;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\FaqVectorStoreConfig;
+use Laraplate\AI\Services\DocumentationService;
 use NeuronAI\RAG\Document;
 use NeuronAI\Testing\FakeEmbeddingsProvider;
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use function ai_config_bool;
 use function ai_config_string;
@@ -10,13 +10,13 @@ use function ai_config_string;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Jobs\ApproveModificationJob;
-use Modules\AI\Services\ModerationEntitySettings;
-use Modules\AI\Services\ModerationSystemUser;
-use Modules\Core\Events\ModificationRequiresModeration;
-use Modules\Core\Models\Modification;
-use Modules\Core\Models\User;
-use Modules\Core\Services\ModerationAdapterRegistry;
+use Laraplate\AI\Jobs\ApproveModificationJob;
+use Laraplate\AI\Services\ModerationEntitySettings;
+use Laraplate\AI\Services\ModerationSystemUser;
+use Laraplate\Core\Events\ModificationRequiresModeration;
+use Laraplate\Core\Models\Modification;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\ModerationAdapterRegistry;
 
 final class HandleModificationModerationListener
 {

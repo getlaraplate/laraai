@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Database\Seeders;
+namespace Laraplate\AI\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 

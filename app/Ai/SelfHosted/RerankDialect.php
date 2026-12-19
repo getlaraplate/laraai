@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\SelfHosted;
+namespace Laraplate\AI\Ai\SelfHosted;
 
 /**
  * The two ways a rerank server is asked and answers, named by `ai.servers.rerank.dialect`.

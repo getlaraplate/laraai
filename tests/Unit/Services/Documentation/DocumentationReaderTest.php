@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection;
-use Modules\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
-use Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
-use Modules\AI\Services\Assistance\ResolvedAssistantTenant;
-use Modules\AI\Services\Assistance\Scope\AssistantScopeResolver;
-use Modules\AI\Services\Assistance\Scope\DocScope;
-use Modules\AI\Services\Documentation\Search\DocumentationRead;
-use Modules\AI\Services\Documentation\Search\DocumentationReader;
-use Modules\AI\Services\Documentation\Search\DocumentationSection;
-use Modules\AI\Services\DocumentationService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
+use Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
+use Laraplate\AI\Services\Assistance\ResolvedAssistantTenant;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScopeResolver;
+use Laraplate\AI\Services\Assistance\Scope\DocScope;
+use Laraplate\AI\Services\Documentation\Search\DocumentationRead;
+use Laraplate\AI\Services\Documentation\Search\DocumentationReader;
+use Laraplate\AI\Services\Documentation\Search\DocumentationSection;
+use Laraplate\AI\Services\DocumentationService;
+use Laraplate\Core\Models\User;
 use NeuronAI\RAG\Document;
 
 const READER_KEY = 'd_0123456789abcdef0123456789abcdef';

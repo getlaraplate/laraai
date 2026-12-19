@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\Core\Models\ModelEmbedding;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\Core\Models\ModelEmbedding;
 
 const PRUNE_ACTIVE = 'openai_compatible:intfloat/multilingual-e5-small';
 const PRUNE_ORPHAN = 'openai_compatible:removed-model';

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\SelfHosted;
+namespace Laraplate\AI\Ai\SelfHosted;
 
 /**
  * One server of `ai.servers` as the clients use it: where it is, the key to send, how long a request may take,

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\SelfHosted\AiServer;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\AI\Ai\SelfHosted\SelfHostedServiceException;
-use Modules\AI\Ai\SelfHosted\ServiceRequestId;
+use Laraplate\AI\Ai\SelfHosted\AiServer;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Ai\SelfHosted\SelfHostedServiceException;
+use Laraplate\AI\Ai\SelfHosted\ServiceRequestId;
 use Throwable;
 
 /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Evaluation\Live;
+namespace Laraplate\AI\Services\Assistance\Evaluation\Live;
 
 use Closure;
 use InvalidArgumentException;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
-use Modules\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\AiModelFeature;
 
 /**
  * The roles a model plays around an answered question, as the query analytics and the data egress

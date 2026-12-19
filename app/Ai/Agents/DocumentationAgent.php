@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Agents;
+namespace Laraplate\AI\Ai\Agents;
 
 use Illuminate\Support\Str;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Ai\Rag\FaqVectorStoreConfig;
-use Modules\AI\Ai\Rag\Pipeline\DocumentationPipeline;
-use Modules\AI\Ai\Rag\RecordingPostProcessor;
-use Modules\AI\Enums\AiModelFeature;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Ai\Rag\FaqVectorStoreConfig;
+use Laraplate\AI\Ai\Rag\Pipeline\DocumentationPipeline;
+use Laraplate\AI\Ai\Rag\RecordingPostProcessor;
+use Laraplate\AI\Enums\AiModelFeature;
 use NeuronAI\Chat\Messages\SystemMessage;
 use NeuronAI\Providers\AIProviderInterface;
 use NeuronAI\RAG\Document;

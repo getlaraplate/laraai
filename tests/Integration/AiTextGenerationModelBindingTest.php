@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Listeners\HandleAiTextGenerationListener;
-use Modules\AI\Tests\Stubs\RecordingHttpClient;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Listeners\HandleAiTextGenerationListener;
+use Laraplate\AI\Tests\Stubs\RecordingHttpClient;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\Providers\Ollama\Ollama;
 

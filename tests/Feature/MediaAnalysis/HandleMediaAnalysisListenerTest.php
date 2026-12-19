@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Bus;
-use Modules\AI\Jobs\AnalyzeMediaJob;
-use Modules\AI\Listeners\HandleMediaAnalysisListener;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Models\Media;
-use Modules\Core\Models\MediaDraft;
-use Modules\Core\Models\Setting;
-use Modules\Core\Models\User;
+use Laraplate\AI\Jobs\AnalyzeMediaJob;
+use Laraplate\AI\Listeners\HandleMediaAnalysisListener;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Models\Media;
+use Laraplate\Core\Models\MediaDraft;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Models\User;
 
 function claimedMedia(): Media
 {

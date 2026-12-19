@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\SelfHosted;
+namespace Laraplate\AI\Ai\SelfHosted;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingServerIdentity;
-use Modules\AI\Services\CrossEncoderService;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingServerIdentity;
+use Laraplate\AI\Services\CrossEncoderService;
 use Throwable;
 
 /**

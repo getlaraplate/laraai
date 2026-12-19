@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
-use Modules\AI\Exceptions\AssistancePolicyViolationException;
+use Laraplate\AI\Exceptions\AssistancePolicyViolationException;
 
 /**
  * The check of a text that a tool argument carries for the user to read, such as the reason of a proposal or the

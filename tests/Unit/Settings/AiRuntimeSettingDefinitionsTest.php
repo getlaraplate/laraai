@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Services\ModerationEntitySettings;
-use Modules\Core\Casts\SettingTypeEnum;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Services\ModerationEntitySettings;
+use Laraplate\Core\Casts\SettingTypeEnum;
 
 it('defines ai runtime settings with current defaults and choices', function (): void {
     $definitions = collect(AIDatabaseSeeder::runtimeSettingDefinitions())->keyBy('name');

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
 use function ai_config_string;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\Core\Exceptions\ConfigurationException;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\Core\Exceptions\ConfigurationException;
 use NeuronAI\HttpClient\Curl\CurlHttpClient;
 use NeuronAI\Providers\AIProviderInterface;
 use NeuronAI\Providers\Anthropic\Anthropic;

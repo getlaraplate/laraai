@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Search;
+namespace Laraplate\AI\Tests\Stubs\Search;
 
-use Modules\Core\Search\Contracts\IReranker;
+use Laraplate\Core\Search\Contracts\IReranker;
 use RuntimeException;
 
 /**

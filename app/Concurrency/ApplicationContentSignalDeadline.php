@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Concurrency;
+namespace Laraplate\AI\Concurrency;
 
+use Laraplate\AI\Services\ApplicationContent\Exceptions\ApplicationContentDeadlineExceededException;
 use LogicException;
-use Modules\AI\Services\ApplicationContent\Exceptions\ApplicationContentDeadlineExceededException;
 
 /**
  * Interrupts an operation with SIGALRM once it overruns its deadline.

@@ -60,8 +60,8 @@ The module is designed for:
 ### Example: Internal AI Service
 
 ```php
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Enums\AiModelFeature;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Enums\AiModelFeature;
 
 final class MyService
 {

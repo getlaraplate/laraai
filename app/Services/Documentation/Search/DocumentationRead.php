@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Search;
+namespace Laraplate\AI\Services\Documentation\Search;
 
 /**
  * What a read of one documentation document returns: its key, display label and module, the number of

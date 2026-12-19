@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Data;
+namespace Laraplate\AI\Data;
 
-use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
+use Laraplate\AI\Ai\MediaAnalysis\MediaVisionResult;
 use NeuronAI\StructuredOutput\SchemaProperty;
 
 /**

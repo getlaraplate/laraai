@@ -2,26 +2,26 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Analysis;
+namespace Laraplate\AI\Tests\Stubs\Analysis;
 
 use Illuminate\Http\Request;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
-use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
-use Modules\AI\Services\Assistance\Analysis\AnalysisPlanner;
-use Modules\AI\Services\Assistance\Analysis\AnalysisWriter;
-use Modules\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
-use Modules\AI\Services\Assistance\Analysis\PerspectiveRetriever;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Search\Contracts\IReranker;
-use Modules\Core\Search\Services\SearchCostGuard;
-use Modules\Core\Services\AclResolverService;
-use Modules\Core\Services\Authorization\AuthorizationService;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
+use Laraplate\AI\Services\ApplicationContent\ApplicationContentToolProvider;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisPlanner;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisWriter;
+use Laraplate\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
+use Laraplate\AI\Services\Assistance\Analysis\PerspectiveRetriever;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalService;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Search\Contracts\IReranker;
+use Laraplate\Core\Search\Services\SearchCostGuard;
+use Laraplate\Core\Services\AclResolverService;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

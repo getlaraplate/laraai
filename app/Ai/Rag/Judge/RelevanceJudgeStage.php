@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Judge;
+namespace Laraplate\AI\Ai\Rag\Judge;
 
 use function ai_config_bool;
 use function ai_config_int;

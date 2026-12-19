@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use function ai_config_bool;
 
 use Closure;
 use Exception;
 use Illuminate\Console\Command;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\FaqVectorStoreConfig;
+use Laraplate\AI\Console\Concerns\ResolvesDocumentationProfiles;
+use Laraplate\AI\Services\DocumentationService;
 use Laravel\Prompts\Progress;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\FaqVectorStoreConfig;
-use Modules\AI\Console\Concerns\ResolvesDocumentationProfiles;
-use Modules\AI\Services\DocumentationService;
 use Override;
 use Throwable;
 
@@ -35,7 +35,7 @@ final class IndexDocumentationCommand extends Command
                             {--dry-run : With --diff, list what would be written and removed, without embedding, writing or removing anything}';
 
     #[Override]
-    protected $description = 'Index documentation for FAQ/RAG <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Index documentation for FAQ/RAG <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     /**
      * The progress bar of the profile being indexed, while it is on screen.

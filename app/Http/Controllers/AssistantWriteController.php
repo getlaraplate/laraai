@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Controllers;
+namespace Laraplate\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Enums\WriteProposalStatus;
-use Modules\AI\Http\Resources\WriteProposalResource;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Models\WriteProposal;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\Assistance\Writes\WriteProposalService;
-use Modules\AI\Services\Tools\CrudToolProvider;
-use Modules\Core\Helpers\ResponseBuilder;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\WriteProposalStatus;
+use Laraplate\AI\Http\Resources\WriteProposalResource;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\Assistance\Writes\WriteProposalService;
+use Laraplate\AI\Services\Tools\CrudToolProvider;
+use Laraplate\Core\Helpers\ResponseBuilder;
+use Laraplate\Core\Models\User;
 
 /**
  * Where the person decides on a write the assistant proposed. This is the only way a proposal is applied:

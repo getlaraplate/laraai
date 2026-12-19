@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Fiber;
 use Generator;
 use Illuminate\Support\Str;
+use Laraplate\AI\Enums\AssistantMode;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\Assistance\Stream\AgentEvent;
+use Laraplate\AI\Services\Assistance\Stream\RunProgress;
+use Laraplate\Core\Models\User;
 use LogicException;
-use Modules\AI\Enums\AssistantMode;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\Assistance\Stream\AgentEvent;
-use Modules\AI\Services\Assistance\Stream\RunProgress;
-use Modules\Core\Models\User;
 use Throwable;
 
 /**

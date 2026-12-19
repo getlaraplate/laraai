@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
-use Modules\AI\Tests\Stubs\ApplicationContent\FakePerStrategyEngineRetriever;
-use Modules\AI\Tests\Stubs\ApplicationContent\RetrievalStrategyCommandContentProvider;
-use Modules\AI\Tests\Stubs\ApplicationContent\SimilarityReportingUser;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\Models\User;
-use Modules\Core\Search\Contracts\ITextEmbedder;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\FakePerStrategyEngineRetriever;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\RetrievalStrategyCommandContentProvider;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\SimilarityReportingUser;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
  * @param  list<string>  $orderedIds

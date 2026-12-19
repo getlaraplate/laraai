@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Users;
+namespace Laraplate\AI\Tests\Stubs\Users;
 
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 use Override;
 
 /**

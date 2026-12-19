@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation;
 
 use InvalidArgumentException;
-use Modules\AI\Services\Evaluation\EvaluationStatistics;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
-use Modules\Core\Search\Enums\QueryClass;
-use Modules\Core\Search\Services\FallbackSearchPlanner;
-use Modules\Core\Search\Services\RankFusion;
-use Modules\Core\Search\Services\RetrievalTuningProfile;
-use Modules\Core\Search\Services\TextMatchOptionsResolver;
+use Laraplate\AI\Services\Evaluation\EvaluationStatistics;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\Enums\QueryClass;
+use Laraplate\Core\Search\Services\FallbackSearchPlanner;
+use Laraplate\Core\Search\Services\RankFusion;
+use Laraplate\Core\Search\Services\RetrievalTuningProfile;
+use Laraplate\Core\Search\Services\TextMatchOptionsResolver;
 
 /**
  * Offline grid search over the fusion parameters of the retrieval tuning profile.

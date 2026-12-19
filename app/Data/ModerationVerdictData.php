@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Data;
+namespace Laraplate\AI\Data;
 
-use Modules\AI\Enums\ModerationVerdict;
+use Laraplate\AI\Enums\ModerationVerdict;
 use NeuronAI\StructuredOutput\SchemaProperty;
 use NeuronAI\StructuredOutput\Validation\Rules\NotBlank;
 use NeuronAI\StructuredOutput\Validation\Rules\OutOfRange;

@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Schema;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchCorpus;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchPhaseFailed;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchVerifier;
+use Laraplate\AI\Ai\Embeddings\Switching\SearchIndexInspector;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\AI\Tests\Stubs\ContractTranslatableEmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\TranslatedEmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\TranslatedEmbeddableTestModelTranslation;
+use Laraplate\Core\Models\ModelEmbedding;
 use Laravel\Scout\EngineManager;
 use Mockery\MockInterface;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchCorpus;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchPhaseFailed;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchVerifier;
-use Modules\AI\Ai\Embeddings\Switching\SearchIndexInspector;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\AI\Tests\Stubs\ContractTranslatableEmbeddableTestModel;
-use Modules\AI\Tests\Stubs\TranslatedEmbeddableTestModel;
-use Modules\AI\Tests\Stubs\TranslatedEmbeddableTestModelTranslation;
-use Modules\Core\Models\ModelEmbedding;
 
 const PER_LOCALE_TARGET = 'openai_compatible:all-MiniLM-L6-v2';
 

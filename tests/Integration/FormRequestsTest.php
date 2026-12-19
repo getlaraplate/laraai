@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
-use Modules\AI\Http\Requests\GenerateSuggestionRequest;
-use Modules\AI\Http\Requests\InsertConversationRequest;
-use Modules\AI\Http\Requests\ListConversationsRequest;
-use Modules\AI\Http\Requests\ListMessagesRequest;
-use Modules\AI\Http\Requests\SendMessageRequest;
+use Laraplate\AI\Http\Requests\GenerateSuggestionRequest;
+use Laraplate\AI\Http\Requests\InsertConversationRequest;
+use Laraplate\AI\Http\Requests\ListConversationsRequest;
+use Laraplate\AI\Http\Requests\ListMessagesRequest;
+use Laraplate\AI\Http\Requests\SendMessageRequest;
 
 it('InsertConversationRequest returns expected rules', function (): void {
     $request = new InsertConversationRequest;

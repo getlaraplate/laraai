@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Controllers;
+namespace Laraplate\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Http\Requests\GenerateSuggestionRequest;
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\AI\Services\ContextualSuggestionService;
-use Modules\Core\Helpers\ResponseBuilder;
-use Modules\Core\Models\User;
+use Laraplate\AI\Http\Requests\GenerateSuggestionRequest;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\AI\Services\ContextualSuggestionService;
+use Laraplate\Core\Helpers\ResponseBuilder;
+use Laraplate\Core\Models\User;
 
 final class SuggestionController extends Controller
 {

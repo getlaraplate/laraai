@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
-use Modules\AI\Console\LaraplateHelpCommand;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Console\LaraplateHelpCommand;
+use Laraplate\AI\Services\DocumentationService;
 use Symfony\Component\Console\Tester\CommandTester;
 
 beforeEach(function (): void {
@@ -50,7 +50,7 @@ it('answers one-shot question and prints sources', function (): void {
         ->andReturn(true);
     $mock->shouldReceive('answerDeveloperQuestion')
         ->once()
-        ->with('How do I use CRUD APIs?', Modules\AI\Enums\AssistantProfile::DeveloperHelp)
+        ->with('How do I use CRUD APIs?', Laraplate\AI\Enums\AssistantProfile::DeveloperHelp)
         ->andReturn([
             'answer' => 'Use /crud/select and /crud/update endpoints.',
             'citations' => [
@@ -131,7 +131,7 @@ it('returns failure when answering fails', function (): void {
         ->andReturn(true);
     $mock->shouldReceive('answerDeveloperQuestion')
         ->once()
-        ->with('How do I use CRUD APIs?', Modules\AI\Enums\AssistantProfile::DeveloperHelp)
+        ->with('How do I use CRUD APIs?', Laraplate\AI\Enums\AssistantProfile::DeveloperHelp)
         ->andThrow(new Exception('Provider timeout'));
     app()->instance(DocumentationService::class, $mock);
 

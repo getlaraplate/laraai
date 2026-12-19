@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Console\RepairMissingEmbeddingsCommand;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Tests\Stubs\DraftAwareEmbeddableTestModel;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Console\RepairMissingEmbeddingsCommand;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Tests\Stubs\DraftAwareEmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**

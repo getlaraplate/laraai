@@ -6,15 +6,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Once;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\Assistance\InAppAssistanceService;
-use Modules\AI\Tests\Stubs\Analysis\PerspectiveAnalysisFixtures;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\Analysis\PerspectiveAnalysisService;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\Assistance\InAppAssistanceService;
+use Laraplate\AI\Tests\Stubs\Analysis\PerspectiveAnalysisFixtures;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\User;
 use NeuronAI\Testing\FakeAIProvider;
 
 /**

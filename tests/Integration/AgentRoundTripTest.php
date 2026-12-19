@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
-use Modules\AI\Tests\Stubs\RecordingHttpClient;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
+use Laraplate\AI\Tests\Stubs\RecordingHttpClient;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\Testing\FakeVectorStore;
 

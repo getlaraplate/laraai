@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * A translatable model that knows which translation it was first written in, as
- * {@see \Modules\Core\Contracts\ITranslatableModel::getOriginalTranslation()} describes. Holds
+ * {@see \Laraplate\Core\Contracts\ITranslatableModel::getOriginalTranslation()} describes. Holds
  * its translations in memory, so a test needs no tables.
  */
 final class OriginalTranslationTestModel extends Model

@@ -11,23 +11,23 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Validation\ValidationException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Tools\CrudToolProvider;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\Core\Enums\AggregateErrorCode;
-use Modules\Core\Exceptions\AggregateException;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Models\ImportSession;
-use Modules\Core\Models\Permission;
-use Modules\Core\Services\Authorization\AuthorizationService;
-use Modules\Core\Services\Crud\Aggregate\AggregateLimits;
-use Modules\Core\Services\Crud\Aggregate\AggregateMeasure;
-use Modules\Core\Services\Crud\Aggregate\AggregateQuery;
-use Modules\Core\Services\Crud\Aggregate\AggregateResult;
-use Modules\Core\Services\Crud\CrudService;
-use Modules\Core\Support\PermissionName;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Tools\CrudToolProvider;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\Core\Enums\AggregateErrorCode;
+use Laraplate\Core\Exceptions\AggregateException;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Models\ImportSession;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateLimits;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateMeasure;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateQuery;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateResult;
+use Laraplate\Core\Services\Crud\CrudService;
+use Laraplate\Core\Support\PermissionName;
 
 uses(RefreshDatabase::class);
 
@@ -40,15 +40,15 @@ function makeCrudToolProvider(object $user, ?CrudService $crud = null): CrudTool
         $crud ?? resolve(CrudService::class),
         resolve(AuthorizationService::class),
         $request,
-        resolve(Modules\Core\Services\Export\TabularCsvExporter::class),
-        resolve(Modules\Core\Services\Export\TabularPdfExporter::class),
-        resolve(Modules\AI\Services\Assistance\Writes\WriteProposalService::class),
+        resolve(Laraplate\Core\Services\Export\TabularCsvExporter::class),
+        resolve(Laraplate\Core\Services\Export\TabularPdfExporter::class),
+        resolve(Laraplate\AI\Services\Assistance\Writes\WriteProposalService::class),
     );
 }
 
 function inAppContext(object $user): AssistantAccessContext
 {
-    $conversation = Modules\AI\Models\Conversation::query()->create(['user_id' => $user->getKey()]);
+    $conversation = Laraplate\AI\Models\Conversation::query()->create(['user_id' => $user->getKey()]);
 
     return new AssistantAccessContext(
         AssistantProfile::InAppAssistance,
@@ -282,9 +282,9 @@ it('summarizes records with a group-by and a per-group count', function (): void
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['summarize']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['id' => 10, 'name' => 's1', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['id' => 20, 'name' => 's2', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['id' => 30, 'name' => 's3', 'group_name' => 'beta']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['id' => 10, 'name' => 's1', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['id' => 20, 'name' => 's2', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['id' => 30, 'name' => 's3', 'group_name' => 'beta']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_summarize_core_setting');
 
@@ -356,9 +356,9 @@ it('summarizes into one overall entry when no column is given, under the structu
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['summarize']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's2', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's3', 'group_name' => 'beta']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's2', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's3', 'group_name' => 'beta']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_summarize_core_setting');
 
@@ -377,8 +377,8 @@ it('summarizes without reading rows through the list', function (): void {
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['summarize']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's2', 'group_name' => 'beta']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's2', 'group_name' => 'beta']);
 
     $crud = Mockery::mock(resolve(CrudService::class));
     $crud->shouldReceive('list')->never();
@@ -399,7 +399,7 @@ it('summarizes by time bucket over a period', function (): void {
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['summarize']]);
 
     foreach (['2026-01-05 09:00:00', '2026-01-20 18:30:00', '2026-03-02 11:00:00'] as $index => $createdAt) {
-        Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'bucket-' . $index, 'group_name' => 'alpha', 'created_at' => $createdAt]);
+        Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'bucket-' . $index, 'group_name' => 'alpha', 'created_at' => $createdAt]);
     }
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_summarize_core_setting');
@@ -428,8 +428,8 @@ it('summarizes a period without a group as one entry over the days it covers', f
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['summarize']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'in', 'created_at' => '2026-01-05 09:00:00']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'out', 'created_at' => '2026-02-05 09:00:00']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'in', 'created_at' => '2026-01-05 09:00:00']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'out', 'created_at' => '2026-02-05 09:00:00']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_summarize_core_setting');
 
@@ -484,7 +484,7 @@ it('reports NOT_MEASURABLE for a sum over a key in the error shape, without repo
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['summarize']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_summarize_core_setting');
 
@@ -565,9 +565,9 @@ it('runs an aggregate query for the acting user under the structured filters', f
     Auth::login($user);
     grantSettingAbility($user, 'select');
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's2', 'group_name' => 'alpha']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's3', 'group_name' => 'beta']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's1', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's2', 'group_name' => 'alpha']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 's3', 'group_name' => 'beta']);
 
     $query = AggregateQuery::fromArray(['measures' => [['fn' => 'count']], 'group_by' => ['field' => 'group_name']], AggregateLimits::fromConfig());
 
@@ -901,7 +901,7 @@ it('refuses a period that is not an object of the contract', function (mixed $pe
 it('reads the count of a relative period when the model writes it as a text', function (): void {
     $tool = summarizeTool();
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'recent']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'recent']);
 
     /** @var array<string, mixed> $result */
     $result = ($tool->handler)(group_by: ['created_at'], bucket: 'month', period: ['field' => 'created_at', 'last' => ['n' => '2', 'unit' => 'month']]);
@@ -935,8 +935,8 @@ it('exports records to a csv file with the selected columns', function (): void 
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['export']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'alpha', 'group_name' => 'g1']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'beta', 'group_name' => 'g2']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'alpha', 'group_name' => 'g1']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'beta', 'group_name' => 'g2']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_export_core_setting');
 
@@ -966,7 +966,7 @@ it('exports records to a pdf file', function (): void {
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['export']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'alpha', 'group_name' => 'g1']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'alpha', 'group_name' => 'g1']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_export_core_setting');
 
@@ -1005,8 +1005,8 @@ it('proposes a bulk update without changing anything and lists what matched', fu
     grantSettingAbility($user, 'update');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['bulk_update']]);
 
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'b1', 'group_name' => 'bulk', 'description' => 'orig']);
-    Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'b2', 'group_name' => 'bulk', 'description' => 'orig']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'b1', 'group_name' => 'bulk', 'description' => 'orig']);
+    Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'b2', 'group_name' => 'bulk', 'description' => 'orig']);
 
     $tool = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_bulk_update_core_setting');
 
@@ -1021,7 +1021,7 @@ it('proposes a bulk update without changing anything and lists what matched', fu
         ->and($result['summary']['changes'])->toBe(['description' => 'changed'])
         ->and($result['message'])->toContain('Nothing has been changed');
 
-    expect(Modules\Core\Models\Setting::where('group_name', 'bulk')->where('description', 'orig')->count())->toBe(2);
+    expect(Laraplate\Core\Models\Setting::where('group_name', 'bulk')->where('description', 'orig')->count())->toBe(2);
 });
 
 it('refuses a bulk operation without filters', function (): void {
@@ -1116,7 +1116,7 @@ it('fetches a record through the detail tool for a permitted user', function ():
     Auth::login($user);
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['detail']]);
-    $setting = Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'detail-me']);
+    $setting = Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'detail-me']);
 
     $detail = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_detail_core_setting');
 
@@ -1132,7 +1132,7 @@ it('does not fetch a record through the detail tool for a user who may not read 
     Auth::login($user);
     grantSettingAbility($user, 'select');
     Config::set('ai.features.tools.crud.entities', ['core.setting' => ['detail']]);
-    $setting = Modules\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'hidden']);
+    $setting = Laraplate\Core\Models\Setting::factory()->persistedWithoutApprovalCapture()->create(['name' => 'hidden']);
     $detail = findTool(makeCrudToolProvider($user)->tools(inAppContext($user)), 'crud_detail_core_setting');
 
     $user->revokePermissionTo(PermissionName::forModel(DynamicEntity::resolve('setting', module: 'core'), 'select'));
@@ -1161,5 +1161,5 @@ it('refuses through the list tool a scope the entity exposes only to ACLs, witho
     expect($result)->toHaveKey('error')
         ->and($result)->not->toHaveKey('data')
         ->and($result['error'])->toContain('"active"')
-        ->and($result['error'])->not->toContain('Modules\\');
+        ->and($result['error'])->not->toContain('Laraplate\\');
 });

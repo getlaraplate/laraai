@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Translation;
+namespace Laraplate\AI\Services\Translation;
 
 use Closure;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Enums\AiModelFeature;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Enums\AiModelFeature;
 
 final readonly class AiTranslationService implements TranslationServiceInterface
 {

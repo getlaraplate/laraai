@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Ai\Embeddings\Switching\RetiredEmbeddings;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Ai\Embeddings\Switching\RetiredEmbeddings;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IProfileVectorIndex;
 use Override;
 
 /**
@@ -29,7 +29,7 @@ final class EmbeddingsPruneCommand extends Command
                             {--retired : Delete every row that is not of the serving model, rows with no model key included}';
 
     #[Override]
-    protected $description = 'Delete the stored embeddings of a model key nobody uses, or with --retired of every model but the serving one; refuses the active model and a running switch <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Delete the stored embeddings of a model key nobody uses, or with --retired of every model but the serving one; refuses the active model and a running switch <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(EmbeddingModelRegistry $registry, EmbeddingSwitchStore $store, RetiredEmbeddings $retired): int
     {

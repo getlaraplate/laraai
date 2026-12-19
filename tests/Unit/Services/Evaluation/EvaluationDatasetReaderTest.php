@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Evaluation\EvaluationDatasetReader;
+use Laraplate\AI\Services\Evaluation\EvaluationDatasetReader;
 
 it('refuses a dataset file over two million bytes even when it holds fewer characters', function (): void {
     $path = tempnam(sys_get_temp_dir(), 'dataset');

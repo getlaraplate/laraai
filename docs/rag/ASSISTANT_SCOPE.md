@@ -10,11 +10,11 @@ See also: `MODULE.md` (RAG ingestion/indexing pipeline, security boundaries), `D
 
 | Concern | Owner | Artifact |
 |---------|-------|----------|
-| Scope value object | AI | `Modules\AI\Services\Assistance\Scope\AssistantScope` (`moduleKey`, `dataAccess`, `docScope`) |
+| Scope value object | AI | `Laraplate\AI\Services\Assistance\Scope\AssistantScope` (`moduleKey`, `dataAccess`, `docScope`) |
 | Scope resolution | AI | `AssistantScopeResolver::resolve(profile, moduleKey)` |
 | Module clause on retrieval | AI | `DocumentationRetrievalContext::elasticsearchFilter()` |
 | Cross-cutting marker | AI + module owners | `metadata.cross_cutting_user` frontmatter key, carried by `FileDocumentReader` |
-| Page → application context | AI | `Modules\AI\Http\Middleware\ResolveAssistantApplicationContext`, the only writer of the request attribute `assistant_application_context` |
+| Page → application context | AI | `Laraplate\AI\Http\Middleware\ResolveAssistantApplicationContext`, the only writer of the request attribute `assistant_application_context` |
 | Scope wiring in respond() | AI | `InAppAssistanceService::respond()` |
 
 `DataAccess` is `None | Module | Application`; `DocScope` is `Module | Application`. `AssistantScope::generic()` is `(moduleKey: null, dataAccess: None, docScope: Application)`.

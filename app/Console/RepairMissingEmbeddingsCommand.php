@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingInspection;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingServerIdentity;
-use Modules\AI\Ai\SelfHosted\ServiceRequestId;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Traits\SearchableCommandUtils;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingInspection;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingServerIdentity;
+use Laraplate\AI\Ai\SelfHosted\ServiceRequestId;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Traits\SearchableCommandUtils;
 use Override;
 use Throwable;
 
@@ -58,7 +58,7 @@ final class RepairMissingEmbeddingsCommand extends Command
                             {--stale : Also target records that have embeddings but none produced by the active profile (full per-locale regenerate; rows of other models are kept)}';
 
     #[Override]
-    protected $description = 'Regenerate embeddings for searchable records that are missing them or stale (embedded, but by no row of the active model_key); cross-checks the embedding service /health against the active model <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Regenerate embeddings for searchable records that are missing them or stale (embedded, but by no row of the active model_key); cross-checks the embedding service /health against the active model <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(EmbeddingModelRegistry $registry, IEmbeddableModels $embeddable_models, EmbeddingsGate $gate): int
     {

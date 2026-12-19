@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Data\Search;
+namespace Laraplate\AI\Data\Search;
 
 use NeuronAI\StructuredOutput\SchemaProperty;
 

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\ConversationSummary;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\ConversationSummary;
+use Laraplate\Core\Models\User;
 
 uses(RefreshDatabase::class);
 

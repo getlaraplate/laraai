@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantMode;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
+use Laraplate\AI\Enums\AssistantMode;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
 
 function makeAssistantCase(array $o = []): AssistantEvaluationCase
 {

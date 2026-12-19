@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use DateTimeImmutable;
 use Illuminate\Console\Command;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
-use Modules\AI\Services\Assistance\Evaluation\Live\LiveAssistantEvaluator;
-use Modules\AI\Services\Assistance\Evaluation\Live\LiveAssistantRunner;
-use Modules\Core\Models\User;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
+use Laraplate\AI\Services\Assistance\Evaluation\Live\LiveAssistantEvaluator;
+use Laraplate\AI\Services\Assistance\Evaluation\Live\LiveAssistantRunner;
+use Laraplate\Core\Models\User;
 use NeuronAI\Evaluation\Output\ConsoleOutput;
 use NeuronAI\Evaluation\Runner\EvaluationReport;
 use NeuronAI\Evaluation\Runner\EvaluatorReport;
@@ -33,7 +33,7 @@ final class EvaluateAssistantCommand extends Command
                             {--verbose-failures : Print every failed assertion}';
 
     #[Override]
-    protected $description = 'Evaluate the in-app assistant against the live model over an assistant dataset (Level 2, calls the model) <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Evaluate the in-app assistant against the live model over an assistant dataset (Level 2, calls the model) <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(): int
     {

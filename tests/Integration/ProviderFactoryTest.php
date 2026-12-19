@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
 use NeuronAI\Providers\Anthropic\Anthropic;
 use NeuronAI\Providers\Mistral\Mistral;
 use NeuronAI\Providers\Ollama\Ollama;
@@ -95,7 +95,7 @@ it('throws when the Ollama URL is missing', function (): void {
     config()->set('ai.providers.ollama.api_url', null);
 
     ProviderFactory::make('ollama');
-})->throws(Modules\Core\Exceptions\ConfigurationException::class, 'Ollama API URL is not configured');
+})->throws(Laraplate\Core\Exceptions\ConfigurationException::class, 'Ollama API URL is not configured');
 
 it('points chat at the Ollama api path of the configured base URL', function (): void {
     config()->set('ai.providers.ollama.api_url', 'http://ollama.test/');

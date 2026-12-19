@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
-use Modules\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
+use Laraplate\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
 
 /**
  * The deterministic layer against instructions hidden in what the assistant reads or is told.

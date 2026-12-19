@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Documentation;
+namespace Laraplate\AI\Tests\Stubs\Documentation;
 
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
 
 /**
  * Deterministic developer-corpus fixture aligned with

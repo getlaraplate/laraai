@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
+use Laraplate\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
 
 beforeEach(function (): void {
     config()->set('ai.features.faq.max_documents', 5);
@@ -32,7 +32,7 @@ function requirements_access(array $permissions): AssistantAccessContext
 /**
  * @param  list<string>  $requirements
  */
-function requirements_retrieval(array $requirements): Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval
+function requirements_retrieval(array $requirements): Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval
 {
     return FakeDocumentationSearch::forInAppRetrieval([
         'q' => [FakeDocumentationSearch::document('Core · Page', 'en', 'Body.', ['Core', 'Page'], $requirements)],

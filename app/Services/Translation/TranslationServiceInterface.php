@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Translation;
+namespace Laraplate\AI\Services\Translation;
 
 interface TranslationServiceInterface
 {

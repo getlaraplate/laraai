@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Analytics;
+namespace Laraplate\AI\Services\Documentation\Analytics;
 
 use function ai_config_string;
 
-use Modules\AI\Ai\Providers\AiRole;
+use Laraplate\AI\Ai\Providers\AiRole;
 
 /**
  * The Elasticsearch index of the documentation query log: its name and its mapping.

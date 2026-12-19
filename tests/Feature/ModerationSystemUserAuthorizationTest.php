@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Modules\AI\Services\ModerationSystemUser;
+use Laraplate\AI\Services\ModerationSystemUser;
 
 /**
  * Runs the real application seeding and checks the actor AI moderation votes as: the seeded

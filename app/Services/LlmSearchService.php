@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Closure;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\Search\SearchIntentData;
-use Modules\AI\Data\Search\SearchPlanData;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\Core\Search\Support\SearchDegradations;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\Search\SearchIntentData;
+use Laraplate\AI\Data\Search\SearchPlanData;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\Core\Search\Support\SearchDegradations;
 use NeuronAI\Chat\Messages\UserMessage;
 use Throwable;
 

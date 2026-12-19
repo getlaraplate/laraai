@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Collection;
-use Modules\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
-use Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
-use Modules\AI\Services\Assistance\ResolvedAssistantTenant;
-use Modules\AI\Services\Assistance\Scope\AssistantScopeResolver;
-use Modules\AI\Services\Assistance\Scope\DocScope;
-use Modules\AI\Services\Documentation\Search\DocumentationPassage;
-use Modules\AI\Services\Documentation\Search\DocumentationSearch;
-use Modules\AI\Services\DocumentationService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
+use Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
+use Laraplate\AI\Services\Assistance\ResolvedAssistantTenant;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScopeResolver;
+use Laraplate\AI\Services\Assistance\Scope\DocScope;
+use Laraplate\AI\Services\Documentation\Search\DocumentationPassage;
+use Laraplate\AI\Services\Documentation\Search\DocumentationSearch;
+use Laraplate\AI\Services\DocumentationService;
+use Laraplate\Core\Models\User;
 use NeuronAI\RAG\Document;
 
 function doc_search_user(int $id, array $permission_names): User

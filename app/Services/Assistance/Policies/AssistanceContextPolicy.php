@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
-use Modules\AI\Enums\ReferenceKind;
-use Modules\AI\Exceptions\AssistancePolicyViolationException;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Enums\ReferenceKind;
+use Laraplate\AI\Exceptions\AssistancePolicyViolationException;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
 use Throwable;
 
 final readonly class AssistanceContextPolicy

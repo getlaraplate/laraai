@@ -7,20 +7,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\WriteProposal;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\Writes\AssistantWriteBudget;
-use Modules\AI\Services\Assistance\Writes\WriteProposalService;
-use Modules\AI\Services\Tools\CrudToolProvider;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Role;
-use Modules\Core\Services\Authorization\AuthorizationService;
-use Modules\Core\Services\Crud\CrudService;
-use Modules\Core\Services\Export\TabularCsvExporter;
-use Modules\Core\Services\Export\TabularPdfExporter;
-use Modules\Core\Support\PermissionName;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\Writes\AssistantWriteBudget;
+use Laraplate\AI\Services\Assistance\Writes\WriteProposalService;
+use Laraplate\AI\Services\Tools\CrudToolProvider;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
+use Laraplate\Core\Services\Crud\CrudService;
+use Laraplate\Core\Services\Export\TabularCsvExporter;
+use Laraplate\Core\Services\Export\TabularPdfExporter;
+use Laraplate\Core\Support\PermissionName;
 
 uses(RefreshDatabase::class);
 
@@ -42,7 +42,7 @@ beforeEach(function (): void {
     $request->setUserResolver(fn () => $this->user);
     $this->service = resolve(WriteProposalService::class);
     $this->provider = new CrudToolProvider(resolve(CrudService::class), resolve(AuthorizationService::class), $request, resolve(TabularCsvExporter::class), resolve(TabularPdfExporter::class), $this->service);
-    $context = new AssistantAccessContext(Modules\AI\Enums\AssistantProfile::InAppAssistance, (string) $this->user->getKey(), Modules\AI\Enums\AssistantTenantScope::Global, null, 'en', [], (string) $this->conversation->getKey());
+    $context = new AssistantAccessContext(Laraplate\AI\Enums\AssistantProfile::InAppAssistance, (string) $this->user->getKey(), Laraplate\AI\Enums\AssistantTenantScope::Global, null, 'en', [], (string) $this->conversation->getKey());
     $this->tool = collect($this->provider->tools($context))->first();
 });
 

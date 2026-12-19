@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
-use Modules\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Contracts\IEmbeddingService;
 use NeuronAI\RAG\Document;
 
 it('returns developer index hits without an ACL or permission gate', function (): void {

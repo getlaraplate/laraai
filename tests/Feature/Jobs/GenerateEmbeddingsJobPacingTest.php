@@ -7,11 +7,11 @@ use Illuminate\Queue\Middleware\RateLimited;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\Core\Models\ModelEmbedding;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\Core\Models\ModelEmbedding;
 
 beforeEach(function (): void {
     Schema::create('embeddable_test_models', function ($table): void {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis;
+namespace Laraplate\AI\Ai\MediaAnalysis;
 
 /**
  * Structured result of vision analysis on an image (M6, M7): a descriptive

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisGate;
-use Modules\AI\Jobs\AnalyzeMediaJob;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Models\Media;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisGate;
+use Laraplate\AI\Jobs\AnalyzeMediaJob;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Models\Media;
 
 /**
  * Intercepts indexing of a claimed {@see Media} to run AI analysis first (M6,

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 
 /**
  * The actor AI moderation votes as: the platform system user, the one Core seeds under

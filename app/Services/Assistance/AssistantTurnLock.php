@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 
 /**
  * One assistant turn in flight per user: a second one while the first still runs is refused with 429, so a

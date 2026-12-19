@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\AI\Tests\Unit\SearchableModelStub;
-use Modules\Core\Models\Setting;
-use Modules\Core\Search\DTOs\VectorProfile;
-use Modules\Core\Search\Support\VectorProfileContext;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\AI\Tests\Unit\SearchableModelStub;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 
 beforeEach(function (): void {
     config()->set('ai.features.embeddings.enabled', true);

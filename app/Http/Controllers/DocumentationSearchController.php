@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Controllers;
+namespace Laraplate\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -10,15 +10,15 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Modules\AI\Http\Requests\DocumentationReadRequest;
-use Modules\AI\Http\Requests\DocumentationSearchRequest;
-use Modules\AI\Services\Assistance\AssistantCapabilities;
-use Modules\AI\Services\Documentation\Search\DocumentationPassage;
-use Modules\AI\Services\Documentation\Search\DocumentationRead;
-use Modules\AI\Services\Documentation\Search\DocumentationReader;
-use Modules\AI\Services\Documentation\Search\DocumentationSearch;
-use Modules\Core\Helpers\ResponseBuilder;
-use Modules\Core\Models\User;
+use Laraplate\AI\Http\Requests\DocumentationReadRequest;
+use Laraplate\AI\Http\Requests\DocumentationSearchRequest;
+use Laraplate\AI\Services\Assistance\AssistantCapabilities;
+use Laraplate\AI\Services\Documentation\Search\DocumentationPassage;
+use Laraplate\AI\Services\Documentation\Search\DocumentationRead;
+use Laraplate\AI\Services\Documentation\Search\DocumentationReader;
+use Laraplate\AI\Services\Documentation\Search\DocumentationSearch;
+use Laraplate\Core\Helpers\ResponseBuilder;
+use Laraplate\Core\Models\User;
 use Nwidart\Modules\Exceptions\ModuleNotFoundException;
 use Nwidart\Modules\Facades\Module;
 use RuntimeException;

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Services\EmbeddingVectorSearchAvailability;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IVectorSearchAvailability;
-use Modules\Core\Search\DTOs\VectorAvailability;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Services\EmbeddingVectorSearchAvailability;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IVectorSearchAvailability;
+use Laraplate\Core\Search\DTOs\VectorAvailability;
 
 uses(RefreshDatabase::class);
 

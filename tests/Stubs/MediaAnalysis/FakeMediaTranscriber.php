@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\MediaAnalysis;
+namespace Laraplate\AI\Tests\Stubs\MediaAnalysis;
 
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
 
 /**
  * Returns a canned transcript, for exercising the audio/video branch without a

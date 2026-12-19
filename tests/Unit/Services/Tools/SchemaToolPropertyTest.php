@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Tools\CallbackTool;
-use Modules\AI\Services\Tools\SchemaToolProperty;
+use Laraplate\AI\Services\Tools\CallbackTool;
+use Laraplate\AI\Services\Tools\SchemaToolProperty;
 use NeuronAI\Exceptions\InvalidToolInput;
 use NeuronAI\Tools\PropertyType;
 use NeuronAI\Tools\ToolOutput;

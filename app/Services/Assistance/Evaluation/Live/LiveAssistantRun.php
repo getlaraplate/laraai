@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Evaluation\Live;
+namespace Laraplate\AI\Services\Assistance\Evaluation\Live;
 
-use Modules\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
 use NeuronAI\Evaluation\Conversation\Trajectory;
 
 /**

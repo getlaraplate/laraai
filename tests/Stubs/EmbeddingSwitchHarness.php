@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
 use Closure;
 use Illuminate\Support\Facades\Schema;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Contracts\IRagIndexRebuilder;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
 use Laravel\Scout\EngineManager;
 use Mockery;
 use Mockery\MockInterface;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Contracts\IRagIndexRebuilder;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Models\Setting;
-use Modules\Core\Search\Contracts\ITextEmbedder;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 use RuntimeException;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
 
 function docDatasetArray(array $overrides = []): array
 {

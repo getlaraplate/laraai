@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers\Models;
+namespace Laraplate\AI\Ai\Providers\Models;
 
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Enums\ModelCapability;
+use Laraplate\AI\Enums\ModelCapability;
 use Override;
 use UnexpectedValueException;
 

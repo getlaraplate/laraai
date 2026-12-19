@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Search;
+namespace Laraplate\AI\Services\Documentation\Search;
 
 use Illuminate\Support\Str;
-use Modules\AI\Enums\ReferenceKind;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
-use Modules\AI\Services\Documentation\HeadingBreadcrumb;
+use Laraplate\AI\Enums\ReferenceKind;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\Documentation\HeadingBreadcrumb;
 use NeuronAI\RAG\Document;
 
 /**

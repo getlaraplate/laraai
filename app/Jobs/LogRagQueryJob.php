@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
-use Modules\AI\Services\Documentation\Analytics\RagQueryAnalyticsWriter;
-use Modules\AI\Services\Documentation\Analytics\RagQueryLog;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryAnalyticsWriter;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryLog;
 
 /**
  * Writes one documentation query log document off the request. It carries the finished document,

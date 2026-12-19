@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Modules\AI\Http\Middleware\ResolveAssistantApplicationContext;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Setting;
-use Modules\Core\Models\User;
-use Modules\Core\Support\PermissionName;
+use Laraplate\AI\Http\Middleware\ResolveAssistantApplicationContext;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Support\PermissionName;
 
 uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
 

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\Endpoints\Indices;
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Services\DocumentationService;
 use NeuronAI\Exceptions\VectorStoreException;
 use NeuronAI\RAG\Document;
 
@@ -198,8 +198,8 @@ it('replaces a source when the embedding model changed, because the model is par
         $first = sync_first_chunks($directory);
         $indexed = [$first[0]->getSourceName() => ['hash' => $first[0]->getMetadata()[ElasticsearchRagVectorStore::SOURCE_HASH], 'chunks' => count($first)]];
 
-        $other = app(Modules\AI\Ai\Embeddings\EmbeddingModelRegistry::class)->keys();
-        $registry = app(Modules\AI\Ai\Embeddings\EmbeddingModelRegistry::class);
+        $other = app(Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry::class)->keys();
+        $registry = app(Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry::class);
         $current = $registry->active()->key;
         $alternative = collect($other)->first(fn (string $key): bool => $key !== $current);
 

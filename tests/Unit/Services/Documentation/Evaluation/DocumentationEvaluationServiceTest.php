@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
-use Modules\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
+use Laraplate\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
 
 function docServiceDatasetArray(array $overrides = []): array
 {

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Elastic\Elasticsearch\Client;
 use Elastic\Elasticsearch\Response\Elasticsearch;
 use Illuminate\Console\Command;
-use Modules\AI\Services\Documentation\Analytics\RagQueryLogIndex;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryLogIndex;
 use Override;
 use Throwable;
 
@@ -18,7 +18,7 @@ final class CreateRagQueryAnalyticsIndexCommand extends Command
                             {--force : Delete the index first, losing the logged questions, so it takes the current mapping}';
 
     #[Override]
-    protected $description = 'Create the index of the documentation query log <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Create the index of the documentation query log <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(Client $client): int
     {

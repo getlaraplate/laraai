@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Bus;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Listeners\HandleModificationApprovedTranslationListener;
-use Modules\AI\Tests\Stubs\TranslatableTestModel;
-use Modules\Core\Casts\SettingTypeEnum;
-use Modules\Core\Events\ModificationApproved;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Models\Modification;
-use Modules\Core\Models\Setting;
-use Modules\Core\Services\PerModelSettingResolver;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Listeners\HandleModificationApprovedTranslationListener;
+use Laraplate\AI\Tests\Stubs\TranslatableTestModel;
+use Laraplate\Core\Casts\SettingTypeEnum;
+use Laraplate\Core\Events\ModificationApproved;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Models\Modification;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Services\PerModelSettingResolver;
 
 beforeEach(function (): void {
     LocaleContext::set('en');
@@ -52,7 +52,7 @@ it('does not dispatch when auto translate is disabled', function (): void {
 it('does not dispatch for non-translatable models', function (): void {
     Bus::fake();
 
-    $user = Modules\Core\Models\User::factory()->create();
+    $user = Laraplate\Core\Models\User::factory()->create();
 
     (app(HandleModificationApprovedTranslationListener::class))->handle(
         new ModificationApproved(new Modification(), $user),

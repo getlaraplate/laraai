@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
 
 /**
  * What an entity or graph tool reads comes from rows people wrote, so it is data that may carry

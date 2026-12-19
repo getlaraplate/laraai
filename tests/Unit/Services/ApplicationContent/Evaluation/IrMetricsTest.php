@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\ApplicationContent\Evaluation\IrMetrics;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\IrMetrics;
 
 it('computes per-case precision, recall and nDCG contributions at each cutoff', function (): void {
     $result = IrMetrics::atK(['a', 'b', 'c'], ['b'], [1, 3, 5]);

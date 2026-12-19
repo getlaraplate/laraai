@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Providers;
+namespace Laraplate\AI\Providers;
 
-use Modules\Core\Overrides\RouteServiceProvider as ServiceProvider;
+use Laraplate\Core\Overrides\RouteServiceProvider as ServiceProvider;
 use Override;
 
 final class RouteServiceProvider extends ServiceProvider

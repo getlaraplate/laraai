@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Enums;
+namespace Laraplate\AI\Services\ApplicationContent\Enums;
 
 enum ApplicationContentRoutingStatus: string
 {

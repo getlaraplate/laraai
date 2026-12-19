@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Requests;
+namespace Laraplate\AI\Http\Requests;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\AI\Enums\AssistantMode;
-use Modules\AI\Services\Assistance\AssistantControlPlaneData;
+use Laraplate\AI\Enums\AssistantMode;
+use Laraplate\AI\Services\Assistance\AssistantControlPlaneData;
 
 class SendMessageRequest extends FormRequest
 {

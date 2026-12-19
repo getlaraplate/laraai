@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Support\Facades\Artisan;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingLanguageCheck;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Providers\RoleEgress;
-use Modules\AI\Jobs\SwitchEmbeddingModelJob;
-use Modules\Core\Contracts\ISettingChangeConfirmation;
-use Modules\Core\Data\SettingChangeWarning;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Ai\Embeddings\EmbeddingLanguageCheck;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Providers\RoleEgress;
+use Laraplate\AI\Jobs\SwitchEmbeddingModelJob;
+use Laraplate\Core\Contracts\ISettingChangeConfirmation;
+use Laraplate\Core\Data\SettingChangeWarning;
+use Laraplate\Core\Models\Setting;
 use Override;
 
 /**

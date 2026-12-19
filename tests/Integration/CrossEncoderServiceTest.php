@@ -6,11 +6,11 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Sleep;
-use Modules\AI\Ai\SelfHosted\AiServer;
-use Modules\AI\Ai\SelfHosted\SelfHostedServiceException;
-use Modules\AI\Services\CrossEncoderService;
-use Modules\Core\Search\Contracts\IReranker;
-use Modules\Core\Search\Contracts\IRerankerWithModel;
+use Laraplate\AI\Ai\SelfHosted\AiServer;
+use Laraplate\AI\Ai\SelfHosted\SelfHostedServiceException;
+use Laraplate\AI\Services\CrossEncoderService;
+use Laraplate\Core\Search\Contracts\IReranker;
+use Laraplate\Core\Search\Contracts\IRerankerWithModel;
 
 /**
  * A reranker that cannot score has to fail, not to answer: {@see EnsembleSearchService} catches the failure,

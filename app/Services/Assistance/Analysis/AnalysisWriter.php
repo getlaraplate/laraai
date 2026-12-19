@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Analysis;
+namespace Laraplate\AI\Services\Assistance\Analysis;
 
 use Closure;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\Analysis\AnalysisAnswerData;
-use Modules\AI\Data\Analysis\AnalysisSentenceData;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\Analysis\AnalysisAnswerData;
+use Laraplate\AI\Data\Analysis\AnalysisSentenceData;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
 use NeuronAI\Chat\Messages\UserMessage;
 use Throwable;
 

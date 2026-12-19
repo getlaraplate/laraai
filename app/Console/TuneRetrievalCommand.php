@@ -2,29 +2,29 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Console\Concerns\WritesJsonReport;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
-use Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
-use Modules\AI\Services\ApplicationContent\Evaluation\RerankerRun;
-use Modules\AI\Services\ApplicationContent\Evaluation\RetrievalTuningSafeguards;
-use Modules\AI\Services\ApplicationContent\Evaluation\RetrievalTuningService;
-use Modules\AI\Services\ApplicationContent\Evaluation\SimilarityFloorRecommendation;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Search\Contracts\IReportsVectorSimilarity;
-use Modules\Core\Search\Contracts\ITextEmbedder;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
-use Modules\Core\Search\Support\VectorProfileContext;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Console\Concerns\WritesJsonReport;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RerankerRun;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RetrievalTuningSafeguards;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RetrievalTuningService;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\SimilarityFloorRecommendation;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Search\Contracts\IReportsVectorSimilarity;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 use Nwidart\Modules\Facades\Module;
 use Override;
 use Throwable;
@@ -56,7 +56,7 @@ final class TuneRetrievalCommand extends Command
                             {--force : Replace an existing report}';
 
     #[Override]
-    protected $description = 'Rank retrieval fusion parameter sets per query class against a curated dataset, re-fusing recorded per-strategy rankings, and print a profile block for config/search_tuning.php <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Rank retrieval fusion parameter sets per query class against a curated dataset, re-fusing recorded per-strategy rankings, and print a profile block for config/search_tuning.php <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(
         ApplicationContentRetrievalProviderRegistryInterface $providers,

@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
 use NeuronAI\RAG\Document;
 
 beforeEach(function (): void {

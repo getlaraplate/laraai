@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\MediaAnalysis;
+namespace Laraplate\AI\Tests\Stubs\MediaAnalysis;
 
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\MediaVisionResult;
 use RuntimeException;
 
 /**

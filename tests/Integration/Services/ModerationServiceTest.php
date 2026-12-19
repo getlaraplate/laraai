@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\ModerationVerdictData;
-use Modules\AI\Enums\ModerationVerdict;
-use Modules\AI\Services\ModerationService;
-use Modules\Core\Data\ModerationInput;
-use Modules\Core\Data\ModerationRequest;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\ModerationVerdictData;
+use Laraplate\AI\Enums\ModerationVerdict;
+use Laraplate\AI\Services\ModerationService;
+use Laraplate\Core\Data\ModerationInput;
+use Laraplate\Core\Data\ModerationRequest;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection as BaseCollection;
-use Modules\Core\Models\ModelEmbedding;
+use Laraplate\Core\Models\ModelEmbedding;
 
 /**
  * Deletes embedding rows nobody serves any more: the rows of retired model keys (the previous model
@@ -14,7 +14,7 @@ use Modules\Core\Models\ModelEmbedding;
  * key, {@see self::CHUNK} per statement, each chunk in its own short transaction on the embeddings'
  * connection, so no statement or lock grows with the corpus. Search never reads these rows meanwhile:
  * every vector query filters on the serving model's `model_key`
- * ({@see \Modules\Core\Search\Engines\DatabaseEngine}). Used by `DeleteRetiredEmbeddingsJob` after an
+ * ({@see \Laraplate\Core\Search\Engines\DatabaseEngine}). Used by `DeleteRetiredEmbeddingsJob` after an
  * activation and by `ai:embeddings:prune`.
  */
 final readonly class RetiredEmbeddings

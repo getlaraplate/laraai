@@ -6,13 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Listeners\HandleModelTranslationListener;
-use Modules\AI\Tests\Stubs\Translation\CompoundKeySearchableTranslatableTestModel;
-use Modules\AI\Tests\Stubs\Translation\SearchableTranslatableTestModel;
-use Modules\AI\Tests\Unit\TranslatableModelStub;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Events\TranslatedModelSaved;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Listeners\HandleModelTranslationListener;
+use Laraplate\AI\Tests\Stubs\Translation\CompoundKeySearchableTranslatableTestModel;
+use Laraplate\AI\Tests\Stubs\Translation\SearchableTranslatableTestModel;
+use Laraplate\AI\Tests\Unit\TranslatableModelStub;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Events\TranslatedModelSaved;
 
 beforeEach(function (): void {
     Config::set('ai.features.translation.enabled', true);
@@ -88,7 +88,7 @@ it('skips indexing cache registration when searchable model key is not scalar', 
 });
 
 it('does nothing when the translation module allowlist excludes the model module', function (): void {
-    // TranslatableModelStub is Modules\AI\..., so a CMS-only allowlist excludes it.
+    // TranslatableModelStub is Laraplate\AI\..., so a CMS-only allowlist excludes it.
     Config::set('ai.features.translation.modules', ['cms']);
 
     $model = new TranslatableModelStub;

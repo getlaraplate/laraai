@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Translation;
+namespace Laraplate\AI\Tests\Stubs\Translation;
 
-use Modules\AI\Contracts\ITranslatableModelClassNames;
+use Laraplate\AI\Contracts\ITranslatableModelClassNames;
 use Override;
 
 /**

@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Listeners\HandleAiTextGenerationListener;
-use Modules\AI\Services\Assistance\Analysis\AnalysisPlanner;
-use Modules\AI\Services\ContextualSuggestionService;
-use Modules\AI\Services\LlmSearchService;
-use Modules\AI\Services\MemoryService;
-use Modules\AI\Services\ModerationService;
-use Modules\AI\Tests\Stubs\RecordingHttpClient;
-use Modules\Core\Data\ModerationInput;
-use Modules\Core\Data\ModerationRequest;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Listeners\HandleAiTextGenerationListener;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisPlanner;
+use Laraplate\AI\Services\ContextualSuggestionService;
+use Laraplate\AI\Services\LlmSearchService;
+use Laraplate\AI\Services\MemoryService;
+use Laraplate\AI\Services\ModerationService;
+use Laraplate\AI\Tests\Stubs\RecordingHttpClient;
+use Laraplate\Core\Data\ModerationInput;
+use Laraplate\Core\Data\ModerationRequest;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\Providers\Anthropic\Anthropic;
 
@@ -53,7 +53,7 @@ it('builds every chat-family agent on its own feature choice', function (): void
         userPrompt: 'x',
     );
 
-    expect(wiredAgent(ChatAgent::forFeature(Modules\AI\Enums\AiModelFeature::Chat)))->toBe(['ollama', 'chat-model'])
+    expect(wiredAgent(ChatAgent::forFeature(Laraplate\AI\Enums\AiModelFeature::Chat)))->toBe(['ollama', 'chat-model'])
         ->and(wiredAgent(invokeWiring(new HandleAiTextGenerationListener(), 'makeChatAgent')))->toBe(['ollama', 'text-model'])
         ->and(wiredAgent(invokeWiring(new ModerationService, 'createAgent', $request)))->toBe(['ollama', 'moderation-model'])
         ->and(wiredAgent(invokeWiring(new LlmSearchService(), 'createAgent', 'prompt')))->toBe(['ollama', 'search-model'])

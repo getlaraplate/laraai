@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Media\ImageFingerprint;
-use Modules\AI\Tests\Stubs\MediaAnalysis\GdImages;
+use Laraplate\AI\Services\Media\ImageFingerprint;
+use Laraplate\AI\Tests\Stubs\MediaAnalysis\GdImages;
 
 it('gives a 16 character hexadecimal fingerprint', function (): void {
     $fingerprint = ImageFingerprint::of(GdImages::mosaicPng('a'));

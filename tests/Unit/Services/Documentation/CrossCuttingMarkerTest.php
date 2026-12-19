@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\FileDocumentReader;
+use Laraplate\AI\Services\Documentation\FileDocumentReader;
 
 it('carries the cross_cutting_user frontmatter marker into document metadata', function (): void {
     $dir = sys_get_temp_dir() . '/laraplate-doc-marker-' . bin2hex(random_bytes(5));

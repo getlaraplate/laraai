@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use function ai_config_bool;
 use function Laravel\Prompts\text;
 
 use Exception;
 use Illuminate\Console\Command;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\DocumentationService;
 use Override;
 
 final class LaraplateHelpCommand extends Command
@@ -20,7 +20,7 @@ final class LaraplateHelpCommand extends Command
                             {--question= : Ask a single question and exit}';
 
     #[Override]
-    protected $description = 'Open a terminal RAG assistant for application documentation <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Open a terminal RAG assistant for application documentation <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     /**
      * Open a terminal RAG assistant for Laraplate documentation (interactive REPL or one-shot with --question).

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Stream;
+namespace Laraplate\AI\Services\Assistance\Stream;
 
 /**
  * The words `InAppAssistanceService::respond()` uses to report where a run is. They are fixed by the

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Retrieval;
+namespace Laraplate\AI\Ai\Rag\Retrieval;
 
 use function ai_config_int;
 
 use Closure;
 use InvalidArgumentException;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Contracts\IEmbeddingService;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\VectorStore\SearchRequest;
 use RuntimeException;

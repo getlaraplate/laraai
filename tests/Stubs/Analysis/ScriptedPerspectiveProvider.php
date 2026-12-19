@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Analysis;
+namespace Laraplate\AI\Tests\Stubs\Analysis;
 
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
-use Modules\Core\ApplicationContent\Contracts\ProvidesAnalysisPerspectives;
-use Modules\Core\ApplicationContent\Contracts\ProvidesEvidenceEntities;
-use Modules\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\ApplicationContent\Data\EvidenceEntity;
-use Modules\Core\Search\DTOs\VariantFusionOptions;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesAnalysisPerspectives;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesEvidenceEntities;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\ApplicationContent\Data\EvidenceEntity;
+use Laraplate\Core\Search\DTOs\VariantFusionOptions;
 use RuntimeException;
 
 /**
@@ -24,7 +24,7 @@ use RuntimeException;
 final class ScriptedPerspectiveProvider implements ApplicationContentRetrievalProviderInterface, ProvidesAnalysisPerspectives, ProvidesEvidenceEntities, ProvidesVariantRetrieval
 {
     /**
-     * @var list<array{query: string, variants: list<\Modules\Core\Search\DTOs\QueryVariant>, options: VariantFusionOptions}>
+     * @var list<array{query: string, variants: list<\Laraplate\Core\Search\DTOs\QueryVariant>, options: VariantFusionOptions}>
      */
     public array $calls = [];
 

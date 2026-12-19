@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Widgets;
+namespace Laraplate\AI\Services\Assistance\Widgets;
 
-use Modules\Core\Graph\Data\GraphExpandToolInput;
+use Laraplate\Core\Graph\Data\GraphExpandToolInput;
 
 /**
  * The request of a graph object, the relation map of one record, validated within the bounds of the graph tools.

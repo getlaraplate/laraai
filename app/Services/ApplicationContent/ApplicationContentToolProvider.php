@@ -2,27 +2,27 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent;
+namespace Laraplate\AI\Services\ApplicationContent;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
-use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
-use Modules\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Tools\ContextualToolProviderInterface;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Models\User;
-use Modules\Core\Services\Authorization\AuthorizationService;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
+use Laraplate\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
+use Laraplate\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Tools\ContextualToolProviderInterface;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalService;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
 use Nwidart\Modules\Facades\Module;
 use Throwable;
 

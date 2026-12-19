@@ -53,8 +53,8 @@ sequenceDiagram
 
 ### Embeddings job
 
-- **Class:** `Modules\AI\Jobs\GenerateEmbeddingsJob`
-- **Service:** `Modules\AI\Contracts\IEmbeddingService` / `EmbeddingService`
+- **Class:** `Laraplate\AI\Jobs\GenerateEmbeddingsJob`
+- **Service:** `Laraplate\AI\Contracts\IEmbeddingService` / `EmbeddingService`
 - **Output:** Vectors stored for the model; chunks for long documents
 - **Chunking and context header:** `EmbeddingService::chunksFor()` splits the text of a record first, while its line structure (paragraphs, headings, tables, code fences) is intact, and collapses whitespace to single spaces inside each chunk afterwards. A model may declare a one-line header with `Searchable::embedHeader(?string $locale = null)` (Core, default `null`); `ModelEmbeddingSynchronizer` collapses it to one line, cuts it at 300 characters (`HEADER_LIMIT`) and the service prepends it, followed by a newline, to every chunk of that text. The header is embedding input only: the chunk text is not stored and the header is not in the indexed document. The content hash is `sha256(text)` without a header and `sha256(header . "\0" . text)` with one, so a new, changed or removed header re-embeds the record on its next save, on a reindex (the bulk path skips records whose hash is unchanged) and by a model switch (`EmbeddingSwitchCorpus` hashes the same way). `ai:embeddings:repair` does not: it never compares hashes. A blank text yields no chunk.
 - **Completion:** `event(new ModelPreProcessingCompleted($model, 'embeddings'))`
@@ -193,7 +193,7 @@ stateDiagram-v2
 A document degraded to keyword-only (permanent embed failure) has no embedding row. A document that has embeddings but none of the active model (for example a model removed from config, or rows written before the `provider:model` keys) is stale. Repair both with (changing the model needs no repair: `ai:embeddings:switch` re-embeds the corpus itself and deletes the previous model's rows at activation):
 
 ```bash
-php artisan ai:embeddings:repair "Modules\CMS\Models\Content" [--chunk=100] [--sync] [--stale]
+php artisan ai:embeddings:repair "Laraplate\CMS\Models\Content" [--chunk=100] [--sync] [--stale]
 php artisan ai:embeddings:repair --all [--if-idle]
 ```
 

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Search;
+namespace Laraplate\AI\Search;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Search\Contracts\IReranker;
-use Modules\Core\Search\Contracts\IVariantAnchorScorer;
-use Modules\Core\Search\Support\RerankerTexts;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Search\Contracts\IReranker;
+use Laraplate\Core\Search\Contracts\IVariantAnchorScorer;
+use Laraplate\Core\Search\Support\RerankerTexts;
 use Override;
 use Throwable;
 

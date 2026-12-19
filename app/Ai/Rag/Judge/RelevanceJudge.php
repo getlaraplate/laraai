@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Judge;
+namespace Laraplate\AI\Ai\Rag\Judge;
 
 use function ai_config_float;
 use function ai_config_int;
 
 use Closure;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Providers\TokenUsage;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Services\Documentation\HeadingBreadcrumb;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Providers\TokenUsage;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Services\Documentation\HeadingBreadcrumb;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\RAG\Document;
 use RuntimeException;

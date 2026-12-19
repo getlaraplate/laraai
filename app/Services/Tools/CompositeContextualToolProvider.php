@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
+use Laraplate\AI\Services\ApplicationContent\ApplicationContentToolProvider;
+use Laraplate\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
 use LogicException;
-use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
-use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
 
 final readonly class CompositeContextualToolProvider implements ContextualToolProviderInterface
 {

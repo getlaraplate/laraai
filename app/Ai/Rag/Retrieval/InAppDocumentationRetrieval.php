@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Retrieval;
+namespace Laraplate\AI\Ai\Rag\Retrieval;
 
 use function ai_config_string;
 
 use Closure;
 use InvalidArgumentException;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\Scope\AssistantScope;
-use Modules\AI\Services\Documentation\DocumentAudiencePolicy;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScope;
+use Laraplate\AI\Services\Documentation\DocumentAudiencePolicy;
 use NeuronAI\RAG\Document;
 use RuntimeException;
 use Throwable;

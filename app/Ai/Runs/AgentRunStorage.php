@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Runs;
+namespace Laraplate\AI\Ai\Runs;
 
-use Modules\AI\Models\AgentMessage;
-use Modules\AI\Models\AgentWorkflowRecord;
+use Laraplate\AI\Models\AgentMessage;
+use Laraplate\AI\Models\AgentWorkflowRecord;
 use NeuronAI\Agent\Agent;
 use NeuronAI\Chat\History\EloquentMessageStore;
 use NeuronAI\Workflow\Persistence\EloquentPersistence;

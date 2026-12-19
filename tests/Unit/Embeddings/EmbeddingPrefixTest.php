@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
-use Modules\AI\Services\EmbeddingService;
-use Modules\AI\Services\SearchEmbedder;
-use Modules\AI\Tests\Stubs\Embeddings\FixedChunkSplitter;
-use Modules\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
+use Laraplate\AI\Services\EmbeddingService;
+use Laraplate\AI\Services\SearchEmbedder;
+use Laraplate\AI\Tests\Stubs\Embeddings\FixedChunkSplitter;
+use Laraplate\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 
 /**

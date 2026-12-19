@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 use function ai_config_int;
 
 use Closure;
-use Modules\AI\Services\Assistance\Policies\AssistanceContextPolicy;
-use Modules\AI\Services\Assistance\Policies\AssistanceInputPolicy;
-use Modules\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
-use Modules\AI\Services\Assistance\Policies\CallableAssistanceSafetyClassifier;
-use Modules\AI\Services\Assistance\Policies\DeterministicAssistanceSafetyClassifier;
-use Modules\AI\Services\Assistance\Policies\RestrictedTopicPolicy;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceContextPolicy;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceInputPolicy;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
+use Laraplate\AI\Services\Assistance\Policies\CallableAssistanceSafetyClassifier;
+use Laraplate\AI\Services\Assistance\Policies\DeterministicAssistanceSafetyClassifier;
+use Laraplate\AI\Services\Assistance\Policies\RestrictedTopicPolicy;
 
 final readonly class AssistanceGuardrailPipeline
 {

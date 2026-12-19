@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
-use Modules\AI\Tests\Stubs\Documentation\CoreDeveloperDocumentationCorpus;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationDataset;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationService;
+use Laraplate\AI\Tests\Stubs\Documentation\CoreDeveloperDocumentationCorpus;
 
 beforeEach(function (): void {
     config()->set('ai.features.faq.max_documents', 5);

@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
-use Modules\AI\Ai\Embeddings\EmbeddingDriftReference;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionProbe;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDriftReference;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 
 /**

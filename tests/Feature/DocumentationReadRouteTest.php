@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Modules\AI\Http\Controllers\DocumentationSearchController;
-use Modules\AI\Services\Documentation\Search\DocumentationRead;
-use Modules\AI\Services\Documentation\Search\DocumentationReader;
-use Modules\AI\Services\Documentation\Search\DocumentationSection;
-use Modules\Core\Http\Controllers\CrudController;
-use Modules\Core\Models\User;
+use Laraplate\AI\Http\Controllers\DocumentationSearchController;
+use Laraplate\AI\Services\Documentation\Search\DocumentationRead;
+use Laraplate\AI\Services\Documentation\Search\DocumentationReader;
+use Laraplate\AI\Services\Documentation\Search\DocumentationSection;
+use Laraplate\Core\Http\Controllers\CrudController;
+use Laraplate\Core\Models\User;
 use Nwidart\Modules\Facades\Module;
 
 const READ_ROUTE_KEY = 'd_0123456789abcdef0123456789abcdef';

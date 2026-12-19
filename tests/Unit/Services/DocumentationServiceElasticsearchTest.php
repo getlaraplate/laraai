@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Elastic\Elasticsearch\Client;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Console\CreateRagElasticsearchIndexCommand;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Console\CreateRagElasticsearchIndexCommand;
+use Laraplate\AI\Services\DocumentationService;
 
 test('has documents returns false when count throws', function (): void {
     config()->set('ai.features.faq.elasticsearch.developer_index', 'test-index');

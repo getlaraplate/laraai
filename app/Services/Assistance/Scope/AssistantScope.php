@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Scope;
+namespace Laraplate\AI\Services\Assistance\Scope;
 
 use InvalidArgumentException;
 

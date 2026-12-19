@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\Core\Events\ModelsRequireIndexing;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\Core\Events\ModelsRequireIndexing;
 
 /**
  * Batch pre-processing on the bulk indexing path: embeds every embeddable model

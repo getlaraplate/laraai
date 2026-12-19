@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Writes;
+namespace Laraplate\AI\Services\Assistance\Writes;
 
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 
 /**
  * How the person the assistant acts for is named to the model and to the client.

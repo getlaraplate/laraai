@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\PermissionRequirementPatterns;
+use Laraplate\AI\Services\Documentation\PermissionRequirementPatterns;
 
 it('derives the four short requirements a three-segment permission satisfies', function (): void {
     expect(PermissionRequirementPatterns::satisfiedBy(['default.cms_contents.delete']))->toBe([

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Models;
+namespace Laraplate\AI\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\AI\Database\Factories\WriteProposalFactory;
-use Modules\AI\Enums\AITables;
-use Modules\AI\Enums\WriteProposalStatus;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
+use Laraplate\AI\Database\Factories\WriteProposalFactory;
+use Laraplate\AI\Enums\AITables;
+use Laraplate\AI\Enums\WriteProposalStatus;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
 use Override;
 
 /**

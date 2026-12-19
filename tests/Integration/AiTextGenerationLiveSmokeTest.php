@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Listeners\HandleAiTextGenerationListener;
-use Modules\Core\Events\AiTextGenerationRequested;
+use Laraplate\AI\Listeners\HandleAiTextGenerationListener;
+use Laraplate\Core\Events\AiTextGenerationRequested;
 
 /**
  * A single live round-trip against the configured provider. Skipped by default:

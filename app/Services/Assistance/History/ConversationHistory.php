@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\History;
+namespace Laraplate\AI\Services\Assistance\History;
 
 use function ai_config_bool;
 use function ai_config_int;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
 
 /**
  * Conversation memory: the earlier turns of a conversation the in-app assistant reads before answering, so that

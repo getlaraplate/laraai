@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Search;
+namespace Laraplate\AI\Services\Documentation\Search;
 
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\Scope\AssistantScopeResolver;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
-use Modules\AI\Services\DocumentationService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScopeResolver;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\DocumentationService;
+use Laraplate\Core\Models\User;
 use RuntimeException;
 
 /**

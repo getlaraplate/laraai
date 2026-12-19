@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Embeddings;
+namespace Laraplate\AI\Tests\Stubs\Embeddings;
 
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 
 /**
  * Fake embeddings provider that records the exact text handed to it, mirroring
- * how {@see \Modules\AI\Ai\Embeddings\OpenAiCompatibleEmbeddingsProvider}
+ * how {@see \Laraplate\AI\Ai\Embeddings\OpenAiCompatibleEmbeddingsProvider}
  * reads `formattedContent ?? content` for documents. Used to assert that
  * query/passage prefixes reach the provider boundary.
  */

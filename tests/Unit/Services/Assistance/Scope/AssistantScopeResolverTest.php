@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\Scope\AssistantScopeResolver;
-use Modules\AI\Services\Assistance\Scope\DataAccess;
-use Modules\AI\Services\Assistance\Scope\DocScope;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScopeResolver;
+use Laraplate\AI\Services\Assistance\Scope\DataAccess;
+use Laraplate\AI\Services\Assistance\Scope\DocScope;
 
 it('scopes in-app assistance to a verified module', function (): void {
     $scope = (new AssistantScopeResolver)->resolve(AssistantProfile::InAppAssistance, 'erp');

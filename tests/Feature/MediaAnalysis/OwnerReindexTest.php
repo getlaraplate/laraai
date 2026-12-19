@@ -6,15 +6,15 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
-use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
-use Modules\AI\Jobs\AnalyzeMediaJob;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Tests\Stubs\MediaAnalysis\FakeMediaVisionAnalyzer;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Models\Media;
-use Modules\Core\Tests\Stubs\Search\MediaOwnerStubModel;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
+use Laraplate\AI\Ai\MediaAnalysis\MediaVisionResult;
+use Laraplate\AI\Jobs\AnalyzeMediaJob;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Tests\Stubs\MediaAnalysis\FakeMediaVisionAnalyzer;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Models\Media;
+use Laraplate\Core\Tests\Stubs\Search\MediaOwnerStubModel;
 
 beforeEach(function (): void {
     Storage::fake('public');

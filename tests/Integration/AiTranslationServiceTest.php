@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Services\Translation\AiTranslationService;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Services\Translation\AiTranslationService;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

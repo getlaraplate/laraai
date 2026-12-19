@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Tests\Stubs\ApplicationContent\EvaluationCommandContentProvider;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\EvaluationCommandContentProvider;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
 
 it('writes a payload-free provider evaluation report and refuses accidental overwrite', function (): void {
     $registry = new ApplicationContentRetrievalProviderRegistry;

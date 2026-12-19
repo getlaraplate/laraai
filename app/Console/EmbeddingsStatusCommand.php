@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
 use Override;
 
 /**
@@ -19,7 +19,7 @@ final class EmbeddingsStatusCommand extends Command
     protected $signature = 'ai:embeddings:status';
 
     #[Override]
-    protected $description = 'Show the state of the embedding model switch and its counts <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Show the state of the embedding model switch and its counts <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(EmbeddingSwitchStore $store, EmbeddingModelRegistry $registry): int
     {

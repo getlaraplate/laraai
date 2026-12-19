@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Jobs\ApproveModificationJob;
-use Modules\AI\Listeners\HandleModificationModerationListener;
-use Modules\AI\Services\ModerationEntitySettings;
-use Modules\AI\Tests\Stubs\Moderation\ModeratedTestModel;
-use Modules\AI\Tests\Stubs\Moderation\ModeratedTestModelAdapter;
-use Modules\Core\Approvals\Operation;
-use Modules\Core\Events\ModificationRequiresModeration;
-use Modules\Core\Models\Modification;
-use Modules\Core\Models\User;
-use Modules\Core\Services\ModerationAdapterRegistry;
+use Laraplate\AI\Jobs\ApproveModificationJob;
+use Laraplate\AI\Listeners\HandleModificationModerationListener;
+use Laraplate\AI\Services\ModerationEntitySettings;
+use Laraplate\AI\Tests\Stubs\Moderation\ModeratedTestModel;
+use Laraplate\AI\Tests\Stubs\Moderation\ModeratedTestModelAdapter;
+use Laraplate\Core\Approvals\Operation;
+use Laraplate\Core\Events\ModificationRequiresModeration;
+use Laraplate\Core\Models\Modification;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\ModerationAdapterRegistry;
 
 beforeEach(function (): void {
     ModeratedTestModel::createTable();

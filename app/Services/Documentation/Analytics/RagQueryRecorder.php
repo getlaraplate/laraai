@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Analytics;
+namespace Laraplate\AI\Services\Documentation\Analytics;
 
 use function ai_config_bool;
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Providers\RoleTokenUsage;
-use Modules\AI\Ai\Rag\Judge\JudgeRun;
-use Modules\AI\Jobs\LogRagQueryJob;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Providers\RoleTokenUsage;
+use Laraplate\AI\Ai\Rag\Judge\JudgeRun;
+use Laraplate\AI\Jobs\LogRagQueryJob;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\Core\Models\User;
 use Throwable;
 
 /**
