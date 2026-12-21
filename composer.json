@@ -15,13 +15,14 @@
     }
   ],
   "license": "AGPL-3.0-or-later",
-  "type": "laravel-module",
+  "type": "library",
   "require": {
     "php": ">=8.5",
     "laravel/framework": "^13.0",
     "neuron-core/neuron-ai": "^4.1",
     "aws/aws-sdk-php": "^3.399",
-    "google/auth": "^1.55"
+    "google/auth": "^1.55",
+    "getlaraplate/laracore": "^2.0"
   },
   "scripts": {
     "update:requirements": [
