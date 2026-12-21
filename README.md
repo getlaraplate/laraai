@@ -44,33 +44,7 @@ The AI Module provides artificial intelligence capabilities for embeddings gener
 
 ## Installation
 
-If you want to add this module to your project, you can use the `joshbrw/laravel-module-installer` package.
-
-Add repository to your `composer.json` file:
-
-```json
-"repositories": [
-    {
-        "type": "composer",
-        "url": "https://github.com/getlaraplate/laracore.git"
-    },
-    {
-        "type": "composer",
-        "url": "https://github.com/getlaraplate/laraai.git"
-    }
-]
-```
-
-```bash
-composer require joshbrw/laravel-module-installer getlaraplate/laracore getlaraplate/laraai
-```
-
-Then, you can install the module by running the following command:
-
-```bash
-php artisan module:install Core
-php artisan module:install AI
-```
+The module is installed with Core's `php artisan laraplate:install` (coming in this phase of the package work) and, in the development host, as a submodule under `Modules/`.
 
 ## Configuration
 
