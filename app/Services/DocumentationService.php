@@ -31,6 +31,7 @@ use Laraplate\AI\Services\Documentation\DocumentationMetadata;
 use Laraplate\AI\Services\Documentation\DocumentAudiencePolicy;
 use Laraplate\AI\Services\Documentation\FileDocumentReader;
 use Laraplate\AI\Services\Documentation\PermissionRequirementAudit;
+use Laraplate\Core\Contracts\IModuleNamespaceResolver;
 use Laraplate\Core\Models\Permission;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\RAG\Document;
@@ -515,10 +516,25 @@ final readonly class DocumentationService
         return $roots;
     }
 
+    /**
+     * The source prefix of a root: the module that owns a `docs/rag` folder, by the name it declares wherever it is
+     * installed (`Modules/CMS` or `vendor/getlaraplate/laracms`), else the application's own folder, else configuration.
+     */
     private function prefixFromHelperPath(string $path): string
     {
         $normalized = str_replace('\\', '/', $path);
         $base = str_replace('\\', '/', base_path());
+
+        if (preg_match('#/docs/rag/?$#', $normalized) === 1 && app()->bound(IModuleNamespaceResolver::class)) {
+            $resolver = app(IModuleNamespaceResolver::class);
+            $rag = mb_rtrim($normalized, '/');
+            $module = $resolver->moduleOfPath($rag);
+
+            // Only the docs/rag folder at the root of the module: the module root itself is not inside the module.
+            if ($module !== null && $module !== $resolver->moduleOfPath(dirname($rag, 2))) {
+                return 'faq-module-' . $module;
+            }
+        }
 
         if (preg_match('#/Modules/([^/]+)/docs/rag/?$#', $normalized, $matches)) {
             return 'faq-module-' . $matches[1];

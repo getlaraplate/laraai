@@ -248,7 +248,7 @@ final readonly class AssistanceContextPolicy
     {
         $normalized = str_replace('\\', '/', $value);
 
-        return preg_match('#(?:^|/)(?:srv|home|var|Modules|app)/|\.(?:php|env|sql)$#iu', $normalized) === 1;
+        return preg_match('#(?:^|/)(?:srv|home|var|Modules|app|vendor)/|\.(?:php|env|sql)$#iu', $normalized) === 1;
     }
 
     /**
