@@ -12,13 +12,29 @@ use Laraplate\AI\Services\DocumentationService;
 use Laraplate\Core\Contracts\IModuleNamespaceResolver;
 use Laraplate\Core\Tests\Stubs\FakeModuleNamespaceResolver;
 use Laraplate\Core\Tests\Support\UsesVendorLayoutFixture;
+use Nwidart\Modules\Facades\Module as Modules;
+use Nwidart\Modules\Module;
 
 uses(RefreshDatabase::class, UsesVendorLayoutFixture::class);
 
 it('reads the AI vendor from the module without a Modules path', function (): void {
+    // The native modules are Core and the Laraplate packages Core suggests, in the order the repository scans them.
+    $core_composer = json_decode((string) file_get_contents(module_path('Core', 'composer.json')), true, 512, JSON_THROW_ON_ERROR);
+    $native_packages = [
+        $core_composer['name'],
+        ...array_filter(array_keys($core_composer['suggest']), static fn (string $package): bool => str_starts_with($package, 'getlaraplate/')),
+    ];
+    $native_modules = array_values(array_map(
+        static fn (Module $module): string => $module->getName(),
+        array_filter(Modules::all(), static fn (Module $module): bool => in_array($module->getComposerAttr('name'), $native_packages, true)),
+    ));
+    sort($native_modules);
+
+    expect($native_modules)->toHaveCount(count($native_packages))->toContain('AI', 'Core');
+
     $native_rag = array_map(
         static fn (string $module): string => base_path("Modules/{$module}/docs/rag"),
-        ['AI', 'CMS', 'CRM', 'Core', 'ERP', 'MES', 'SAO', 'Shop'],
+        $native_modules,
     );
 
     expect(rag_paths())->toBe([...$native_rag, base_path('docs/rag')]);
