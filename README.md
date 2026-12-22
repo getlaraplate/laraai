@@ -44,7 +44,17 @@ The AI Module provides artificial intelligence capabilities for embeddings gener
 
 ## Installation
 
-The module is installed with Core's `php artisan laraplate:install` (coming in this phase of the package work) and, in the development host, as a submodule under `Modules/`.
+The module is the Composer package `getlaraplate/laraai`. It requires `getlaraplate/laracore`, which Composer installs with it. In a Laravel 13 application that requires Core, install it through Core's installer:
+
+```bash
+php artisan laraplate:install --modules=ai
+```
+
+The command runs `composer require getlaraplate/laraai` after a yes (without interaction, naming the module is the consent), enables the module and the modules it requires in `modules_statuses.json`, and runs the migrations after a yes or under `--migrate`. When you require the package yourself, `php artisan laraplate:install` preselects it in its module prompt; without interaction, name it in `--modules`. The module loads six global helper functions through Composer's `autoload.files`: `ai_config_string`, `ai_config_nullable_string`, `ai_config_bool`, `ai_config_int`, `ai_config_float` and `rag_paths`. Each is guarded with `function_exists`, so an application that declares one of these names without a guard fails with a redeclaration error.
+
+Before the first `composer require`, read Core's installation guide, `docs/INSTALLING_LARAPLATE.md` in `getlaraplate/laracore`: the two Composer plugins to allow or deny, the global helper functions, and the configuration the command leaves to the application.
+
+In the `laraplate` development host the module is a submodule under `Modules/`; that repository is not an install path.
 
 ## Configuration
 
