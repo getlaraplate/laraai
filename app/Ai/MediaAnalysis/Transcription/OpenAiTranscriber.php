@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis\Transcription;
+namespace Laraplate\AI\Ai\MediaAnalysis\Transcription;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\AI\Ai\SelfHosted\ServiceRequestId;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaTranscriber;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\MediaSizeLimit;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Ai\SelfHosted\ServiceRequestId;
 use Throwable;
 
 /**

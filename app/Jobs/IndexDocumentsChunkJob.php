@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchIndexes;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchIndexes;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
 use Throwable;
 
 /**

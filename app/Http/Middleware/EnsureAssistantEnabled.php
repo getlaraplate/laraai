@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Middleware;
+namespace Laraplate\AI\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Modules\AI\Services\Assistance\AssistantCapabilities;
+use Laraplate\AI\Services\Assistance\AssistantCapabilities;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

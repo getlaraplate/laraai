@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation;
+namespace Laraplate\AI\Services\Documentation;
 
 use NeuronAI\RAG\Document;
 

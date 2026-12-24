@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Judge;
+namespace Laraplate\AI\Ai\Rag\Judge;
 
 use NeuronAI\Chat\Messages\Message;
 use NeuronAI\Chat\Messages\UserMessage;
@@ -14,7 +14,7 @@ use Override;
 /**
  * {@see RelevanceJudgeStage} as a Neuron post-processor, so that every documentation path can put it in its
  * chain: the agent behind `ai:help` as its RAG post-processor, the in-app assistant through
- * {@see \Modules\AI\Ai\Rag\Pipeline\DocumentationPipeline}.
+ * {@see \Laraplate\AI\Ai\Rag\Pipeline\DocumentationPipeline}.
  *
  * A later round asks `$retrieval`, the strategy that found the candidates, with the query the judge proposed.
  * Off, it hands the documents on as they came and calls no model. The last run stays readable, for the

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
-use Modules\AI\Data\WidgetObject;
-use Modules\AI\Services\Assistance\Widgets\GraphWidgetRequest;
-use Modules\AI\Services\Assistance\Widgets\WidgetObjectCollector;
-use Modules\Core\Services\Crud\Aggregate\AggregateLimits;
+use Laraplate\AI\Data\WidgetObject;
+use Laraplate\AI\Services\Assistance\Widgets\GraphWidgetRequest;
+use Laraplate\AI\Services\Assistance\Widgets\WidgetObjectCollector;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateLimits;
 
 /**
  * Lets the model show the user a figure, a chart or the relation map of a record in its message. The model writes

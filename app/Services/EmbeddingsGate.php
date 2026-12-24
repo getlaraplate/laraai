@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use function ai_config_bool;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Search\Traits\Searchable;
+use Laraplate\Core\Search\Traits\Searchable;
 
 /**
  * Whether the embeddings pipeline may work on a model: the master switch (the seeded setting
  * `features.embeddings.enabled`, off), the per-module allowlist and, for a model that is to be
  * embedded, the `Searchable` trait and the model's own `isEmbeddable()`, which holds while the vector
- * profile provider ({@see \Modules\AI\Ai\Embeddings\ActiveEmbeddingProfileProvider}) answers a
+ * profile provider ({@see \Laraplate\AI\Ai\Embeddings\ActiveEmbeddingProfileProvider}) answers a
  * profile, that is while the master switch is on and the active profile is configured. Every listener,
  * the repair command and the discovery of embeddable models ask here, so they cover the same models.
  */

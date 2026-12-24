@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Exception;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Models\Concerns\HasTranslations;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionProbe;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Models\Concerns\HasTranslations;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IProfileVectorIndex;
 use NeuronAI\RAG\Document;
 
 /**
@@ -25,7 +25,7 @@ use NeuronAI\RAG\Document;
  * semantics: a locale whose text (content hash) and embedding model (model_key)
  * are both unchanged is kept, only changed or model-stale locales are replaced,
  * and locales that no longer exist are dropped. Extracted from
- * {@see \Modules\AI\Jobs\GenerateEmbeddingsJob} so the single-model job and the
+ * {@see \Laraplate\AI\Jobs\GenerateEmbeddingsJob} so the single-model job and the
  * bulk indexing path share one store implementation and cannot diverge.
  *
  * @phpstan-type StaleItem array{row_locale: string|null, content_hash: string, text_index: int, vectors: null}|array{row_locale: string|null, content_hash: string, text_index: null, vectors: list<mixed>}
@@ -59,7 +59,7 @@ final readonly class ModelEmbeddingSynchronizer
 
     /**
      * The context header a model declares for the text of a locale
-     * ({@see \Modules\Core\Search\Traits\Searchable::embedHeader()}), as one line of at most
+     * ({@see \Laraplate\Core\Search\Traits\Searchable::embedHeader()}), as one line of at most
      * {@see HEADER_LIMIT} characters; null when the model declares none.
      */
     public static function headerFor(Model $model, string $locale): ?string

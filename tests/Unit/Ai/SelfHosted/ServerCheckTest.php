@@ -6,7 +6,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\SelfHosted\ServerCheck;
+use Laraplate\AI\Ai\SelfHosted\ServerCheck;
 
 /**
  * Replaces every fake of the test (Http::fake() registrations are additive and the first match wins).

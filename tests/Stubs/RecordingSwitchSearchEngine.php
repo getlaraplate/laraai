@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
+use Laraplate\Core\Search\Contracts\IReportsVectorDimensions;
+use Laraplate\Core\Search\Contracts\ISearchEngine;
+use Laraplate\Core\Search\Support\ScoutWheres;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 use Laravel\Scout\Builder;
 use Laravel\Scout\Engines\Engine;
-use Modules\Core\Search\Contracts\IReportsVectorDimensions;
-use Modules\Core\Search\Contracts\ISearchEngine;
-use Modules\Core\Search\Support\ScoutWheres;
-use Modules\Core\Search\Support\VectorProfileContext;
 use RuntimeException;
 
 /**

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Models;
+namespace Laraplate\AI\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\AI\Enums\AITables;
-use Modules\Core\Models\User;
-use Modules\Core\Overrides\Model;
+use Laraplate\AI\Enums\AITables;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Overrides\Model;
 use Override;
 
 /**

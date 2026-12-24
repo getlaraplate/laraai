@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Providers;
+namespace Laraplate\AI\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
-use Modules\AI\Listeners\HandleAiTextGenerationListener;
-use Modules\AI\Listeners\HandleBulkModelIndexingListener;
-use Modules\AI\Listeners\HandleMediaAnalysisListener;
-use Modules\AI\Listeners\HandleModelIndexingListener;
-use Modules\AI\Listeners\HandleModelTranslationListener;
-use Modules\AI\Listeners\HandleModificationApprovedTranslationListener;
-use Modules\AI\Listeners\HandleModificationModerationListener;
-use Modules\AI\Listeners\HandleTranslationReembeddingListener;
-use Modules\Core\Events\AiTextGenerationRequested;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Events\ModelsRequireIndexing;
-use Modules\Core\Events\ModificationApproved;
-use Modules\Core\Events\ModificationRequiresModeration;
-use Modules\Core\Events\TranslatedModelSaved;
-use Modules\Core\Events\TranslationRequiresReembedding;
+use Laraplate\AI\Listeners\HandleAiTextGenerationListener;
+use Laraplate\AI\Listeners\HandleBulkModelIndexingListener;
+use Laraplate\AI\Listeners\HandleMediaAnalysisListener;
+use Laraplate\AI\Listeners\HandleModelIndexingListener;
+use Laraplate\AI\Listeners\HandleModelTranslationListener;
+use Laraplate\AI\Listeners\HandleModificationApprovedTranslationListener;
+use Laraplate\AI\Listeners\HandleModificationModerationListener;
+use Laraplate\AI\Listeners\HandleTranslationReembeddingListener;
+use Laraplate\Core\Events\AiTextGenerationRequested;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Events\ModelsRequireIndexing;
+use Laraplate\Core\Events\ModificationApproved;
+use Laraplate\Core\Events\ModificationRequiresModeration;
+use Laraplate\Core\Events\TranslatedModelSaved;
+use Laraplate\Core\Events\TranslationRequiresReembedding;
 use Override;
 
 final class EventServiceProvider extends ServiceProvider

@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\InAppAssistanceService;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
-use Modules\AI\Services\Assistance\Proposals\UiProposalCollector;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
-use Modules\Core\Models\Modification;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\InAppAssistanceService;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
+use Laraplate\AI\Services\Assistance\Proposals\UiProposalCollector;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Laraplate\Core\Models\Modification;
+use Laraplate\Core\Models\User;
 use NeuronAI\Tools\Tool;
 
 uses(Illuminate\Foundation\Testing\RefreshDatabase::class);

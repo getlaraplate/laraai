@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Proposals;
+namespace Laraplate\AI\Services\Assistance\Proposals;
 
 /**
  * The JSON Schema subset a client may declare for a value it lets the assistant propose.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console\Concerns;
+namespace Laraplate\AI\Console\Concerns;
 
 use Illuminate\Filesystem\Filesystem;
 

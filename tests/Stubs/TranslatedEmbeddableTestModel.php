@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Contracts\ITranslatableModel;
-use Modules\Core\Models\Concerns\HasTranslations;
-use Modules\Core\Search\Traits\Searchable;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Contracts\ITranslatableModel;
+use Laraplate\Core\Models\Concerns\HasTranslations;
+use Laraplate\Core\Search\Traits\Searchable;
 use Override;
 
 /**

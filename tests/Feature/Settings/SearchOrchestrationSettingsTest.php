@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Search\AiSearchStrategyResolver;
-use Modules\AI\Services\LlmSearchService;
-use Modules\Core\Models\Setting;
-use Modules\Core\Search\Enums\SearchMode;
-use Modules\Core\Services\DatabaseConfigOverlay;
-use Modules\Core\Services\PerModelSettingResolver;
-use Modules\Core\Services\SettingsCacheCoordinator;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Search\AiSearchStrategyResolver;
+use Laraplate\AI\Services\LlmSearchService;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Search\Enums\SearchMode;
+use Laraplate\Core\Services\DatabaseConfigOverlay;
+use Laraplate\Core\Services\PerModelSettingResolver;
+use Laraplate\Core\Services\SettingsCacheCoordinator;
 
 /**
  * Stores an operator's value on a seeded AI setting and applies the overlay the way a request does.

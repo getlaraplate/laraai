@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
-use Modules\AI\Tests\Unit\SearchableModelStub;
+use Laraplate\AI\Tests\Unit\SearchableModelStub;
 use Override;
 
 /**

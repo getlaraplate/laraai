@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation;
 
 /**
  * Shared information-retrieval math for `@k` evaluation metrics.

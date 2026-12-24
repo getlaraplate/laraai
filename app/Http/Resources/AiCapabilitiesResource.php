@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Resources;
+namespace Laraplate\AI\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\AI\Services\Assistance\AssistantCapabilities;
+use Laraplate\AI\Services\Assistance\AssistantCapabilities;
 use Override;
 
 /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Evaluation;
+namespace Laraplate\AI\Services\Evaluation;
 
 /**
  * What every case of an evaluation dataset must satisfy, whatever the dataset measures: an identity

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -14,8 +14,8 @@ use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
 use Throwable;
 
 /**

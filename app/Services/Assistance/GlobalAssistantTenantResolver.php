@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
-use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
-use Modules\Core\Models\User;
+use Laraplate\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
+use Laraplate\Core\Models\User;
 
 final readonly class GlobalAssistantTenantResolver implements AssistantTenantResolverInterface
 {

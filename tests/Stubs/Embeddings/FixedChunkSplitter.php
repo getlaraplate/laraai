@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Embeddings;
+namespace Laraplate\AI\Tests\Stubs\Embeddings;
 
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Splitter\AbstractSplitter;

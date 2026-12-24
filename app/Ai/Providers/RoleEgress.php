@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Providers\Models\ProviderConfiguration;
-use Modules\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Providers\Models\ProviderConfiguration;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
 use Throwable;
 
 /**
@@ -43,7 +43,7 @@ final readonly class RoleEgress
     /**
      * True when the role's text goes to an external service, false when it stays on a server the
      * installation declares, null when it cannot be told. `$role` is an {@see AiRole} or the value of
-     * an {@see \Modules\AI\Enums\AiModelFeature}; the embedding role is the active embedding profile.
+     * an {@see \Laraplate\AI\Enums\AiModelFeature}; the embedding role is the active embedding profile.
      */
     public function leavesInstallation(string $role): ?bool
     {

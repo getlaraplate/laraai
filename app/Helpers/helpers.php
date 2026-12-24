@@ -115,25 +115,13 @@ if (! function_exists('rag_paths')) {
             filter: $filter,
         );
 
+        // The native vendor is the one AI declares in its own composer.json, wherever the repository found the module.
         $native_vendor = '';
+        $ai_module = class_exists($module_class) ? $module_class::find('AI') : null;
 
-        if (class_exists($module_class)) {
-            $ai_module = $module_class::find('AI');
+        if ($ai_module !== null) {
             $vendor = $ai_module->getComposerAttr('vendor', '');
             $native_vendor = is_string($vendor) ? $vendor : '';
-        }
-
-        if ($native_vendor === '') {
-            $ai_composer = base_path('Modules/AI/composer.json');
-
-            if (is_file($ai_composer)) {
-                $decoded = json_decode((string) file_get_contents($ai_composer), true);
-
-                if (is_array($decoded)) {
-                    $vendor = $decoded['vendor'] ?? '';
-                    $native_vendor = is_string($vendor) ? $vendor : '';
-                }
-            }
         }
 
         $configured = config('ai.features.faq.documentation_path');

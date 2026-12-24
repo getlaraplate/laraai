@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Pipeline;
+namespace Laraplate\AI\Ai\Rag\Pipeline;
 
-use Modules\AI\Ai\Rag\Judge\JudgeRun;
+use Laraplate\AI\Ai\Rag\Judge\JudgeRun;
 use NeuronAI\RAG\Document;
 
 /**

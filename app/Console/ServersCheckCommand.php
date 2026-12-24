@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Ai\Providers\AiRole;
-use Modules\AI\Ai\Providers\RoleEgress;
-use Modules\AI\Ai\SelfHosted\ServerCheck;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Ai\Providers\AiRole;
+use Laraplate\AI\Ai\Providers\RoleEgress;
+use Laraplate\AI\Ai\SelfHosted\ServerCheck;
 use Override;
 use Throwable;
 
@@ -27,7 +27,7 @@ final class ServersCheckCommand extends Command
     protected $signature = 'ai:servers:check';
 
     #[Override]
-    protected $description = 'Say per role whether text leaves the installation, then probe the configured embeddings, rerank and transcription servers and report what is misconfigured <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Say per role whether text leaves the installation, then probe the configured embeddings, rerank and transcription servers and report what is misconfigured <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(ServerCheck $check, RoleEgress $egress): int
     {

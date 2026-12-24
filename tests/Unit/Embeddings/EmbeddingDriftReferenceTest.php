@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Storage;
-use Modules\AI\Ai\Embeddings\EmbeddingDriftReference;
-use Modules\AI\Ai\Embeddings\EmbeddingDriftReferenceException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDriftReference;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDriftReferenceException;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
 
 beforeEach(function (): void {
     Storage::fake('local');

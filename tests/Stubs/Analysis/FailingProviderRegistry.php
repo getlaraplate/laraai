@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Analysis;
+namespace Laraplate\AI\Tests\Stubs\Analysis;
 
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 use Override;
 use RuntimeException;
 

@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Observers;
+namespace Laraplate\AI\Observers;
 
-use Modules\AI\Models\MediaAnalysis;
-use Modules\Core\Models\Media;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\Core\Models\Media;
 
 /**
  * The analysis is shared by every media of one file (M15), so it is refcounted (M19): it is

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 use Illuminate\Auth\Access\AuthorizationException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Models\User;
 use Throwable;
 use UnexpectedValueException;
 

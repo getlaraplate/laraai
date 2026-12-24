@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Tests\Stubs\Documentation\FakeDocumentationSearch;
 
 beforeEach(function (): void {
     config()->set('ai.features.faq.max_documents', 5);

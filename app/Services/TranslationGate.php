@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use function ai_config_bool;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Contracts\ITranslatableModel;
-use Modules\Core\Models\Concerns\HasTranslations;
+use Laraplate\Core\Contracts\ITranslatableModel;
+use Laraplate\Core\Models\Concerns\HasTranslations;
 
 /**
  * Whether a model is translated automatically: the master switch (the seeded setting

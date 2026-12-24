@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelRegistry;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelRegistry;
 
 it('builds the vision profile from the vision choice', function (): void {
     config()->set('ai.features.media_analysis.vision.model', 'anthropic:claude-sonnet-5');

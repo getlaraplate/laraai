@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
 use NeuronAI\Providers\AIProviderInterface;
 use NeuronAI\RAG\VectorStore\VectorStoreInterface;
 

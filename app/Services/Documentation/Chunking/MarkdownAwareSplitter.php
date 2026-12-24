@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Chunking;
+namespace Laraplate\AI\Services\Documentation\Chunking;
 
 use InvalidArgumentException;
 use NeuronAI\RAG\Document;

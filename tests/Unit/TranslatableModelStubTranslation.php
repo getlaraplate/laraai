@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Unit;
+namespace Laraplate\AI\Tests\Unit;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Services\Translation\Definitions\ITranslated;
+use Laraplate\Core\Services\Translation\Definitions\ITranslated;
 
 class TranslatableModelStubTranslation extends Model implements ITranslated
 {

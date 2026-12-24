@@ -6,11 +6,11 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Console\TranslateMissingCommand;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Tests\Stubs\TranslatableMissingTestModel;
-use Modules\AI\Tests\Stubs\Translation\CountingBusDispatcher;
-use Modules\AI\Tests\Stubs\Translation\FixedTranslatableModelClassNames;
+use Laraplate\AI\Console\TranslateMissingCommand;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Tests\Stubs\TranslatableMissingTestModel;
+use Laraplate\AI\Tests\Stubs\Translation\CountingBusDispatcher;
+use Laraplate\AI\Tests\Stubs\Translation\FixedTranslatableModelClassNames;
 use Symfony\Component\Console\Tester\CommandTester;
 
 function streamsMissingCommand(): TranslateMissingCommand

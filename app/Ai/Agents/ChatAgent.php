@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Agents;
+namespace Laraplate\AI\Ai\Agents;
 
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Exceptions\AssistancePolicyViolationException;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Exceptions\AssistancePolicyViolationException;
 use NeuronAI\Agent\Agent;
 use NeuronAI\Chat\Messages\SystemMessage;
 use NeuronAI\Chat\Messages\UserMessage;

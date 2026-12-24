@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console\Concerns;
+namespace Laraplate\AI\Console\Concerns;
 
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
 
 /**
  * The `--profile` option of the documentation index commands: developer, user, or all.

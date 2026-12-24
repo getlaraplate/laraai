@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Models;
+namespace Laraplate\AI\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Modules\AI\Enums\AITables;
-use Modules\Core\Contracts\IsPartOfParent;
-use Modules\Core\Overrides\Model;
+use Laraplate\AI\Enums\AITables;
+use Laraplate\Core\Contracts\IsPartOfParent;
+use Laraplate\Core\Overrides\Model;
 use Override;
 
 /**

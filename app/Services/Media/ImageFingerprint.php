@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Media;
+namespace Laraplate\AI\Services\Media;
 
 use GdImage;
 use InvalidArgumentException;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Requests;
+namespace Laraplate\AI\Tests\Stubs\Requests;
 
-use Modules\AI\Http\Requests\SendMessageRequest;
+use Laraplate\AI\Http\Requests\SendMessageRequest;
 use Override;
 
 /**

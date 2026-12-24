@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisGate;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisGate;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\Core\Models\Setting;
 
 it('is off when nothing turns it on', function (): void {
     config()->set('ai.features.media_analysis.enabled', null);

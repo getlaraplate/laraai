@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Services\ModerationEntitySettings;
-use Modules\AI\Tests\Stubs\Moderation\ModeratedTestModel;
-use Modules\AI\Tests\Stubs\Moderation\ModeratedTestModelAdapter;
-use Modules\Core\Models\Setting;
-use Modules\Core\Services\ModerationAdapterRegistry;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Services\ModerationEntitySettings;
+use Laraplate\AI\Tests\Stubs\Moderation\ModeratedTestModel;
+use Laraplate\AI\Tests\Stubs\Moderation\ModeratedTestModelAdapter;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Services\ModerationAdapterRegistry;
 
 it('declares one disabled switch per model with a registered moderation adapter', function (): void {
     $registry = new ModerationAdapterRegistry();

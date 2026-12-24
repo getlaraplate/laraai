@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Proposals;
+namespace Laraplate\AI\Services\Assistance\Proposals;
 
-use Modules\AI\Data\UiProposal;
-use Modules\Core\Rules\PreferencesBag;
+use Laraplate\AI\Data\UiProposal;
+use Laraplate\Core\Rules\PreferencesBag;
 
 /**
  * The targets a client declares it is willing to have proposed, read from `context.page.proposable`.

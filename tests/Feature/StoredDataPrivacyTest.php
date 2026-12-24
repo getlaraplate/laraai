@@ -7,12 +7,12 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\ConversationSummary;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\ContextualSuggestionService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\ConversationSummary;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\ContextualSuggestionService;
+use Laraplate\Core\Models\User;
 
 uses(RefreshDatabase::class);
 

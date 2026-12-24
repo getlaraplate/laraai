@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
-use Modules\AI\Ai\Providers\Models\CatalogResult;
-use Modules\AI\Ai\Providers\Models\ModelCatalog;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\ProviderListingStatus;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Ai\Providers\Models\CatalogResult;
+use Laraplate\AI\Ai\Providers\Models\ModelCatalog;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\ProviderListingStatus;
+use Laraplate\Core\Models\Setting;
 use Override;
 
 /**
@@ -24,7 +24,7 @@ final class RefreshAiModelsCommand extends Command
                             {--setting= : Refresh only this model setting, e.g. features.chat.model}';
 
     #[Override]
-    protected $description = 'Refresh the model choices of the AI model settings from the providers <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Refresh the model choices of the AI model settings from the providers <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function handle(ModelCatalog $catalog): int
     {

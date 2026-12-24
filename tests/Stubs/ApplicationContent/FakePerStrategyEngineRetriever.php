@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\ApplicationContent;
+namespace Laraplate\AI\Tests\Stubs\ApplicationContent;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
  * Fake {@see PerStrategyEngineRetrieverInterface} for feature tests: returns

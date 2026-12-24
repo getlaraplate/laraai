@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Exceptions\AssistancePolicyViolationException;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Exceptions\AssistancePolicyViolationException;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
 
 function recentTurnsContext(array $turns): AssistantPromptContext
 {

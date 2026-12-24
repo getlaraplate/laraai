@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Writes;
+namespace Laraplate\AI\Services\Assistance\Writes;
 
-use Modules\AI\Enums\WriteProposalStatus;
+use Laraplate\AI\Enums\WriteProposalStatus;
 
 /**
  * What applying a stored write proposal came to: the final status and the outcome the person is shown.

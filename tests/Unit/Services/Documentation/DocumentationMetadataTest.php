@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
 use NeuronAI\RAG\Document;
 
 function legacy_documentation_document(array $metadata = ['heading_breadcrumb' => []]): Document

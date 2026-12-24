@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Search\AiSearchStrategyResolver;
-use Modules\AI\Services\CrossEncoderService;
-use Modules\AI\Services\LlmQueryIntentParser;
-use Modules\AI\Services\SearchEmbedder;
-use Modules\AI\Services\SearchOrchestratorAgent;
-use Modules\Core\Search\Contracts\IQueryIntentParser;
-use Modules\Core\Search\Contracts\IReranker;
-use Modules\Core\Search\Contracts\ISearchPlanner;
-use Modules\Core\Search\Contracts\ISearchStrategyResolver;
-use Modules\Core\Search\Enums\SearchMode;
-use Modules\Core\Search\Services\FallbackSearchPlanner;
-use Modules\Core\Search\Services\HeuristicReranker;
-use Modules\Core\Search\Services\SimpleQueryIntentParser;
+use Laraplate\AI\Search\AiSearchStrategyResolver;
+use Laraplate\AI\Services\CrossEncoderService;
+use Laraplate\AI\Services\LlmQueryIntentParser;
+use Laraplate\AI\Services\SearchEmbedder;
+use Laraplate\AI\Services\SearchOrchestratorAgent;
+use Laraplate\Core\Search\Contracts\IQueryIntentParser;
+use Laraplate\Core\Search\Contracts\IReranker;
+use Laraplate\Core\Search\Contracts\ISearchPlanner;
+use Laraplate\Core\Search\Contracts\ISearchStrategyResolver;
+use Laraplate\Core\Search\Enums\SearchMode;
+use Laraplate\Core\Search\Services\FallbackSearchPlanner;
+use Laraplate\Core\Search\Services\HeuristicReranker;
+use Laraplate\Core\Search\Services\SimpleQueryIntentParser;
 
 beforeEach(function (): void {
     config()->set('ai.features.search_orchestration.enabled', true);

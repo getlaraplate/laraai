@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Assistance;
+namespace Laraplate\AI\Tests\Stubs\Assistance;
 
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Tools\ContextualToolProviderInterface;
-use Modules\AI\Services\Tools\ToolDefinition;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Tools\ContextualToolProviderInterface;
+use Laraplate\AI\Services\Tools\ToolDefinition;
 use Override;
 
 /**

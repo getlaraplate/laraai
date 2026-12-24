@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 use Closure;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\GeneratedConversationTitle;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\GeneratedConversationTitle;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
 use NeuronAI\Chat\Messages\UserMessage;
 use Throwable;
 

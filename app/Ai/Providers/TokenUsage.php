@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
 use NeuronAI\Agent\AgentInterface;
 use NeuronAI\Chat\Messages\Usage;

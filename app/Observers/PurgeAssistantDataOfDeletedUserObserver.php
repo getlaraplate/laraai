@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Observers;
+namespace Laraplate\AI\Observers;
 
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\AI\Models\Conversation;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\Core\Models\User;
 
 /**
  * A user is soft deleted by default, and a soft delete never reaches the foreign keys that cascade

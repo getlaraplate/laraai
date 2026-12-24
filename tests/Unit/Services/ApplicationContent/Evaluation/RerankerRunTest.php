@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\ApplicationContent\Evaluation\RerankerRun;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RerankerRun;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
  * An evaluation asks for the reranked ordering of every case, but a reranker that is down leaves the fused

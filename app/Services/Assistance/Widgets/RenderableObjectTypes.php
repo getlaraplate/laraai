@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Widgets;
+namespace Laraplate\AI\Services\Assistance\Widgets;
 
-use Modules\AI\Data\WidgetObject;
+use Laraplate\AI\Data\WidgetObject;
 
 /**
  * The types of object a page declares it can render, read from `context.page.objects`.

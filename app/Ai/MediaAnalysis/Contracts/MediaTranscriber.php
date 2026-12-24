@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis\Contracts;
+namespace Laraplate\AI\Ai\MediaAnalysis\Contracts;
 
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
 
 /**
  * Speech-to-text transcription of an audio/video file (M17, M20). Returns the

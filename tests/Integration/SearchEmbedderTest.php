@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\SearchEmbedder;
-use Modules\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\AI\Services\SearchEmbedder;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
 
 it('implements ITextEmbedder contract', function (): void {
     $ref = new ReflectionClass(SearchEmbedder::class);

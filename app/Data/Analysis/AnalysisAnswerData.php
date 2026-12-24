@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Data\Analysis;
+namespace Laraplate\AI\Data\Analysis;
 
 use NeuronAI\StructuredOutput\SchemaProperty;
 

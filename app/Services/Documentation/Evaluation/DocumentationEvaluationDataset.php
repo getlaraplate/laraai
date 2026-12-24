@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Evaluation;
+namespace Laraplate\AI\Services\Documentation\Evaluation;
 
 use InvalidArgumentException;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Evaluation\EvaluationDatasetReader;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Evaluation\EvaluationDatasetReader;
 
 final readonly class DocumentationEvaluationDataset
 {

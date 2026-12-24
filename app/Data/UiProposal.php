@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Data;
+namespace Laraplate\AI\Data;
 
 /**
  * A change the assistant suggests to the user's own client. It names a target and a value and

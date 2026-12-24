@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Scope;
+namespace Laraplate\AI\Services\Assistance\Scope;
 
-use Modules\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantProfile;
 
 final readonly class AssistantScopeResolver
 {

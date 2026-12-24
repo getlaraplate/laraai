@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchActivation;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchIndexes;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
-use Modules\AI\Tests\Stubs\RecordingProfileVectorIndex;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchActivation;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchIndexes;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
+use Laraplate\AI\Tests\Stubs\RecordingProfileVectorIndex;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IProfileVectorIndex;
 
 beforeEach(function (): void {
     Event::fake([ModelPreProcessingCompleted::class]);

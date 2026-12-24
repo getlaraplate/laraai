@@ -3,23 +3,23 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Data\ModerationResult;
-use Modules\AI\Enums\ModerationApprovalMode;
-use Modules\AI\Enums\ModerationVerdict;
-use Modules\AI\Jobs\ApproveModificationJob;
-use Modules\AI\Services\ModerationService;
-use Modules\AI\Services\ModerationSystemUser;
-use Modules\AI\Tests\Stubs\Moderation\ModeratedTestModel;
-use Modules\Core\Approvals\Operation;
-use Modules\Core\Data\ModerationInput;
-use Modules\Core\Data\ModerationRequest;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Models\Approval;
-use Modules\Core\Models\Disapproval;
-use Modules\Core\Models\Modification;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
-use Modules\Core\Services\ModerationAdapterRegistry;
+use Laraplate\AI\Data\ModerationResult;
+use Laraplate\AI\Enums\ModerationApprovalMode;
+use Laraplate\AI\Enums\ModerationVerdict;
+use Laraplate\AI\Jobs\ApproveModificationJob;
+use Laraplate\AI\Services\ModerationService;
+use Laraplate\AI\Services\ModerationSystemUser;
+use Laraplate\AI\Tests\Stubs\Moderation\ModeratedTestModel;
+use Laraplate\Core\Approvals\Operation;
+use Laraplate\Core\Data\ModerationInput;
+use Laraplate\Core\Data\ModerationRequest;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Models\Approval;
+use Laraplate\Core\Models\Disapproval;
+use Laraplate\Core\Models\Modification;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\ModerationAdapterRegistry;
 
 beforeEach(function (): void {
     LocaleContext::set('en');
@@ -205,7 +205,7 @@ it('never applies a request a human rejects after the AI preliminary disapproval
 
     $moderator = User::factory()->create();
     $moderator->assignRole(Role::findOrCreate('superadmin', 'web'));
-    resolve(Modules\Core\Services\ModificationVoteService::class)->cast($moderator, $modification->fresh(), false, 'Off topic');
+    resolve(Laraplate\Core\Services\ModificationVoteService::class)->cast($moderator, $modification->fresh(), false, 'Off topic');
 
     expect($modification->fresh()->active)->toBeFalse()
         ->and($modification->fresh()->disapprovals()->count())->toBe(2)

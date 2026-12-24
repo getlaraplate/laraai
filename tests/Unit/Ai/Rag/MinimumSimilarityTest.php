@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Rag\RecordingPostProcessor;
-use Modules\AI\Ai\Rag\Retrieval\MinimumSimilarity;
+use Laraplate\AI\Ai\Rag\RecordingPostProcessor;
+use Laraplate\AI\Ai\Rag\Retrieval\MinimumSimilarity;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\RAG\Document;
 

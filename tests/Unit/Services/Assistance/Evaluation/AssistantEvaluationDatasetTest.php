@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantMode;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
+use Laraplate\AI\Enums\AssistantMode;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
 
 function assistantDatasetArray(array $o = []): array
 {

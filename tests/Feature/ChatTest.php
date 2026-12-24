@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AITables;
-use Modules\AI\Models\Conversation;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\AITables;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\Core\Models\User;
 
 test('it can create a conversation', function (): void {
     /** @var User $user */

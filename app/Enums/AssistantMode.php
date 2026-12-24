@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Enums;
+namespace Laraplate\AI\Enums;
 
 /**
  * How the in-app assistant answers a message. `Chat` is the normal answer; `Analysis` answers by

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation;
 
-use Modules\Core\Search\Contracts\IReportsVectorSimilarity;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
-use Modules\Core\Search\DTOs\VectorProfile;
+use Laraplate\Core\Search\Contracts\IReportsVectorSimilarity;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\DTOs\VectorProfile;
 
 /**
  * The similarity floor `test:ai:tune-retrieval` recommends for the active embedding profile, measured on

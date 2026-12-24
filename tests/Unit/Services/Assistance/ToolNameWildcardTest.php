@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
-use Modules\AI\Services\Assistance\Policies\CompiledAssistantPolicy;
-use Modules\AI\Services\Assistance\Policies\ToolNameMatcher;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
+use Laraplate\AI\Services\Assistance\Policies\CompiledAssistantPolicy;
+use Laraplate\AI\Services\Assistance\Policies\ToolNameMatcher;
 
 function wildcardRuleSet(array $allowed, array $denied = []): AssistantPolicyRuleSet
 {

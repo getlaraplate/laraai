@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
 
 test('active resolves the configured multilingual-e5-small profile', function (): void {
     $profile = app(EmbeddingModelRegistry::class)->active();
@@ -83,10 +83,10 @@ it('resolves the provider and service model of the overridden profile in the fac
     $registry = app(EmbeddingModelRegistry::class);
 
     $sent = $registry->withActive('openai_compatible:all-MiniLM-L6-v2', function (): ?string {
-        $client = new Modules\AI\Tests\Stubs\ScriptedHttpClient(fn (NeuronAI\HttpClient\HttpRequest $request): NeuronAI\HttpClient\HttpResponse => new NeuronAI\HttpClient\HttpResponse(200, json_encode(['model' => 'all-MiniLM-L6-v2', 'data' => [['index' => 0, 'embedding' => [0.1, 0.2]]]])));
+        $client = new Laraplate\AI\Tests\Stubs\ScriptedHttpClient(fn (NeuronAI\HttpClient\HttpRequest $request): NeuronAI\HttpClient\HttpResponse => new NeuronAI\HttpClient\HttpResponse(200, json_encode(['model' => 'all-MiniLM-L6-v2', 'data' => [['index' => 0, 'embedding' => [0.1, 0.2]]]])));
 
         $provider = EmbeddingsProviderFactory::make();
-        $inner = $provider instanceof Modules\AI\Ai\Embeddings\PrefixingEmbeddingsProvider ? (fn (): NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface => $this->inner)->call($provider) : $provider;
+        $inner = $provider instanceof Laraplate\AI\Ai\Embeddings\PrefixingEmbeddingsProvider ? (fn (): NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface => $this->inner)->call($provider) : $provider;
         $inner->setHttpClient($client);
         $provider->embedText('hello');
 
@@ -178,7 +178,7 @@ it('ignores the Core search.vector.model key', function (): void {
 });
 
 it('knows voyageai and openai_compatible configuration', function (): void {
-    $providers = new Modules\AI\Ai\Providers\Models\ProviderConfiguration;
+    $providers = new Laraplate\AI\Ai\Providers\Models\ProviderConfiguration;
 
     config()->set('ai.providers.voyageai.api_key', '');
     config()->set('ai.servers.embeddings.url', '');

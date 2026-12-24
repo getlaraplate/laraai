@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchMaintenanceGuard;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\Core\Search\Contracts\ISearchMaintenanceGuard;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchMaintenanceGuard;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\Core\Search\Contracts\ISearchMaintenanceGuard;
 use Symfony\Component\Console\Command\Command as BaseCommand;
 
 it('does not block index maintenance while no switch runs', function (EmbeddingSwitchState $state): void {

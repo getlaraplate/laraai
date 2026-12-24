@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation;
+namespace Laraplate\AI\Services\Documentation;
 
 /**
  * Short-form permission requirements of a user document.

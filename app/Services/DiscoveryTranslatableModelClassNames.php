@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
-use Modules\AI\Contracts\ITranslatableModelClassNames;
-use Modules\Core\Models\Concerns\HasTranslations;
+use Laraplate\AI\Contracts\ITranslatableModelClassNames;
+use Laraplate\Core\Models\Concerns\HasTranslations;
 use Override;
 
 final class DiscoveryTranslatableModelClassNames implements ITranslatableModelClassNames

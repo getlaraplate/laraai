@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Data\UiProposal;
-use Modules\AI\Services\Assistance\Proposals\ProposableTargets;
+use Laraplate\AI\Data\UiProposal;
+use Laraplate\AI\Services\Assistance\Proposals\ProposableTargets;
 
 /**
  * @param  array<string, mixed>  $overrides

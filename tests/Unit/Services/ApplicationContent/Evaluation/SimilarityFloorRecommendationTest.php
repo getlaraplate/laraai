@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\ApplicationContent\Evaluation\SimilarityFloorRecommendation;
-use Modules\AI\Tests\Stubs\ApplicationContent\ScoreIsSimilarityEngine;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
-use Modules\Core\Search\DTOs\VectorProfile;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\SimilarityFloorRecommendation;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\ScoreIsSimilarityEngine;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\DTOs\VectorProfile;
 
 function floor_profile(string $similarity = 'cosine', ?float $minSimilarity = null): VectorProfile
 {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Enums;
+namespace Laraplate\AI\Enums;
 
 /**
  * Lifecycle of a write the assistant proposed. A proposal is created `Proposed` and changes nothing.

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\Translation\AiTranslationService;
-use Modules\AI\Services\Translation\TranslationService;
-use Modules\AI\Tests\Stubs\TranslateModelJobStub;
-use Modules\AI\Tests\Stubs\Translation\EchoTranslationService;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\Translation\AiTranslationService;
+use Laraplate\AI\Services\Translation\TranslationService;
+use Laraplate\AI\Tests\Stubs\TranslateModelJobStub;
+use Laraplate\AI\Tests\Stubs\Translation\EchoTranslationService;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 
@@ -110,7 +110,7 @@ it('answers a repeated batch from the cache without calling the provider', funct
 it('sends a batch to an AI model in one request and reads the JSON list it answers', function (): void {
     $provider = new FakeAIProvider(new AssistantMessage('["Ciao","Mondo"]'));
     $service = new AiTranslationService(
-        chatAgentFactory: static fn (?string $name): Modules\AI\Ai\Agents\ChatAgent => Modules\AI\Ai\Agents\ChatAgent::make(systemPrompt: 'Translate.')->setAiProvider($provider),
+        chatAgentFactory: static fn (?string $name): Laraplate\AI\Ai\Agents\ChatAgent => Laraplate\AI\Ai\Agents\ChatAgent::make(systemPrompt: 'Translate.')->setAiProvider($provider),
     );
 
     expect($service->translateBatch(['Hello', 'World'], 'en', 'it'))->toBe(['Ciao', 'Mondo']);
@@ -121,7 +121,7 @@ it('sends a batch to an AI model in one request and reads the JSON list it answe
 it('falls back to one request per text when the model does not answer a list of the same size', function (): void {
     $provider = new FakeAIProvider(new AssistantMessage('not json'), new AssistantMessage('Ciao'), new AssistantMessage('Mondo'));
     $service = new AiTranslationService(
-        chatAgentFactory: static fn (?string $name): Modules\AI\Ai\Agents\ChatAgent => Modules\AI\Ai\Agents\ChatAgent::make(systemPrompt: 'Translate.')->setAiProvider($provider),
+        chatAgentFactory: static fn (?string $name): Laraplate\AI\Ai\Agents\ChatAgent => Laraplate\AI\Ai\Agents\ChatAgent::make(systemPrompt: 'Translate.')->setAiProvider($provider),
     );
 
     expect($service->translateBatch(['Hello', 'World'], 'en', 'it'))->toBe(['Ciao', 'Mondo']);

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Database\Factories;
+namespace Laraplate\AI\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\AI\Enums\MediaAnalysisStatus;
-use Modules\AI\Models\MediaAnalysis;
+use Laraplate\AI\Enums\MediaAnalysisStatus;
+use Laraplate\AI\Models\MediaAnalysis;
 
 /**
  * @extends Factory<MediaAnalysis>

@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Analysis;
+namespace Laraplate\AI\Services\Assistance\Analysis;
 
 use function ai_config_bool;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
-use Modules\AI\Services\ApplicationContent\ApplicationContentToolProvider;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\History\ConversationHistory;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalService;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
-use Modules\Core\ApplicationContent\Data\AnalysisPerspective;
-use Modules\Core\ApplicationContent\Data\ApplicationContentHit;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\Search\Services\SearchCostGuard;
+use Laraplate\AI\Services\ApplicationContent\ApplicationContentCitationMapper;
+use Laraplate\AI\Services\ApplicationContent\ApplicationContentToolProvider;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\History\ConversationHistory;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalService;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesVariantRetrieval;
+use Laraplate\Core\ApplicationContent\Data\AnalysisPerspective;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentHit;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\Search\Services\SearchCostGuard;
 use Throwable;
 
 /**

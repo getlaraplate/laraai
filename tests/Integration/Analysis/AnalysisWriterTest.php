@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Services\Assistance\Analysis\AnalysisAnswer;
-use Modules\AI\Services\Assistance\Analysis\AnalysisWriter;
-use Modules\AI\Services\Assistance\Analysis\PerspectiveEvidence;
-use Modules\AI\Services\Assistance\Analysis\PlannedPerspective;
-use Modules\AI\Tests\Stubs\Analysis\PerspectiveAnalysisFixtures;
-use Modules\AI\Tests\Stubs\Analysis\ScriptedPerspectiveProvider;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisAnswer;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisWriter;
+use Laraplate\AI\Services\Assistance\Analysis\PerspectiveEvidence;
+use Laraplate\AI\Services\Assistance\Analysis\PlannedPerspective;
+use Laraplate\AI\Tests\Stubs\Analysis\PerspectiveAnalysisFixtures;
+use Laraplate\AI\Tests\Stubs\Analysis\ScriptedPerspectiveProvider;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

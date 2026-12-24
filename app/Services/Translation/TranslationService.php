@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Translation;
+namespace Laraplate\AI\Services\Translation;
 
 use function ai_config_bool;
 use function ai_config_int;
 
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Exceptions\TranslationException;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Exceptions\TranslationException;
 
 final class TranslationService implements TranslationServiceInterface
 {

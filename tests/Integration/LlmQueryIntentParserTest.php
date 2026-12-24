@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\LlmQueryIntentParser;
-use Modules\AI\Services\LlmSearchService;
-use Modules\Core\Search\Contracts\IQueryIntentParser;
+use Laraplate\AI\Services\LlmQueryIntentParser;
+use Laraplate\AI\Services\LlmSearchService;
+use Laraplate\Core\Search\Contracts\IQueryIntentParser;
 
 it('implements IQueryIntentParser contract', function (): void {
     $llm = Mockery::mock(LlmSearchService::class);

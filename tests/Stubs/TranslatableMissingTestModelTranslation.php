@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs;
+namespace Laraplate\AI\Tests\Stubs;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Services\Translation\Definitions\ITranslated;
+use Laraplate\Core\Services\Translation\Definitions\ITranslated;
 use Override;
 
 class TranslatableMissingTestModelTranslation extends Model implements ITranslated

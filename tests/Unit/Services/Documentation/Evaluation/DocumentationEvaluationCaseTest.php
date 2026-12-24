@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Documentation\Evaluation\DocumentationEvaluationCase;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Documentation\Evaluation\DocumentationEvaluationCase;
 
 function makeDocCase(array $overrides = []): DocumentationEvaluationCase
 {

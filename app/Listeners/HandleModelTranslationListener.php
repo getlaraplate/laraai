@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\TranslationGate;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Events\TranslatedModelSaved;
-use Modules\Core\Search\Traits\Searchable;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\TranslationGate;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Events\TranslatedModelSaved;
+use Laraplate\Core\Search\Traits\Searchable;
 
 final readonly class HandleModelTranslationListener
 {

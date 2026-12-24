@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Listeners\HandleTranslationReembeddingListener;
-use Modules\AI\Tests\Unit\SearchableModelStub;
-use Modules\Core\Events\TranslationRequiresReembedding;
-use Modules\Core\Search\DeferredSearchIndexing;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Listeners\HandleTranslationReembeddingListener;
+use Laraplate\AI\Tests\Unit\SearchableModelStub;
+use Laraplate\Core\Events\TranslationRequiresReembedding;
+use Laraplate\Core\Search\DeferredSearchIndexing;
 
 beforeEach(function (): void {
     Config::set('ai.features.embeddings.enabled', true);
@@ -78,7 +78,7 @@ it('does not dispatch GenerateEmbeddingsJob when the embeddings feature is disab
 });
 
 it('does not dispatch GenerateEmbeddingsJob when the embeddings module allowlist excludes the model module', function (): void {
-    // SearchableModelStub is Modules\AI\..., so a CMS-only allowlist excludes it.
+    // SearchableModelStub is Laraplate\AI\..., so a CMS-only allowlist excludes it.
     Config::set('ai.features.embeddings.modules', ['cms']);
 
     $model = new SearchableModelStub;

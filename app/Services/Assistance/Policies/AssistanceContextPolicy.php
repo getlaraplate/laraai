@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
-use Modules\AI\Enums\ReferenceKind;
-use Modules\AI\Exceptions\AssistancePolicyViolationException;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Enums\ReferenceKind;
+use Laraplate\AI\Exceptions\AssistancePolicyViolationException;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
 use Throwable;
 
 final readonly class AssistanceContextPolicy
@@ -248,7 +248,7 @@ final readonly class AssistanceContextPolicy
     {
         $normalized = str_replace('\\', '/', $value);
 
-        return preg_match('#(?:^|/)(?:srv|home|var|Modules|app)/|\.(?:php|env|sql)$#iu', $normalized) === 1;
+        return preg_match('#(?:^|/)(?:srv|home|var|Modules|app|vendor)/|\.(?:php|env|sql)$#iu', $normalized) === 1;
     }
 
     /**

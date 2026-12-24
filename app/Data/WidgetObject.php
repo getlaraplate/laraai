@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Data;
+namespace Laraplate\AI\Data;
 
 /**
  * An object the assistant puts in its message for the application to render: a figure, a chart or the relation

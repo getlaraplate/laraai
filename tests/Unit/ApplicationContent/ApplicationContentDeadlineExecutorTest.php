@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Concurrency\ApplicationContentSignalDeadline;
-use Modules\AI\Services\ApplicationContent\ApplicationContentDeadlineExecutor;
-use Modules\AI\Services\ApplicationContent\Exceptions\ApplicationContentDeadlineExceededException;
+use Laraplate\AI\Concurrency\ApplicationContentSignalDeadline;
+use Laraplate\AI\Services\ApplicationContent\ApplicationContentDeadlineExecutor;
+use Laraplate\AI\Services\ApplicationContent\Exceptions\ApplicationContentDeadlineExceededException;
 
 it('returns the operation result without installing signal handlers', function (): void {
     $executor = new ApplicationContentDeadlineExecutor(signalsAllowed: false);

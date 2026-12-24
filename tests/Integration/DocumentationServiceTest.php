@@ -3,17 +3,17 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\File;
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\FaqVectorStoreConfig;
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
-use Modules\AI\Exceptions\UnknownDocumentAudienceException;
-use Modules\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
-use Modules\AI\Services\DocumentationService;
-use Modules\AI\Tests\Stubs\Documentation\CountingSplitter;
-use Modules\AI\Tests\Stubs\Documentation\EmptySplitter;
-use Modules\AI\Tests\Stubs\Documentation\ManyChunksSplitter;
-use Modules\AI\Tests\Stubs\Documentation\StubDocumentationEmbeddingService;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\FaqVectorStoreConfig;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Exceptions\UnknownDocumentAudienceException;
+use Laraplate\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
+use Laraplate\AI\Services\DocumentationService;
+use Laraplate\AI\Tests\Stubs\Documentation\CountingSplitter;
+use Laraplate\AI\Tests\Stubs\Documentation\EmptySplitter;
+use Laraplate\AI\Tests\Stubs\Documentation\ManyChunksSplitter;
+use Laraplate\AI\Tests\Stubs\Documentation\StubDocumentationEmbeddingService;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Splitter\SentenceTextSplitter;

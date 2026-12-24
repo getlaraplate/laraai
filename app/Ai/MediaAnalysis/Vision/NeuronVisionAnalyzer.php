@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis\Vision;
+namespace Laraplate\AI\Ai\MediaAnalysis\Vision;
 
 use Closure;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\MediaSizeLimit;
-use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
-use Modules\AI\Data\ImageAnalysisData;
-use Modules\AI\Exceptions\MediaAnalysisException;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\MediaAnalysis\Contracts\MediaVisionAnalyzer;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\MediaSizeLimit;
+use Laraplate\AI\Ai\MediaAnalysis\MediaVisionResult;
+use Laraplate\AI\Data\ImageAnalysisData;
+use Laraplate\AI\Exceptions\MediaAnalysisException;
 use NeuronAI\Chat\Enums\SourceType;
 use NeuronAI\Chat\Messages\ContentBlocks\ImageContent;
 use NeuronAI\Chat\Messages\ContentBlocks\TextContent;
@@ -24,7 +24,7 @@ use NeuronAI\Chat\Messages\UserMessage;
  *
  * Only an unreadable file, or one above `ai.features.media_analysis.max_bytes.image`, yields an empty result (the
  * provider takes the image as base64 inside the request, so it cannot be streamed). A provider error or an answer that never fits the
- * schema throws, so {@see \Modules\AI\Jobs\AnalyzeMediaJob} retries; once its retries are spent the
+ * schema throws, so {@see \Laraplate\AI\Jobs\AnalyzeMediaJob} retries; once its retries are spent the
  * job marks the analysis failed and still lets the media finalize on the deterministic layer (M12).
  */
 final readonly class NeuronVisionAnalyzer implements MediaVisionAnalyzer

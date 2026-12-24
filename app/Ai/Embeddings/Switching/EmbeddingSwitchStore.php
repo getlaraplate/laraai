@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Closure;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
-use Modules\Core\Models\Setting;
-use Modules\Core\Services\SettingsCacheCoordinator;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Services\SettingsCacheCoordinator;
 
 /**
  * Persists the {@see EmbeddingSwitchState} in the managed setting `features.embeddings.switch`,

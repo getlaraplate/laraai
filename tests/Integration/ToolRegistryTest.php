@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Tools\CallbackTool;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\AI\Services\Tools\ToolRegistry;
+use Laraplate\AI\Services\Tools\CallbackTool;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\AI\Services\Tools\ToolRegistry;
 use NeuronAI\Tools\Tool;
 
 /**
@@ -136,8 +136,8 @@ it('limits how often the model may call a tool in a turn when the tool says so, 
 });
 
 it('limits the graph and CRUD tools to a few calls per turn', function (): void {
-    expect(Modules\AI\Services\Tools\GraphToolProvider::MAX_RUNS)->toBe(3)
-        ->and(Modules\AI\Services\Tools\CrudToolProvider::MAX_RUNS)->toBe(3);
+    expect(Laraplate\AI\Services\Tools\GraphToolProvider::MAX_RUNS)->toBe(3)
+        ->and(Laraplate\AI\Services\Tools\CrudToolProvider::MAX_RUNS)->toBe(3);
 });
 
 it('admits a tool class by wildcard and lets a denial override it', function (): void {

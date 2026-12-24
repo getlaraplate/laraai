@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Console\TranslateContentCommand;
-use Modules\AI\Contracts\ITranslatableModelClassNames;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\DiscoveryTranslatableModelClassNames;
-use Modules\AI\Tests\Stubs\TranslatableTestModel;
-use Modules\AI\Tests\Stubs\TranslatableTestModelTranslation;
-use Modules\AI\Tests\Stubs\Translation\FixedTranslatableModelClassNames;
+use Laraplate\AI\Console\TranslateContentCommand;
+use Laraplate\AI\Contracts\ITranslatableModelClassNames;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\DiscoveryTranslatableModelClassNames;
+use Laraplate\AI\Tests\Stubs\TranslatableTestModel;
+use Laraplate\AI\Tests\Stubs\TranslatableTestModelTranslation;
+use Laraplate\AI\Tests\Stubs\Translation\FixedTranslatableModelClassNames;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
@@ -141,9 +141,9 @@ it('keeps translating the other models when one fails in sync mode', function ()
         ]);
     }
 
-    $translations = Mockery::mock(Modules\AI\Services\Translation\TranslationService::class);
+    $translations = Mockery::mock(Laraplate\AI\Services\Translation\TranslationService::class);
     $translations->shouldReceive('translateBatch')->andThrow(new RuntimeException('provider down'));
-    app()->instance(Modules\AI\Services\Translation\TranslationService::class, $translations);
+    app()->instance(Laraplate\AI\Services\Translation\TranslationService::class, $translations);
 
     $command = translate_content_command_with_models([TranslatableTestModel::class]);
     $command->setLaravel(app());

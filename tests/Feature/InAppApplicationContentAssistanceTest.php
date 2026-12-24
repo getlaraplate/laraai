@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Tools\ContextualToolProviderInterface;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\AI\Tests\Stubs\ApplicationContent\InAppAssistanceContentProvider;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
-use Modules\AI\Tests\Stubs\Assistance\StaticToolsProvider;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Tools\ContextualToolProviderInterface;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\InAppAssistanceContentProvider;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Laraplate\AI\Tests\Stubs\Assistance\StaticToolsProvider;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
 use NeuronAI\Tools\Tool;
 
 uses(RefreshDatabase::class);
@@ -23,7 +23,7 @@ function inAppContentDescriptor(
     string $module = 'cms',
     string $entity = 'contents',
     array $intents = ['cms', 'contents', 'content'],
-): Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor {
+): Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor {
     return ScriptedAssistantFixtures::inAppContentDescriptor($source, $module, $entity, $intents);
 }
 
@@ -33,7 +33,7 @@ function inAppContentResult(string $excerpt = 'Use the visible publishing contro
 }
 
 /**
- * @param  list<Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface>  $providers
+ * @param  list<Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface>  $providers
  * @param  Closure(string, string, AssistantPromptContext, list<Tool>): string  $completion
  */
 function inAppContentService(
@@ -41,7 +41,7 @@ function inAppContentService(
     array $providers,
     Closure $completion,
     ?ContextualToolProviderInterface $graphTools = null,
-): Modules\AI\Services\Assistance\InAppAssistanceService {
+): Laraplate\AI\Services\Assistance\InAppAssistanceService {
     return ScriptedAssistantFixtures::inAppContentService($request, $providers, $completion, $graphTools);
 }
 

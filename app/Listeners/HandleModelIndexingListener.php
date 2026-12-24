@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Models\Media;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Models\Media;
 
 final readonly class HandleModelIndexingListener
 {

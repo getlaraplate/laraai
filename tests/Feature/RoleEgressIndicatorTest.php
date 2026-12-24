@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\Providers\AiRole;
-use Modules\AI\Ai\Providers\RoleEgress;
-use Modules\Core\Data\SettingChangeWarning;
-use Modules\Core\Models\Setting;
-use Modules\Core\Services\SettingChangeConfirmations;
+use Laraplate\AI\Ai\Providers\AiRole;
+use Laraplate\AI\Ai\Providers\RoleEgress;
+use Laraplate\Core\Data\SettingChangeWarning;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Services\SettingChangeConfirmations;
 
 const EGRESS_PROFILE = 'openai_compatible:some-embedding-model';
 

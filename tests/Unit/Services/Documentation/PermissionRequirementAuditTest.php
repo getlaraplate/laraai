@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\PermissionRequirementAudit;
+use Laraplate\AI\Services\Documentation\PermissionRequirementAudit;
 use NeuronAI\RAG\Document;
 
 /**

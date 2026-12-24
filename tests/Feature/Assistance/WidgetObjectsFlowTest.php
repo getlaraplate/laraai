@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\Assistance\InAppAssistanceService;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
-use Modules\AI\Services\Tools\CrudToolProvider;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
-use Modules\Core\Graph\Contracts\GraphToolGatewayInterface;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\Setting;
-use Modules\Core\Models\User;
-use Modules\Core\Support\PermissionName;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\Assistance\InAppAssistanceService;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCatalog;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyRuleSet;
+use Laraplate\AI\Services\Tools\CrudToolProvider;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Laraplate\Core\Graph\Contracts\GraphToolGatewayInterface;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Support\PermissionName;
 use NeuronAI\Tools\Tool;
 
 /**

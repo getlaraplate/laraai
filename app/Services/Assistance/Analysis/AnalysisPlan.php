@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Analysis;
+namespace Laraplate\AI\Services\Assistance\Analysis;
 
 /**
  * The perspectives an analysis covers, at least one, and the person's question rewritten to stand alone

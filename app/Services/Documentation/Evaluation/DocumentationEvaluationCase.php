@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Evaluation;
+namespace Laraplate\AI\Services\Documentation\Evaluation;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Evaluation\EvaluationCaseRules;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Evaluation\EvaluationCaseRules;
 
 final readonly class DocumentationEvaluationCase
 {

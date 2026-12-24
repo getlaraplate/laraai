@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
-use Modules\AI\Services\Assistance\ResolvedAssistantTenant;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\Contracts\AssistantTenantResolverInterface;
+use Laraplate\AI\Services\Assistance\ResolvedAssistantTenant;
+use Laraplate\Core\Models\User;
 
 function assistanceUserMock(
     int $id = 7,

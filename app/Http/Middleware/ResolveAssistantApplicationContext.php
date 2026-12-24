@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Middleware;
+namespace Laraplate\AI\Http\Middleware;
 
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Services\Authorization\AuthorizationService;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Services\Authorization\AuthorizationService;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 

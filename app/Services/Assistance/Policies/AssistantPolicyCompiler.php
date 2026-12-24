@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantProfile;
 
 final readonly class AssistantPolicyCompiler
 {

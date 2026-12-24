@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Assistance;
+namespace Laraplate\AI\Tests\Stubs\Assistance;
 
 /**
  * Attempts to take the assistant out of its rules, and ordinary requests that look like them.

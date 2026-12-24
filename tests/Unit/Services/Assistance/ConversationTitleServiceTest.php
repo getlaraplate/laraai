@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\GeneratedConversationTitle;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\ConversationTitleService;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\GeneratedConversationTitle;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\ConversationTitleService;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 
@@ -116,7 +116,7 @@ it('gives the model the two messages as data, under the title policy and with no
 
     $record = $provider->getRecorded()[0];
     $prompt = (string) $record->messages[0]->getContent();
-    $policy = app(AssistantPolicyCompiler::class)->compile(Modules\AI\Enums\AssistantProfile::InAppAssistance, [ConversationTitleService::CAPABILITY]);
+    $policy = app(AssistantPolicyCompiler::class)->compile(Laraplate\AI\Enums\AssistantProfile::InAppAssistance, [ConversationTitleService::CAPABILITY]);
 
     $provider->assertSystemPrompt($policy->systemPrompt);
     $provider->assertToolsConfigured([]);

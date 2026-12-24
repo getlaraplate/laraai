@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use function ai_config_bool;
 use function ai_config_int;
@@ -13,10 +13,10 @@ use Exception;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\Core\Models\User;
 
 /**
  * Service for generating contextual AI suggestions based on UI context.

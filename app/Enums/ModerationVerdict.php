@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Enums;
+namespace Laraplate\AI\Enums;
 
 enum ModerationVerdict: string
 {

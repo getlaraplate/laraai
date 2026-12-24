@@ -7,11 +7,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Listeners\HandleModelIndexingListener;
-use Modules\AI\Tests\Stubs\CompoundKeySearchableModel;
-use Modules\AI\Tests\Unit\SearchableModelStub;
-use Modules\Core\Events\ModelRequiresIndexing;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Listeners\HandleModelIndexingListener;
+use Laraplate\AI\Tests\Stubs\CompoundKeySearchableModel;
+use Laraplate\AI\Tests\Unit\SearchableModelStub;
+use Laraplate\Core\Events\ModelRequiresIndexing;
 
 beforeEach(function (): void {
     Config::set('ai.features.embeddings.enabled', true);
@@ -138,7 +138,7 @@ it('executes GenerateEmbeddingsJob synchronously when sync=true in CLI context',
 });
 
 it('does nothing when the embeddings module allowlist excludes the model module', function (): void {
-    // SearchableModelStub is Modules\AI\..., so a CMS-only allowlist excludes it.
+    // SearchableModelStub is Laraplate\AI\..., so a CMS-only allowlist excludes it.
     Config::set('ai.features.embeddings.modules', ['cms']);
 
     $model = new SearchableModelStub;

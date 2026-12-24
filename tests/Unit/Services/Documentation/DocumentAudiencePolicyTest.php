@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
-use Modules\AI\Services\Documentation\DocumentAudiencePolicy;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\Documentation\DocumentAudiencePolicy;
 use NeuronAI\RAG\Document;
 
 function documentation_document(array $metadata): Document

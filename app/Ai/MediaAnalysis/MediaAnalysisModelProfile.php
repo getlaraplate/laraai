@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis;
+namespace Laraplate\AI\Ai\MediaAnalysis;
 
 /**
  * Immutable description of a single media-analysis model: the capability it

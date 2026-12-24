@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Analysis;
+namespace Laraplate\AI\Services\Assistance\Analysis;
 
 /**
  * A perspective of an analysis with the queries that look for it. `proposed` is true when the

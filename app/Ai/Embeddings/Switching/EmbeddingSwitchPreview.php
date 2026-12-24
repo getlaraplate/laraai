@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingServerIdentity;
-use Modules\AI\Ai\SelfHosted\AiServers;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Contracts\ITranslatableModel;
-use Modules\Core\Search\Support\VectorProfileContext;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingServerIdentity;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Contracts\ITranslatableModel;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 use Throwable;
 
 /**

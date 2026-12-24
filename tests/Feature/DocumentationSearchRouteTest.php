@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Http\Controllers\DocumentationSearchController;
-use Modules\AI\Services\Documentation\Search\DocumentationPassage;
-use Modules\AI\Services\Documentation\Search\DocumentationSearch;
-use Modules\Core\Http\Controllers\CrudController;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Models\User;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Http\Controllers\DocumentationSearchController;
+use Laraplate\AI\Services\Documentation\Search\DocumentationPassage;
+use Laraplate\AI\Services\Documentation\Search\DocumentationSearch;
+use Laraplate\Core\Http\Controllers\CrudController;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Models\User;
 use Nwidart\Modules\Facades\Module;
 
 beforeEach(function (): void {

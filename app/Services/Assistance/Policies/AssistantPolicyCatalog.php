@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
 use function ai_config_string;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\Widgets\WidgetObjectCollector;
-use Modules\AI\Services\Tools\ShowWidgetTool;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\Widgets\WidgetObjectCollector;
+use Laraplate\AI\Services\Tools\ShowWidgetTool;
 
 final readonly class AssistantPolicyCatalog
 {

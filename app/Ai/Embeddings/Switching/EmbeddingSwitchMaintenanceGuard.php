@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
-use Modules\Core\Search\Contracts\ISearchMaintenanceGuard;
+use Laraplate\Core\Search\Contracts\ISearchMaintenanceGuard;
 use Override;
 
 /**

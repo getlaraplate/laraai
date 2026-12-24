@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Data;
+namespace Laraplate\AI\Services\ApplicationContent\Data;
 
 use InvalidArgumentException;
-use Modules\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
+use Laraplate\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
 
 final readonly class ApplicationContentRoutingDecision
 {

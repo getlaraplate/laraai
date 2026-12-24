@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,13 +12,13 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as BaseBuilder;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Collection as BaseCollection;
+use Laraplate\AI\Contracts\IEmbeddableModels;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Models\Concerns\HasTranslations;
+use Laraplate\Core\Models\ModelEmbedding;
 use Laravel\Scout\Searchable;
-use Modules\AI\Contracts\IEmbeddableModels;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Models\Concerns\HasTranslations;
-use Modules\Core\Models\ModelEmbedding;
 use ReflectionMethod;
 
 /**

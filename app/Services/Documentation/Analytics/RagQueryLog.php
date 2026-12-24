@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Analytics;
+namespace Laraplate\AI\Services\Documentation\Analytics;
 
 use function ai_config_string;
 
 use Illuminate\Support\Str;
-use Modules\AI\Ai\Providers\RoleTokenUsage;
-use Modules\AI\Ai\Rag\Judge\JudgeRound;
-use Modules\AI\Ai\Rag\Judge\JudgeRun;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Ai\Providers\RoleTokenUsage;
+use Laraplate\AI\Ai\Rag\Judge\JudgeRound;
+use Laraplate\AI\Ai\Rag\Judge\JudgeRun;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
 
 /**
  * One answered in-app documentation question, as the query log stores it: the fields that the
@@ -26,7 +26,7 @@ use Modules\AI\Services\Assistance\AssistantAccessContext;
  * is the one it always was.
  *
  * The tokens each model spent on the question are `tokens_in_{role}` and `tokens_out_{role}` (see
- * {@see \Modules\AI\Ai\Providers\AiRole}), integers, present only for the roles whose provider
+ * {@see \Laraplate\AI\Ai\Providers\AiRole}), integers, present only for the roles whose provider
  * reported a usage.
  */
 final readonly class RagQueryLog

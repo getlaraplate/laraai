@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation\Analytics;
+namespace Laraplate\AI\Services\Documentation\Analytics;
 
 /**
  * The reference that stands for a user in the documentation query log: an HMAC-SHA256 of their id

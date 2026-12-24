@@ -5,13 +5,13 @@ declare(strict_types=1);
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\Translation\TranslationService;
-use Modules\Core\Enums\VersionCaptureQuality;
-use Modules\Core\Models\Version;
-use Modules\Core\Models\VersionSet;
-use Modules\Core\Tests\Stubs\Versioning\TranslatedDocument;
-use Modules\Core\Tests\Stubs\Versioning\TranslatedDocumentTranslation;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\Translation\TranslationService;
+use Laraplate\Core\Enums\VersionCaptureQuality;
+use Laraplate\Core\Models\Version;
+use Laraplate\Core\Models\VersionSet;
+use Laraplate\Core\Tests\Stubs\Versioning\TranslatedDocument;
+use Laraplate\Core\Tests\Stubs\Versioning\TranslatedDocumentTranslation;
 
 /**
  * The machine translation of a record is one revision of its own, reason `ai-translation` and no actor, so it

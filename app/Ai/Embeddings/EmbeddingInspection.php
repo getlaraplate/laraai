@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings;
+namespace Laraplate\AI\Ai\Embeddings;
 
 /**
  * What a probe of an embeddings server found: the model the answer to the probe names, the model `GET /info`

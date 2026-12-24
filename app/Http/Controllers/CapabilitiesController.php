@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Controllers;
+namespace Laraplate\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Http\Resources\AiCapabilitiesResource;
-use Modules\AI\Services\Assistance\AssistantCapabilities;
-use Modules\AI\Services\Tools\CrudToolProvider;
-use Modules\Core\Helpers\ResponseBuilder;
-use Modules\Core\Models\User;
+use Laraplate\AI\Http\Resources\AiCapabilitiesResource;
+use Laraplate\AI\Services\Assistance\AssistantCapabilities;
+use Laraplate\AI\Services\Tools\CrudToolProvider;
+use Laraplate\Core\Helpers\ResponseBuilder;
+use Laraplate\Core\Models\User;
 
 final class CapabilitiesController extends Controller
 {

@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use Modules\AI\Console\Concerns\WritesJsonReport;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentRetrievalStrategyEvaluationService;
-use Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
-use Modules\AI\Services\ApplicationContent\Evaluation\RerankerRun;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Search\Contracts\ITextEmbedder;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Console\Concerns\WritesJsonReport;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationCase;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentRetrievalStrategyEvaluationService;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\RerankerRun;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 use Nwidart\Modules\Facades\Module;
 use Override;
 use Throwable;
@@ -35,7 +35,7 @@ final class EvaluateApplicationContentRetrievalStrategiesCommand extends Command
                             {--force : Replace an existing report}';
 
     #[Override]
-    protected $description = 'Evaluate per-strategy retrieval ranking quality (keyword, vector, hybrid, fused, reranked) for a registered application content source against the real search engine <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Evaluate per-strategy retrieval ranking quality (keyword, vector, hybrid, fused, reranked) for a registered application content source against the real search engine <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(
         ApplicationContentRetrievalProviderRegistryInterface $providers,

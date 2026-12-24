@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Services\EmbeddingsGate;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Events\TranslationRequiresReembedding;
-use Modules\Core\Search\DeferredSearchIndexing;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Services\EmbeddingsGate;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Events\TranslationRequiresReembedding;
+use Laraplate\Core\Search\DeferredSearchIndexing;
 
 /**
  * Reacts to a single-locale content change (e.g. CMS's
  * `ContentTranslationObserver`) by dispatching the AI module's own embedding
  * job for that model/locale. Keeps other modules decoupled from
- * `Modules\AI\Jobs\GenerateEmbeddingsJob` — they fire the generic
+ * `Laraplate\AI\Jobs\GenerateEmbeddingsJob` — they fire the generic
  * {@see TranslationRequiresReembedding} event instead.
  *
  * Gates the dispatch with the same global kill switch and per-module

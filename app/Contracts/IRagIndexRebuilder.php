@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Contracts;
+namespace Laraplate\AI\Contracts;
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
 
 /**
  * Rebuilds the documentation (RAG) indexes for an embedding profile during a model switch, in

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Ai\Embeddings\QueryEmbeddingCache;
-use Modules\AI\Services\EmbeddingService;
-use Modules\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
+use Laraplate\AI\Ai\Embeddings\QueryEmbeddingCache;
+use Laraplate\AI\Services\EmbeddingService;
+use Laraplate\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
 
 beforeEach(function (): void {
     Cache::flush();

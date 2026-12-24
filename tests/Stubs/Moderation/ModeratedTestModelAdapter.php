@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Moderation;
+namespace Laraplate\AI\Tests\Stubs\Moderation;
 
-use Modules\Core\Contracts\ModerationAdapter;
-use Modules\Core\Data\ModerationInput;
-use Modules\Core\Data\ModerationRequest;
-use Modules\Core\Models\Modification;
+use Laraplate\Core\Contracts\ModerationAdapter;
+use Laraplate\Core\Data\ModerationInput;
+use Laraplate\Core\Data\ModerationRequest;
+use Laraplate\Core\Models\Modification;
 
 /**
  * Turns pending {@see ModeratedTestModel} writes into moderation requests, the way a module

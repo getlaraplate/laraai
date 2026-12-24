@@ -6,8 +6,8 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\Transcription\OpenAiTranscriber;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\Transcription\OpenAiTranscriber;
 
 function transcriptionProfile(): MediaAnalysisModelProfile
 {

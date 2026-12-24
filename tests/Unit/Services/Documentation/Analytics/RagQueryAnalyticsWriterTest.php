@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 use Elastic\Elasticsearch\Client;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Rag\Judge\JudgeRound;
-use Modules\AI\Ai\Rag\Judge\JudgeRun;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Documentation\Analytics\RagQueryAnalyticsWriter;
-use Modules\AI\Services\Documentation\Analytics\RagQueryLog;
-use Modules\AI\Services\Documentation\Analytics\RagQueryLogIndex;
-use Modules\AI\Services\Documentation\Analytics\RagQueryUserReference;
+use Laraplate\AI\Ai\Rag\Judge\JudgeRound;
+use Laraplate\AI\Ai\Rag\Judge\JudgeRun;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryAnalyticsWriter;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryLog;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryLogIndex;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryUserReference;
 
 function rag_query_access(string $userId = '42', ?string $tenantId = null): AssistantAccessContext
 {

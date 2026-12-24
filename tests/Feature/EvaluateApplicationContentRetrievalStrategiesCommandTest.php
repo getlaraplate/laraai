@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
-use Modules\AI\Tests\Stubs\ApplicationContent\FakePerStrategyEngineRetriever;
-use Modules\AI\Tests\Stubs\ApplicationContent\RetrievalStrategyCommandContentProvider;
-use Modules\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\Models\User;
-use Modules\Core\Search\Contracts\ITextEmbedder;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\FakePerStrategyEngineRetriever;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\RetrievalStrategyCommandContentProvider;
+use Laraplate\Core\ApplicationContent\ApplicationContentRetrievalProviderRegistry;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
  * Builds a rank-ordered per-strategy hit map, mirroring what

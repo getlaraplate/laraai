@@ -6,12 +6,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\RateLimiter;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\ContextualSuggestionService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\ContextualSuggestionService;
+use Laraplate\Core\Models\User;
 
 uses(RefreshDatabase::class);
 

@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use Modules\AI\Console\Concerns\WritesJsonReport;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
-use Modules\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationService;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\AI\Console\Concerns\WritesJsonReport;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationDataset;
+use Laraplate\AI\Services\ApplicationContent\Evaluation\ApplicationContentEvaluationService;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderRegistryInterface;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 use Nwidart\Modules\Facades\Module;
 use Override;
 use Throwable;
@@ -31,7 +31,7 @@ final class EvaluateApplicationContentCommand extends Command
                             {--force : Replace an existing report}';
 
     #[Override]
-    protected $description = 'Evaluate a registered application content retrieval provider without calling the chat model <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Evaluate a registered application content retrieval provider without calling the chat model <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(
         ApplicationContentRetrievalProviderRegistryInterface $providers,

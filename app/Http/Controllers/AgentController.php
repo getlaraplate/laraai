@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Http\Controllers;
+namespace Laraplate\AI\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Generator;
 use Illuminate\Http\Response;
 use Illuminate\Http\StreamedEvent;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Http\Requests\AgentRunRequest;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\AssistAgentService;
-use Modules\AI\Services\Assistance\AssistantAccessContextFactory;
-use Modules\AI\Services\Assistance\AssistantTurnLock;
-use Modules\Core\Models\User;
+use Laraplate\AI\Http\Requests\AgentRunRequest;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\AssistAgentService;
+use Laraplate\AI\Services\Assistance\AssistantAccessContextFactory;
+use Laraplate\AI\Services\Assistance\AssistantTurnLock;
+use Laraplate\Core\Models\User;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**

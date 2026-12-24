@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent;
+namespace Laraplate\AI\Services\ApplicationContent;
 
-use Modules\AI\Concurrency\ApplicationContentSignalDeadline;
-use Modules\AI\Services\ApplicationContent\Exceptions\ApplicationContentDeadlineExceededException;
+use Laraplate\AI\Concurrency\ApplicationContentSignalDeadline;
+use Laraplate\AI\Services\ApplicationContent\Exceptions\ApplicationContentDeadlineExceededException;
 
 final readonly class ApplicationContentDeadlineExecutor
 {

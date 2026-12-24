@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Contracts;
+namespace Laraplate\AI\Services\Assistance\Contracts;
 
-use Modules\AI\Services\Assistance\ResolvedAssistantTenant;
-use Modules\Core\Models\User;
+use Laraplate\AI\Services\Assistance\ResolvedAssistantTenant;
+use Laraplate\Core\Models\User;
 
 interface AssistantTenantResolverInterface
 {

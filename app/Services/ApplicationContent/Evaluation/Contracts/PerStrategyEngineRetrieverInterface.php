@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent\Evaluation\Contracts;
+namespace Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Search\DTOs\AdvancedSearchResult;
+use Laraplate\Core\Search\DTOs\AdvancedSearchResult;
 
 /**
- * Injectable seam between {@see \Modules\AI\Console\EvaluateApplicationContentRetrievalStrategiesCommand}
+ * Injectable seam between {@see \Laraplate\AI\Console\EvaluateApplicationContentRetrievalStrategiesCommand}
  * and the real search engine. The command resolves this interface, not
- * {@see \Modules\Core\Search\Services\EnsembleSearchService} directly, so the
+ * {@see \Laraplate\Core\Search\Services\EnsembleSearchService} directly, so the
  * feature test can bind a fake that returns canned
  * {@see AdvancedSearchResult}s (with a `meta['per_strategy']` breakdown) and
  * run the full per-strategy evaluation without Elasticsearch. The command
- * embeds the case query once (via {@see \Modules\Core\Search\Contracts\ITextEmbedder})
+ * embeds the case query once (via {@see \Laraplate\Core\Search\Contracts\ITextEmbedder})
  * and passes the resulting vector in, so the interface itself carries no
  * embedding concern.
  */

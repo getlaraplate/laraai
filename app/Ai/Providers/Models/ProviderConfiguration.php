@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers\Models;
+namespace Laraplate\AI\Ai\Providers\Models;
 
 use function ai_config_string;
 
-use Modules\AI\Ai\SelfHosted\AiServers;
+use Laraplate\AI\Ai\SelfHosted\AiServers;
 
 /**
  * Whether a provider is configured, and how to list its models. A provider is configured

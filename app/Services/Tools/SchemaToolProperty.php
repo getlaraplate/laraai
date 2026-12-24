@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
 use NeuronAI\Exceptions\InvalidToolInput;
 use NeuronAI\ScalarCaster;

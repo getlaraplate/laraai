@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Models\ModelEmbedding;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Models\ModelEmbedding;
 
 beforeEach(function (): void {
     Event::fake([ModelPreProcessingCompleted::class]);

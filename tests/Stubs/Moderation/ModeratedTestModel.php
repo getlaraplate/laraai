@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Moderation;
+namespace Laraplate\AI\Tests\Stubs\Moderation;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Modules\Core\Models\Concerns\HasApprovals;
+use Laraplate\Core\Models\Concerns\HasApprovals;
 
 /**
  * A model whose writes go through Core's approval flow, standing in for whatever module

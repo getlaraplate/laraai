@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Elastic\Elasticsearch\Response\Elasticsearch;
 use Illuminate\Database\Eloquent\Model;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Search\Engines\ElasticsearchEngine;
+use Laraplate\Core\Services\ElasticsearchService;
 use Laravel\Scout\Engines\CollectionEngine;
 use Laravel\Scout\Engines\DatabaseEngine;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Search\Engines\ElasticsearchEngine;
-use Modules\Core\Services\ElasticsearchService;
 use RuntimeException;
 
 /**

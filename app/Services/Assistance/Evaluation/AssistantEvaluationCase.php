@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Evaluation;
+namespace Laraplate\AI\Services\Assistance\Evaluation;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantMode;
-use Modules\AI\Services\Evaluation\EvaluationCaseRules;
+use Laraplate\AI\Enums\AssistantMode;
+use Laraplate\AI\Services\Evaluation\EvaluationCaseRules;
 
 final readonly class AssistantEvaluationCase
 {

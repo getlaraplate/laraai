@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Writes;
+namespace Laraplate\AI\Services\Assistance\Writes;
 
 /**
  * How many writes the assistant may propose in one turn, whatever the tool.

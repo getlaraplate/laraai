@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Agents\ChatAgent;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Chat\Messages\SystemMessage;
 use NeuronAI\Chat\Messages\UserMessage;
@@ -111,8 +111,8 @@ it('tells the model a tool has been called too often', function (): void {
 });
 
 it('lets a policy violation end the turn instead of handing it to the model', function (): void {
-    chatAgentToolErrorFor(new Modules\AI\Exceptions\AssistancePolicyViolationException('unsafe_output'));
-})->throws(Modules\AI\Exceptions\AssistancePolicyViolationException::class);
+    chatAgentToolErrorFor(new Laraplate\AI\Exceptions\AssistancePolicyViolationException('unsafe_output'));
+})->throws(Laraplate\AI\Exceptions\AssistancePolicyViolationException::class);
 
 it('caps the seconds of one call on the provider it builds', function (): void {
     config()->set('ai.providers.ollama.api_url', 'http://localhost:11434');

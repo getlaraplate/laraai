@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\Search\SearchIntentData;
-use Modules\AI\Data\Search\SearchPlanData;
-use Modules\AI\Services\LlmSearchService;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\Search\SearchIntentData;
+use Laraplate\AI\Data\Search\SearchPlanData;
+use Laraplate\AI\Services\LlmSearchService;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 
@@ -147,7 +147,7 @@ it('degrades to the raw query with a provider that is not supported', function (
 });
 
 it('notes that the model was unavailable when the plan or the intent could not be asked for', function (): void {
-    $degradations = app(Modules\Core\Search\Support\SearchDegradations::class);
+    $degradations = app(Laraplate\Core\Search\Support\SearchDegradations::class);
     $degradations->reset();
 
     expect(llmSearchServiceAnswering([])->generateSearchPlan('anything'))->toBeNull()

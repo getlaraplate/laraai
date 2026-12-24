@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Policies;
+namespace Laraplate\AI\Services\Assistance\Policies;
 
 use Closure;
-use Modules\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
+use Laraplate\AI\Services\Assistance\Contracts\AssistanceSafetyClassifierInterface;
 
 final readonly class CallableAssistanceSafetyClassifier implements AssistanceSafetyClassifierInterface
 {

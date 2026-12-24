@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Closure;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
-use Modules\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
-use Modules\AI\Ai\Embeddings\QueryEmbeddingCache;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Services\Documentation\Chunking\SplitterFactory;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
+use Laraplate\AI\Ai\Embeddings\QueryEmbeddingCache;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Services\Documentation\Chunking\SplitterFactory;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Embeddings\EmbeddingsProviderInterface;
 use NeuronAI\RAG\Splitter\SplitterInterface;

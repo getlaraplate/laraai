@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Database\Factories;
+namespace Laraplate\AI\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\AI\Enums\WriteProposalStatus;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\WriteProposal;
+use Laraplate\AI\Enums\WriteProposalStatus;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\WriteProposal;
 
 /**
  * @extends Factory<WriteProposal>

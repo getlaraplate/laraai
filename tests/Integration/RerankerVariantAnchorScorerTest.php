@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Search\RerankerVariantAnchorScorer;
-use Modules\AI\Services\CrossEncoderService;
-use Modules\AI\Tests\Stubs\PlainTestModel;
-use Modules\AI\Tests\Stubs\Search\RecordingReranker;
-use Modules\Core\Search\Contracts\IVariantAnchorScorer;
+use Laraplate\AI\Search\RerankerVariantAnchorScorer;
+use Laraplate\AI\Services\CrossEncoderService;
+use Laraplate\AI\Tests\Stubs\PlainTestModel;
+use Laraplate\AI\Tests\Stubs\Search\RecordingReranker;
+use Laraplate\Core\Search\Contracts\IVariantAnchorScorer;
 
 /**
  * @return list<array{id: int, source: array<string, mixed>}>

@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Storage;
-use Modules\AI\Models\MediaAnalysis;
-use Modules\AI\Search\MediaAnalysisSearchContributor;
-use Modules\Core\Models\Media;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\AI\Search\MediaAnalysisSearchContributor;
+use Laraplate\Core\Models\Media;
+use Laraplate\Core\Models\User;
 
 function mediaWithHash(string $hash): Media
 {

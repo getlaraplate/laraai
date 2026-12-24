@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Console\LaraplateHelpCommand;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\DocumentationService;
-use Modules\AI\Services\LlmQueryIntentParser;
-use Modules\AI\Services\LlmSearchService;
+use Laraplate\AI\Console\LaraplateHelpCommand;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\DocumentationService;
+use Laraplate\AI\Services\LlmQueryIntentParser;
+use Laraplate\AI\Services\LlmSearchService;
 
 it('fails when faq feature is disabled', function (): void {
     config(['ai.features.faq.enabled' => false]);

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Unit;
+namespace Laraplate\AI\Tests\Unit;
 
-use Modules\Core\Models\User;
+use Laraplate\Core\Models\User;
 use Override;
 
 class AdminUser extends User

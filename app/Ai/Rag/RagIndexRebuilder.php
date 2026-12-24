@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag;
+namespace Laraplate\AI\Ai\Rag;
 
 use function ai_config_bool;
 
 use Illuminate\Support\Facades\Artisan;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Contracts\IRagIndexRebuilder;
-use Modules\AI\Services\DocumentationService;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Contracts\IRagIndexRebuilder;
+use Laraplate\AI\Services\DocumentationService;
 use Override;
 use RuntimeException;
 

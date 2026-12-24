@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Services\Assistance\Analysis\AnalysisPlan;
-use Modules\AI\Services\Assistance\Analysis\AnalysisPlanner;
-use Modules\Core\ApplicationContent\Data\AnalysisPerspective;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisPlan;
+use Laraplate\AI\Services\Assistance\Analysis\AnalysisPlanner;
+use Laraplate\Core\ApplicationContent\Data\AnalysisPerspective;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

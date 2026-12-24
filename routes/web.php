@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use Modules\AI\Http\Controllers\AgentController;
-use Modules\AI\Http\Controllers\AssistantWriteController;
-use Modules\AI\Http\Controllers\CapabilitiesController;
-use Modules\AI\Http\Controllers\ChatController;
-use Modules\AI\Http\Controllers\DocumentationSearchController;
-use Modules\AI\Http\Controllers\ExportDownloadController;
-use Modules\AI\Http\Controllers\SuggestionController;
-use Modules\AI\Http\Middleware\EnsureAssistantEnabled;
-use Modules\AI\Http\Middleware\ResolveAssistantApplicationContext;
+use Laraplate\AI\Http\Controllers\AgentController;
+use Laraplate\AI\Http\Controllers\AssistantWriteController;
+use Laraplate\AI\Http\Controllers\CapabilitiesController;
+use Laraplate\AI\Http\Controllers\ChatController;
+use Laraplate\AI\Http\Controllers\DocumentationSearchController;
+use Laraplate\AI\Http\Controllers\ExportDownloadController;
+use Laraplate\AI\Http\Controllers\SuggestionController;
+use Laraplate\AI\Http\Middleware\EnsureAssistantEnabled;
+use Laraplate\AI\Http\Middleware\ResolveAssistantApplicationContext;
 
 Route::get('ai/capabilities', [CapabilitiesController::class, 'show'])->middleware('auth')->name('capabilities');
 // Authenticated by the controller, like the message routes: an `auth` redirect to a login page cannot serve a stream client.

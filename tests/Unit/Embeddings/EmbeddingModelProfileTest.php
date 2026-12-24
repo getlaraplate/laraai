@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
 
 it('tells a service model by its last path segment, ignoring case and spaces', function (string $reported, string $expected, bool $same): void {
     expect(EmbeddingModelProfile::sameServiceModel($reported, $expected))->toBe($same);

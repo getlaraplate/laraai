@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Carbon\CarbonImmutable;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Search\Contracts\IQueryIntentParser;
-use Modules\Core\Search\Services\DateExpressionResolver;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Search\Contracts\IQueryIntentParser;
+use Laraplate\Core\Search\Services\DateExpressionResolver;
 
 /**
  * LLM-powered query intent parser.

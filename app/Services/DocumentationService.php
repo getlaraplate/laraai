@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use function ai_config_bool;
 use function ai_config_int;
@@ -11,27 +11,28 @@ use function ai_config_string;
 use Closure;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionProbe;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Ai\Rag\FaqVectorStoreConfig;
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
-use Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Exceptions\UnknownDocumentAudienceException;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\Scope\AssistantScope;
-use Modules\AI\Services\Documentation\Chunking\SplitterFactory;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
-use Modules\AI\Services\Documentation\DocumentAudiencePolicy;
-use Modules\AI\Services\Documentation\FileDocumentReader;
-use Modules\AI\Services\Documentation\PermissionRequirementAudit;
-use Modules\Core\Models\Permission;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionProbe;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Ai\Rag\FaqVectorStoreConfig;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Exceptions\UnknownDocumentAudienceException;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScope;
+use Laraplate\AI\Services\Documentation\Chunking\SplitterFactory;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\Documentation\DocumentAudiencePolicy;
+use Laraplate\AI\Services\Documentation\FileDocumentReader;
+use Laraplate\AI\Services\Documentation\PermissionRequirementAudit;
+use Laraplate\Core\Contracts\IModuleNamespaceResolver;
+use Laraplate\Core\Models\Permission;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Splitter\SplitterInterface;
@@ -515,10 +516,25 @@ final readonly class DocumentationService
         return $roots;
     }
 
+    /**
+     * The source prefix of a root: the module that owns a `docs/rag` folder, by the name it declares wherever it is
+     * installed (`Modules/CMS` or `vendor/getlaraplate/laracms`), else the application's own folder, else configuration.
+     */
     private function prefixFromHelperPath(string $path): string
     {
         $normalized = str_replace('\\', '/', $path);
         $base = str_replace('\\', '/', base_path());
+
+        if (preg_match('#/docs/rag/?$#', $normalized) === 1 && app()->bound(IModuleNamespaceResolver::class)) {
+            $resolver = app(IModuleNamespaceResolver::class);
+            $rag = mb_rtrim($normalized, '/');
+            $module = $resolver->moduleOfPath($rag);
+
+            // Only the docs/rag folder at the root of the module: the module root itself is not inside the module.
+            if ($module !== null && $module !== $resolver->moduleOfPath(dirname($rag, 2))) {
+                return 'faq-module-' . $module;
+            }
+        }
 
         if (preg_match('#/Modules/([^/]+)/docs/rag/?$#', $normalized, $matches)) {
             return 'faq-module-' . $matches[1];

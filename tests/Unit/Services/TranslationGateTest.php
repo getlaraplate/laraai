@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\TranslationGate;
-use Modules\AI\Tests\Stubs\TranslatableTestModel;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Services\TranslationGate;
+use Laraplate\AI\Tests\Stubs\TranslatableTestModel;
+use Laraplate\Core\Models\Setting;
 
 it('is off while the setting is off, and while it is not there at all', function (): void {
     config()->set('ai.features.translation.enabled', false);

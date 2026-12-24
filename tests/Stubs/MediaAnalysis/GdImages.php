@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\MediaAnalysis;
+namespace Laraplate\AI\Tests\Stubs\MediaAnalysis;
 
 use RuntimeException;
 

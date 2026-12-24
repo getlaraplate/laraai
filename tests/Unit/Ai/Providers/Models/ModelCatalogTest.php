@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Ai\Providers\Models\ModelCatalog;
-use Modules\AI\Ai\Providers\Models\OpenAiModelLister;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\ProviderListingStatus;
+use Laraplate\AI\Ai\Providers\Models\ModelCatalog;
+use Laraplate\AI\Ai\Providers\Models\OpenAiModelLister;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\ProviderListingStatus;
 
 beforeEach(function (): void {
     foreach (['openai', 'anthropic', 'mistral'] as $provider) {

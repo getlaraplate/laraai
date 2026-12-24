@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\WriteProposal;
-use Modules\AI\Services\Assistance\AssistantCapabilities;
-use Modules\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\AI\Services\Assistance\AssistantCapabilities;
+use Laraplate\AI\Tests\Stubs\Assistance\ScriptedAssistantFixtures;
+use Laraplate\Core\Models\User;
 
 beforeEach(function (): void {
     $this->user = User::factory()->create();

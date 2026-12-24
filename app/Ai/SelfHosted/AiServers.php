@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\SelfHosted;
+namespace Laraplate\AI\Ai\SelfHosted;
 
 use function ai_config_int;
 use function ai_config_nullable_string;
 use function ai_config_string;
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
 
 /**
  * Resolves the servers declared in `ai.servers`. An embeddings server that has no URL of its own falls back to

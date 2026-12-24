@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
@@ -11,11 +11,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Ai\Embeddings\Switching\RetiredEmbeddings;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Ai\Embeddings\Switching\RetiredEmbeddings;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IProfileVectorIndex;
 use Throwable;
 
 /**

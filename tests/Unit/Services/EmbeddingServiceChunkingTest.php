@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
-use Modules\AI\Services\EmbeddingService;
-use Modules\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
+use Laraplate\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
+use Laraplate\AI\Services\EmbeddingService;
+use Laraplate\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
 
 /**
  * An embedding service over a recording provider and the structure-aware splitter with a small word limit,

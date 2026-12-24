@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\AI\Services\ContextualSuggestionService;
-use Modules\AI\Tests\Stubs\Users\UserWithFixedKey;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\AI\Services\ContextualSuggestionService;
+use Laraplate\AI\Tests\Stubs\Users\UserWithFixedKey;
+use Laraplate\Core\Models\User;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

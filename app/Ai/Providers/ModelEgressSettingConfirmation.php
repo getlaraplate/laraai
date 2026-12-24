@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
-use Modules\AI\Enums\AiModelFeature;
-use Modules\Core\Contracts\ISettingChangeConfirmation;
-use Modules\Core\Data\SettingChangeWarning;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\Core\Contracts\ISettingChangeConfirmation;
+use Laraplate\Core\Data\SettingChangeWarning;
+use Laraplate\Core\Models\Setting;
 use Override;
 
 /**

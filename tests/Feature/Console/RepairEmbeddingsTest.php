@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Console\RepairMissingEmbeddingsCommand;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\AI\Tests\Stubs\TranslatedEmbeddableTestModel;
-use Modules\Core\Helpers\LocaleContext;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Console\RepairMissingEmbeddingsCommand;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\TranslatedEmbeddableTestModel;
+use Laraplate\Core\Helpers\LocaleContext;
 use NeuronAI\RAG\Document;
 
 /**

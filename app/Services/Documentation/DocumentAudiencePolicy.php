@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation;
+namespace Laraplate\AI\Services\Documentation;
 
-use Modules\AI\Ai\Rag\DocumentationIndexProfile;
+use Laraplate\AI\Ai\Rag\DocumentationIndexProfile;
 use NeuronAI\RAG\Document;
 
 final readonly class DocumentAudiencePolicy

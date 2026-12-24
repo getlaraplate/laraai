@@ -2,23 +2,23 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Assistance;
+namespace Laraplate\AI\Tests\Stubs\Assistance;
 
 use Closure;
 use Illuminate\Http\Request;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Assistance\AssistantPromptContext;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
-use Modules\AI\Services\Assistance\Scope\AssistantScope;
-use Modules\AI\Tests\Stubs\ApplicationContent\InAppAssistanceContentProvider;
-use Modules\AI\Tests\Stubs\Documentation\CoreUserDocumentationCorpus;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
-use Modules\Core\Models\Role;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Assistance\AssistantPromptContext;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScope;
+use Laraplate\AI\Tests\Stubs\ApplicationContent\InAppAssistanceContentProvider;
+use Laraplate\AI\Tests\Stubs\Documentation\CoreUserDocumentationCorpus;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Models\User;
 use NeuronAI\RAG\Document;
 use NeuronAI\Tools\Tool;
 use RuntimeException;
@@ -147,7 +147,7 @@ final class ScriptedAssistantRunner
             // Empty evidence still needs the tool invoked so the citation mapper
             // marks the attempt (see ApplicationContentToolProvider::invoke()); only
             // then does respond() rewrite the output as the guardrail's
-            // insufficient-evidence refusal (Modules\AI\Services\Assistance\AssistanceGuardrailPipeline).
+            // insufficient-evidence refusal (Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline).
             'refuse' => function (
                 string $input,
                 string $systemPrompt,

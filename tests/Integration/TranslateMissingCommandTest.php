@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Console\TranslateMissingCommand;
-use Modules\AI\Tests\Stubs\TranslatableMissingTestModel;
-use Modules\AI\Tests\Stubs\Translation\FixedTranslatableModelClassNames;
-use Modules\Core\Tests\Stubs\Database\Db2PretendConnection;
+use Laraplate\AI\Console\TranslateMissingCommand;
+use Laraplate\AI\Tests\Stubs\TranslatableMissingTestModel;
+use Laraplate\AI\Tests\Stubs\Translation\FixedTranslatableModelClassNames;
+use Laraplate\Core\Tests\Stubs\Database\Db2PretendConnection;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**

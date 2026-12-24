@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers\Models;
+namespace Laraplate\AI\Ai\Providers\Models;
 
-use Modules\AI\Ai\Providers\AiModelChoice;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Enums\ProviderListingStatus;
+use Laraplate\AI\Ai\Providers\AiModelChoice;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\ProviderListingStatus;
 use Throwable;
 
 /**

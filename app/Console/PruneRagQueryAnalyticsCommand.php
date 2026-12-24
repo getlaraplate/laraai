@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
-use Modules\AI\Services\Documentation\Analytics\RagQueryRetention;
+use Laraplate\AI\Services\Documentation\Analytics\RagQueryRetention;
 use Override;
 use Throwable;
 
@@ -15,7 +15,7 @@ final class PruneRagQueryAnalyticsCommand extends Command
     protected $signature = 'ai:prune-rag-queries';
 
     #[Override]
-    protected $description = 'Delete the logged documentation questions older than the retention window <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Delete the logged documentation questions older than the retention window <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(RagQueryRetention $retention): int
     {

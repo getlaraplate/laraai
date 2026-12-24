@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Tools\ToolDefinition;
-use Modules\AI\Services\Tools\ToolResultGuard;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Tools\ToolDefinition;
+use Laraplate\AI\Services\Tools\ToolResultGuard;
 
 function guardedTool(string $name, array $result, ?string $entity = null, ?string $operation = null): ToolDefinition
 {

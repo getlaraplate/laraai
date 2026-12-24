@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\DocumentationAgent;
-use Modules\AI\Ai\Embeddings\EmbeddingsProviderFactory;
-use Modules\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
-use Modules\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
+use Laraplate\AI\Ai\Agents\DocumentationAgent;
+use Laraplate\AI\Ai\Embeddings\EmbeddingsProviderFactory;
+use Laraplate\AI\Ai\Embeddings\PrefixingEmbeddingsProvider;
+use Laraplate\AI\Tests\Stubs\Embeddings\RecordingEmbeddingsProvider;
 use NeuronAI\RAG\Document;
 
 const E5_MODEL = 'openai_compatible:intfloat/multilingual-e5-small';

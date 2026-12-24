@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Providers;
+namespace Laraplate\AI\Ai\Providers;
 
 use function ai_config_string;
 
 use InvalidArgumentException;
-use Modules\AI\Enums\AiModelFeature;
+use Laraplate\AI\Enums\AiModelFeature;
 
 /**
  * One provider and model, stored in Settings as `provider:model`, or `provider` alone for

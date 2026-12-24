@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Evaluation\Live;
+namespace Laraplate\AI\Services\Assistance\Evaluation\Live;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Ai\Runs\AgentRunStorage;
-use Modules\AI\Models\AssistantTurn;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
-use Modules\Core\Models\User;
+use Laraplate\AI\Ai\Runs\AgentRunStorage;
+use Laraplate\AI\Models\AssistantTurn;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Services\Assistance\Contracts\InAppAssistanceServiceInterface;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
+use Laraplate\Core\Models\User;
 use NeuronAI\Evaluation\Conversation\Trajectory;
 use Throwable;
 

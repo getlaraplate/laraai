@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Rag\Judge\JudgeAnswer;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudge;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Rag\Judge\JudgeAnswer;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudge;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\RAG\Document;
 use NeuronAI\Testing\FakeAIProvider;

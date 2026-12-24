@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Database\Seeders;
+namespace Laraplate\AI\Database\Seeders;
 
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Rag\FaqVectorStoreConfig;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Services\ModerationEntitySettings;
-use Modules\Core\Casts\SettingTypeEnum;
-use Modules\Core\Models\Setting;
-use Modules\Core\Overrides\Seeder;
-use Modules\Core\Seeding\SeedReconciler;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Rag\FaqVectorStoreConfig;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Services\ModerationEntitySettings;
+use Laraplate\Core\Casts\SettingTypeEnum;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Overrides\Seeder;
+use Laraplate\Core\Seeding\SeedReconciler;
 
 class AIDatabaseSeeder extends Seeder
 {

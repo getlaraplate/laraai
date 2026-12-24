@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Assistance\Scope\AssistantScope;
-use Modules\AI\Services\Assistance\Scope\DataAccess;
-use Modules\AI\Services\Assistance\Scope\DocScope;
+use Laraplate\AI\Services\Assistance\Scope\AssistantScope;
+use Laraplate\AI\Services\Assistance\Scope\DataAccess;
+use Laraplate\AI\Services\Assistance\Scope\DocScope;
 
 it('builds a module scope', function (): void {
     $scope = new AssistantScope('erp', DataAccess::Module, DocScope::Module);

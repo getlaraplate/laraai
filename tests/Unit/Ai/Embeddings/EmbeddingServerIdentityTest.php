@@ -8,10 +8,10 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Ai\Embeddings\EmbeddingServerIdentity;
-use Modules\AI\Ai\SelfHosted\SelfHostedServiceException;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Ai\Embeddings\EmbeddingServerIdentity;
+use Laraplate\AI\Ai\SelfHosted\SelfHostedServiceException;
 
 beforeEach(function (): void {
     Http::preventStrayRequests();

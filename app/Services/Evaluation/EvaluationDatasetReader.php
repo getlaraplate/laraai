@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Evaluation;
+namespace Laraplate\AI\Services\Evaluation;
 
 use InvalidArgumentException;
 use JsonException;

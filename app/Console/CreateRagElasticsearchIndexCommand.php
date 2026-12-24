@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use function ai_config_bool;
 
 use Illuminate\Console\Command;
-use Modules\AI\Ai\Rag\ElasticsearchRagVectorStore;
-use Modules\AI\Console\Concerns\ResolvesDocumentationProfiles;
-use Modules\Core\Services\ElasticsearchService;
+use Laraplate\AI\Ai\Rag\ElasticsearchRagVectorStore;
+use Laraplate\AI\Console\Concerns\ResolvesDocumentationProfiles;
+use Laraplate\Core\Services\ElasticsearchService;
 use Override;
 use Throwable;
 
@@ -23,7 +23,7 @@ final class CreateRagElasticsearchIndexCommand extends Command
                             {--force : Delete each index first, so its vector mapping takes the dimensions of the active embedding profile}';
 
     #[Override]
-    protected $description = 'Create or update the RAG index for documentation <fg=magenta>(✨ Modules\\AI)</fg=magenta>';
+    protected $description = 'Create or update the RAG index for documentation <fg=magenta>(✨ Laraplate\\AI)</fg=magenta>';
 
     public function handle(): int
     {

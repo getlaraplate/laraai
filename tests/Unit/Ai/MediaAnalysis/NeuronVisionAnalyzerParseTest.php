@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\Vision\NeuronVisionAnalyzer;
-use Modules\AI\Data\ImageAnalysisData;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\Vision\NeuronVisionAnalyzer;
+use Laraplate\AI\Data\ImageAnalysisData;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Chat\Messages\ContentBlocks\ImageContent;
 use NeuronAI\Testing\FakeAIProvider;

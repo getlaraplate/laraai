@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
-use Modules\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\Documentation\Chunking\MarkdownAwareSplitter;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
 use NeuronAI\RAG\Document;
 
 it('keeps a mermaid block atomic even when it exceeds maxWords', function (): void {

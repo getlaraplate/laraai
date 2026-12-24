@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use DateTimeInterface;
 use Illuminate\Bus\Queueable;
@@ -15,11 +15,11 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use JsonException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
 use Psr\Http\Client\ClientExceptionInterface;
 use Throwable;
 

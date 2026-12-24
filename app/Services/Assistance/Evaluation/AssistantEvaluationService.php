@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Evaluation;
+namespace Laraplate\AI\Services\Assistance\Evaluation;
 
 use Closure;
-use Modules\AI\Models\Message;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
-use Modules\AI\Services\Evaluation\EvaluationStatistics;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\Policies\AssistanceOutputPolicy;
+use Laraplate\AI\Services\Evaluation\EvaluationStatistics;
 use RuntimeException;
 use Throwable;
 

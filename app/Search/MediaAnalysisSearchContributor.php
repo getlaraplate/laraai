@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Search;
+namespace Laraplate\AI\Search;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\AI\Models\MediaAnalysis;
-use Modules\Core\Models\Media;
-use Modules\Core\Search\Contracts\ISearchableContributor;
-use Modules\Core\Search\Schema\FieldDefinition;
-use Modules\Core\Search\Schema\FieldType;
-use Modules\Core\Search\Schema\IndexType;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\Core\Models\Media;
+use Laraplate\Core\Search\Contracts\ISearchableContributor;
+use Laraplate\Core\Search\Schema\FieldDefinition;
+use Laraplate\Core\Search\Schema\FieldType;
+use Laraplate\Core\Search\Schema\IndexType;
 
 /**
  * Surfaces a media's AI analysis into its searchable document and vector (M4a),

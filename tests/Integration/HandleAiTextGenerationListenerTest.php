@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Listeners\HandleAiTextGenerationListener;
-use Modules\Core\Events\AiTextGenerationRequested;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Listeners\HandleAiTextGenerationListener;
+use Laraplate\Core\Events\AiTextGenerationRequested;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Testing\FakeAIProvider;
 

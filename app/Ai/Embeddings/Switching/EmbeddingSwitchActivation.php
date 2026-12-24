@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Jobs\DeleteRetiredEmbeddingsJob;
-use Modules\AI\Services\EmbeddingVectorSearchAvailability;
-use Modules\Core\Models\Setting;
-use Modules\Core\Search\Services\VectorSearchAvailability;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Jobs\DeleteRetiredEmbeddingsJob;
+use Laraplate\AI\Services\EmbeddingVectorSearchAvailability;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Search\Services\VectorSearchAvailability;
 use Throwable;
 
 /**

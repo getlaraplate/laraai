@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag\Judge;
+namespace Laraplate\AI\Ai\Rag\Judge;
 
-use Modules\AI\Ai\Providers\TokenUsage;
+use Laraplate\AI\Ai\Providers\TokenUsage;
 
 /**
  * What the relevance judge decided about one round of candidates.

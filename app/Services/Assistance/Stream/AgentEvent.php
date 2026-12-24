@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Stream;
+namespace Laraplate\AI\Services\Assistance\Stream;
 
-use Modules\AI\Services\Tools\ShowWidgetTool;
+use Laraplate\AI\Services\Tools\ShowWidgetTool;
 
 /**
  * The events of a run, in the vocabulary of AG-UI: every one is an array with its `type`. They carry

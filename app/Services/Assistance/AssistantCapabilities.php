@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance;
+namespace Laraplate\AI\Services\Assistance;
 
 use function ai_config_bool;
 
 use InvalidArgumentException;
-use Modules\AI\Ai\Providers\ProviderFactory;
-use Modules\AI\Data\WidgetObject;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\History\ConversationHistory;
-use Modules\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
-use Modules\AI\Services\Assistance\Widgets\WidgetObjectCollector;
-use Modules\Core\Services\Crud\Aggregate\AggregateLimits;
+use Laraplate\AI\Ai\Providers\ProviderFactory;
+use Laraplate\AI\Data\WidgetObject;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\History\ConversationHistory;
+use Laraplate\AI\Services\Assistance\Policies\AssistantPolicyCompiler;
+use Laraplate\AI\Services\Assistance\Widgets\WidgetObjectCollector;
+use Laraplate\Core\Services\Crud\Aggregate\AggregateLimits;
 
 /**
  * What the in-app assistant offers an instance, as a client may learn it before it shows any

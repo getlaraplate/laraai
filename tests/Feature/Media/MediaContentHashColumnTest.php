@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
-use Modules\AI\Enums\MediaAnalysisStatus;
-use Modules\AI\Models\MediaAnalysis;
-use Modules\Core\Models\Media;
+use Laraplate\AI\Enums\MediaAnalysisStatus;
+use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\Core\Models\Media;
 
 function hashedMedia(?string $json_hash, ?string $column_hash): Media
 {

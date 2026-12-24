@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Console;
+namespace Laraplate\AI\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
-use Modules\AI\Contracts\ITranslatableModelClassNames;
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\Translation\TranslationService;
-use Modules\Core\Helpers\LocaleContext;
+use Laraplate\AI\Contracts\ITranslatableModelClassNames;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\Translation\TranslationService;
+use Laraplate\Core\Helpers\LocaleContext;
 use Override;
 use Throwable;
 
@@ -31,7 +31,7 @@ final class TranslateContentCommand extends Command
      * The console command description.
      */
     #[Override]
-    protected $description = 'Translate content, categories, or tags to other locales <fg=magenta>(✨ Modules\AI)</fg=magenta>';
+    protected $description = 'Translate content, categories, or tags to other locales <fg=magenta>(✨ Laraplate\AI)</fg=magenta>';
 
     public function __construct(private readonly ITranslatableModelClassNames $translatable_model_class_names)
     {

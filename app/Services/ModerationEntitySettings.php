@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\Casts\SettingTypeEnum;
-use Modules\Core\Services\ModerationAdapterRegistry;
+use Laraplate\Core\Casts\SettingTypeEnum;
+use Laraplate\Core\Services\ModerationAdapterRegistry;
 
 /**
  * Per-entity switches for AI moderation, one boolean per model that has a registered

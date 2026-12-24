@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
-use Modules\AI\Data\UiProposal;
-use Modules\AI\Services\Assistance\Proposals\UiProposalCollector;
+use Laraplate\AI\Data\UiProposal;
+use Laraplate\AI\Services\Assistance\Proposals\UiProposalCollector;
 
 /**
  * Lets the model suggest a new state for a view the page declared proposable, such as the filters

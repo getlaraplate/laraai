@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag;
+namespace Laraplate\AI\Ai\Rag;
 
 use function ai_config_string;
 use function is_array;
@@ -17,9 +17,9 @@ use Elastic\Elasticsearch\Response\Elasticsearch;
 use Http\Promise\Promise;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
-use Modules\Core\Services\ElasticsearchService;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
+use Laraplate\Core\Services\ElasticsearchService;
 use NeuronAI\Exceptions\VectorStoreException;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Schema\DocumentSchema;

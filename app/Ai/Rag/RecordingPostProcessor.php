@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Rag;
+namespace Laraplate\AI\Ai\Rag;
 
 use NeuronAI\Chat\Messages\Message;
 use NeuronAI\RAG\Document;

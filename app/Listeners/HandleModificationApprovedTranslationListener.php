@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Listeners;
+namespace Laraplate\AI\Listeners;
 
-use Modules\AI\Jobs\TranslateModelJob;
-use Modules\AI\Services\TranslationGate;
-use Modules\Core\Events\ModificationApproved;
+use Laraplate\AI\Jobs\TranslateModelJob;
+use Laraplate\AI\Services\TranslationGate;
+use Laraplate\Core\Events\ModificationApproved;
 
 final readonly class HandleModificationApprovedTranslationListener
 {

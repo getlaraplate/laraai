@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Search;
+namespace Laraplate\AI\Search;
 
 use Illuminate\Contracts\Foundation\Application;
-use Modules\AI\Services\CrossEncoderService;
-use Modules\AI\Services\LlmQueryIntentParser;
-use Modules\AI\Services\SearchEmbedder;
-use Modules\AI\Services\SearchOrchestratorAgent;
-use Modules\Core\Search\Contracts\ISearchStrategyResolver;
-use Modules\Core\Search\DTOs\SearchStrategy;
-use Modules\Core\Search\Enums\SearchMode;
-use Modules\Core\Search\Services\CoreSearchStrategyResolver;
+use Laraplate\AI\Services\CrossEncoderService;
+use Laraplate\AI\Services\LlmQueryIntentParser;
+use Laraplate\AI\Services\SearchEmbedder;
+use Laraplate\AI\Services\SearchOrchestratorAgent;
+use Laraplate\Core\Search\Contracts\ISearchStrategyResolver;
+use Laraplate\Core\Search\DTOs\SearchStrategy;
+use Laraplate\Core\Search\Enums\SearchMode;
+use Laraplate\Core\Search\Services\CoreSearchStrategyResolver;
 use Override;
 use Throwable;
 

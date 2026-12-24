@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Writes;
+namespace Laraplate\AI\Services\Assistance\Writes;
 
 use Closure;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Enums\WriteProposalStatus;
-use Modules\AI\Models\AssistantTurn;
-use Modules\AI\Models\WriteProposal;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\WriteProposalStatus;
+use Laraplate\AI\Models\AssistantTurn;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\Core\Models\User;
 use Throwable;
 
 /**

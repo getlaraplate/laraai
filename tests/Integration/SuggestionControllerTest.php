@@ -5,11 +5,11 @@ declare(strict_types=1);
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Modules\AI\Http\Controllers\SuggestionController;
-use Modules\AI\Http\Requests\GenerateSuggestionRequest;
-use Modules\AI\Models\ContextualSuggestion;
-use Modules\AI\Services\ContextualSuggestionService;
-use Modules\Core\Models\User;
+use Laraplate\AI\Http\Controllers\SuggestionController;
+use Laraplate\AI\Http\Requests\GenerateSuggestionRequest;
+use Laraplate\AI\Models\ContextualSuggestion;
+use Laraplate\AI\Services\ContextualSuggestionService;
+use Laraplate\Core\Models\User;
 
 uses(Illuminate\Foundation\Testing\RefreshDatabase::class);
 

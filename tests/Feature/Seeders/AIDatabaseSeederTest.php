@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\Core\Models\Setting;
-use Modules\Core\Services\DatabaseConfigOverlay;
-use Modules\Core\Services\PerModelSettingResolver;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\Core\Models\Setting;
+use Laraplate\Core\Services\DatabaseConfigOverlay;
+use Laraplate\Core\Services\PerModelSettingResolver;
 
 it('seeds AI runtime settings stamped with the AI module', function (): void {
     $this->seed(AIDatabaseSeeder::class);

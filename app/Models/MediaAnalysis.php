@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Models;
+namespace Laraplate\AI\Models;
 
-use Modules\AI\Database\Factories\MediaAnalysisFactory;
-use Modules\AI\Enums\AITables;
-use Modules\AI\Enums\MediaAnalysisStatus;
-use Modules\Core\Overrides\Model;
+use Laraplate\AI\Database\Factories\MediaAnalysisFactory;
+use Laraplate\AI\Enums\AITables;
+use Laraplate\AI\Enums\MediaAnalysisStatus;
+use Laraplate\Core\Overrides\Model;
 use Override;
 
 /**

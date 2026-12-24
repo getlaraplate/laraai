@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\ApplicationContent;
+namespace Laraplate\AI\Tests\Stubs\ApplicationContent;
 
 use Illuminate\Database\Eloquent\Model;
-use Modules\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
-use Modules\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
-use Modules\Core\ApplicationContent\Data\ApplicationContentAuthorization;
-use Modules\Core\ApplicationContent\Data\ApplicationContentQuery;
-use Modules\Core\ApplicationContent\Data\ApplicationContentResult;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\Core\ApplicationContent\Contracts\ApplicationContentRetrievalProviderInterface;
+use Laraplate\Core\ApplicationContent\Contracts\ProvidesPermissionModel;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentAuthorization;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentQuery;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentResult;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 
 /**
- * Fake provider for {@see \Modules\AI\Console\EvaluateApplicationContentRetrievalStrategiesCommand}
+ * Fake provider for {@see \Laraplate\AI\Console\EvaluateApplicationContentRetrievalStrategiesCommand}
  * feature tests. Declares a permission model (per {@see ProvidesPermissionModel}) so the
  * command can resolve the {@see Model} instance it hands to the injected
- * {@see \Modules\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface}.
+ * {@see \Laraplate\AI\Services\ApplicationContent\Evaluation\Contracts\PerStrategyEngineRetrieverInterface}.
  * `retrieve()` is never called: the per-strategy evaluation service only calls the injected
  * retriever seam, not the provider.
  */

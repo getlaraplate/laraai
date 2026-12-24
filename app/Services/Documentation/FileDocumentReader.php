@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Documentation;
+namespace Laraplate\AI\Services\Documentation;
 
-use Modules\AI\Exceptions\UnknownDocumentAudienceException;
+use Laraplate\AI\Exceptions\UnknownDocumentAudienceException;
 use NeuronAI\RAG\Document;
 use NeuronAI\RAG\Schema\DocumentSchemaException;
 use Symfony\Component\Yaml\Exception\ParseException;

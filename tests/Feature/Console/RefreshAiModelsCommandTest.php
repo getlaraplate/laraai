@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\Core\Models\Setting;
 
 beforeEach(function (): void {
     foreach (['openai', 'anthropic', 'mistral'] as $provider) {

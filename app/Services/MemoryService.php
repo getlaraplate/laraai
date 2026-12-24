@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use function ai_config_bool;
 use function ai_config_int;
 
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Data\ExtractedFacts;
-use Modules\AI\Enums\AiModelFeature;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\ConversationSummary;
-use Modules\AI\Models\Message;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Data\ExtractedFacts;
+use Laraplate\AI\Enums\AiModelFeature;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\ConversationSummary;
+use Laraplate\AI\Models\Message;
 use NeuronAI\Chat\Messages\UserMessage;
 use Throwable;
 

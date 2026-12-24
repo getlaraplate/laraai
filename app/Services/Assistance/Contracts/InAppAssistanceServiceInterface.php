@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Contracts;
+namespace Laraplate\AI\Services\Assistance\Contracts;
 
 use Closure;
-use Modules\AI\Enums\AssistantMode;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\Message;
-use Modules\AI\Models\WriteProposal;
-use Modules\AI\Services\Assistance\Stream\RunProgress;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\AssistantMode;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\Message;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\AI\Services\Assistance\Stream\RunProgress;
+use Laraplate\Core\Models\User;
 
 interface InAppAssistanceServiceInterface
 {

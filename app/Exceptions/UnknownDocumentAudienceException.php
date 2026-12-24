@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Exceptions;
+namespace Laraplate\AI\Exceptions;
 
-use Modules\AI\Services\Documentation\DocumentationMetadata;
+use Laraplate\AI\Services\Documentation\DocumentationMetadata;
 use RuntimeException;
 
 /**

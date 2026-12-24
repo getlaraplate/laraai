@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,8 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  *
  * An empty or missing allowlist allows every module — the default, backward-
  * compatible behavior. When the allowlist is non-empty, only models whose owning
- * module (derived from the `Modules\{Name}\` namespace) appears in the list are
- * processed; models outside any module are excluded.
+ * module (the installed module whose declared namespace root holds the class, see
+ * `class_module()`) appears in the list are processed; models outside any module are excluded.
  */
 final class FeatureModuleGate
 {
@@ -38,10 +38,8 @@ final class FeatureModuleGate
 
     private static function moduleOf(Model $model): ?string
     {
-        if (preg_match('/^Modules\\\\([^\\\\]+)\\\\/', $model::class, $matches) === 1) {
-            return $matches[1];
-        }
+        $module = class_module($model);
 
-        return null;
+        return $module === 'App' ? null : $module;
     }
 }

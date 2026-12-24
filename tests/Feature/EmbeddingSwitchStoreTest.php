@@ -5,10 +5,10 @@ declare(strict_types=1);
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\Core\Models\Setting;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\Core\Models\Setting;
 
 it('reads idle before anything is written and persists through the managed setting', function (): void {
     $this->seed(AIDatabaseSeeder::class);

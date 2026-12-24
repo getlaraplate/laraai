@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Proposals;
+namespace Laraplate\AI\Services\Assistance\Proposals;
 
 use Illuminate\Support\Str;
 use JsonException;
-use Modules\AI\Data\UiProposal;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\PlainText;
+use Laraplate\AI\Data\UiProposal;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\PlainText;
 
 /**
  * Validates what a proposal tool receives from the model and keeps the proposals of one message.

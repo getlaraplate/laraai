@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Listeners\HandleBulkModelIndexingListener;
-use Modules\AI\Listeners\HandleModelIndexingListener;
-use Modules\AI\Listeners\HandleModelTranslationListener;
-use Modules\AI\Listeners\HandleTranslationReembeddingListener;
-use Modules\AI\Providers\EventServiceProvider;
-use Modules\Core\Events\AiTextGenerationRequested;
-use Modules\Core\Events\ModelRequiresIndexing;
-use Modules\Core\Events\ModelsRequireIndexing;
-use Modules\Core\Events\TranslatedModelSaved;
-use Modules\Core\Events\TranslationRequiresReembedding;
+use Laraplate\AI\Listeners\HandleBulkModelIndexingListener;
+use Laraplate\AI\Listeners\HandleModelIndexingListener;
+use Laraplate\AI\Listeners\HandleModelTranslationListener;
+use Laraplate\AI\Listeners\HandleTranslationReembeddingListener;
+use Laraplate\AI\Providers\EventServiceProvider;
+use Laraplate\Core\Events\AiTextGenerationRequested;
+use Laraplate\Core\Events\ModelRequiresIndexing;
+use Laraplate\Core\Events\ModelsRequireIndexing;
+use Laraplate\Core\Events\TranslatedModelSaved;
+use Laraplate\Core\Events\TranslationRequiresReembedding;
 
 it('has correct listen property mapping', function (): void {
     $provider = new EventServiceProvider(app());

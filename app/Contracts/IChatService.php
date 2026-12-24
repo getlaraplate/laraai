@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Contracts;
+namespace Laraplate\AI\Contracts;
 
-use Modules\AI\Models\Conversation;
-use Modules\Core\Models\User;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\Core\Models\User;
 
 /**
  * Conversation lifecycle used by HTTP controllers.

@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
 use Illuminate\Http\Request;
 use InvalidArgumentException;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\Core\Graph\Contracts\GraphToolGatewayInterface;
-use Modules\Core\Graph\Data\GraphExpandToolInput;
-use Modules\Core\Graph\Data\GraphSearchToolInput;
-use Modules\Core\Graph\Data\GraphStatsToolInput;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\Core\Graph\Contracts\GraphToolGatewayInterface;
+use Laraplate\Core\Graph\Data\GraphExpandToolInput;
+use Laraplate\Core\Graph\Data\GraphSearchToolInput;
+use Laraplate\Core\Graph\Data\GraphStatsToolInput;
 use Throwable;
 
 final readonly class GraphToolProvider implements ContextualToolProviderInterface

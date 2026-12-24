@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudge;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudgePostProcessor;
-use Modules\AI\Ai\Rag\Judge\RelevanceJudgeStage;
-use Modules\AI\Ai\Rag\Pipeline\DocumentationPipeline;
-use Modules\AI\Ai\Rag\Retrieval\ClosureRetrieval;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudge;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudgePostProcessor;
+use Laraplate\AI\Ai\Rag\Judge\RelevanceJudgeStage;
+use Laraplate\AI\Ai\Rag\Pipeline\DocumentationPipeline;
+use Laraplate\AI\Ai\Rag\Retrieval\ClosureRetrieval;
 use NeuronAI\Chat\Messages\AssistantMessage;
 use NeuronAI\Chat\Messages\UserMessage;
 use NeuronAI\RAG\Document;

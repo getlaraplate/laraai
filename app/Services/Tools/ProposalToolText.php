@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Tools;
+namespace Laraplate\AI\Services\Tools;
 
-use Modules\AI\Services\Assistance\Proposals\UiProposalCollector;
+use Laraplate\AI\Services\Assistance\Proposals\UiProposalCollector;
 
 /**
  * The words the two proposal tools share. The list of targets is client text: it is quoted as

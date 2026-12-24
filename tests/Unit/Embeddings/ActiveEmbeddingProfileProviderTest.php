@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Embeddings\ActiveEmbeddingProfileProvider;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\Core\Search\Contracts\IVectorProfileProvider;
-use Modules\Core\Search\DTOs\VectorProfile;
+use Laraplate\AI\Ai\Embeddings\ActiveEmbeddingProfileProvider;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\Core\Search\Contracts\IVectorProfileProvider;
+use Laraplate\Core\Search\DTOs\VectorProfile;
 
 beforeEach(function (): void {
     config()->set('ai.features.embeddings.enabled', true);

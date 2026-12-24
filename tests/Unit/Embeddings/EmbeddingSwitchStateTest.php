@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
 
 it('round-trips through JSON', function (): void {
     $state = new EmbeddingSwitchState(

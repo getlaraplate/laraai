@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\ApplicationContent;
+namespace Laraplate\AI\Services\ApplicationContent;
 
-use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
-use Modules\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
-use Modules\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
-use Modules\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
+use Laraplate\AI\Services\ApplicationContent\Data\ApplicationContentRequestContext;
+use Laraplate\AI\Services\ApplicationContent\Data\ApplicationContentRoutingDecision;
+use Laraplate\AI\Services\ApplicationContent\Enums\ApplicationContentRoutingStatus;
+use Laraplate\Core\ApplicationContent\Data\ApplicationContentSourceDescriptor;
 
 final readonly class ApplicationContentSourceRouter
 {

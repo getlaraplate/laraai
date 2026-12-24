@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\Embeddings\Switching;
+namespace Laraplate\AI\Ai\Embeddings\Switching;
 
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
-use Modules\AI\Ai\Embeddings\EmbeddingModelProfile;
-use Modules\AI\Contracts\IRagIndexRebuilder;
-use Modules\Core\Contracts\ISearchableModel;
-use Modules\Core\Models\ModelEmbedding;
-use Modules\Core\Search\Contracts\IProfileVectorIndex;
-use Modules\Core\Search\Contracts\IReportsVectorDimensions;
-use Modules\Core\Search\Contracts\ISearchEngine;
-use Modules\Core\Search\Support\VectorProfileContext;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelProfile;
+use Laraplate\AI\Contracts\IRagIndexRebuilder;
+use Laraplate\Core\Contracts\ISearchableModel;
+use Laraplate\Core\Models\ModelEmbedding;
+use Laraplate\Core\Search\Contracts\IProfileVectorIndex;
+use Laraplate\Core\Search\Contracts\IReportsVectorDimensions;
+use Laraplate\Core\Search\Contracts\ISearchEngine;
+use Laraplate\Core\Search\Support\VectorProfileContext;
 
 /**
  * The index work of an embedding model switch: every embeddable model's index is filled again with
@@ -49,7 +49,7 @@ final readonly class EmbeddingSwitchIndexes
 
     /**
      * The most records one chunk takes, whatever is configured: a chunk must fit in
-     * {@see \Modules\AI\Jobs\IndexDocumentsChunkJob::TIMEOUT_SECONDS}.
+     * {@see \Laraplate\AI\Jobs\IndexDocumentsChunkJob::TIMEOUT_SECONDS}.
      */
     public const int MAX_CHUNK_SIZE = 2000;
 
@@ -60,7 +60,7 @@ final readonly class EmbeddingSwitchIndexes
 
     /**
      * A documentation file is split into several pieces, each embedded: 20 files is a few hundred
-     * embeddings, well inside {@see \Modules\AI\Jobs\IndexDocumentsChunkJob::TIMEOUT_SECONDS}.
+     * embeddings, well inside {@see \Laraplate\AI\Jobs\IndexDocumentsChunkJob::TIMEOUT_SECONDS}.
      */
     public const int DEFAULT_RAG_CHUNK_SIZE = 20;
 

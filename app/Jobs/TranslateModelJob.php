@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use DateTimeInterface;
 use Exception;
@@ -14,13 +14,13 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\RateLimited;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Services\Translation\TranslationService;
-use Modules\Core\Contracts\ITranslatableModel;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Helpers\LocaleContext;
-use Modules\Core\Models\Concerns\HasTranslations;
-use Modules\Core\Search\Traits\Searchable;
-use Modules\Core\Versioning\Data\VersionSetOptions;
+use Laraplate\AI\Services\Translation\TranslationService;
+use Laraplate\Core\Contracts\ITranslatableModel;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Helpers\LocaleContext;
+use Laraplate\Core\Models\Concerns\HasTranslations;
+use Laraplate\Core\Search\Traits\Searchable;
+use Laraplate\Core\Versioning\Data\VersionSetOptions;
 use Throwable;
 
 final class TranslateModelJob implements ShouldQueue

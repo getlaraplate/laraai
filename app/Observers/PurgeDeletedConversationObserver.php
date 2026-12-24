@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Observers;
+namespace Laraplate\AI\Observers;
 
-use Modules\AI\Models\Conversation;
+use Laraplate\AI\Models\Conversation;
 
 /**
  * A conversation is soft deleted by default, which leaves in place everything it holds: its

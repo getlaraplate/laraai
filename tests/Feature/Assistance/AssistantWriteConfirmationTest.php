@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
-use Modules\AI\Enums\WriteProposalStatus;
-use Modules\AI\Models\Conversation;
-use Modules\AI\Models\WriteProposal;
-use Modules\Core\Models\DynamicEntity;
-use Modules\Core\Models\Permission;
-use Modules\Core\Models\Role;
-use Modules\Core\Support\PermissionName;
+use Laraplate\AI\Enums\WriteProposalStatus;
+use Laraplate\AI\Models\Conversation;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\Core\Models\DynamicEntity;
+use Laraplate\Core\Models\Permission;
+use Laraplate\Core\Models\Role;
+use Laraplate\Core\Support\PermissionName;
 
 uses(RefreshDatabase::class);
 

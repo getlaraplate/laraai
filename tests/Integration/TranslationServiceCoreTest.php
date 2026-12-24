@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Modules\AI\Services\Translation\TranslationService;
+use Laraplate\AI\Services\Translation\TranslationService;
 
 it('constructor initializes with deepl provider by default', function (): void {
     config()->set('ai.features.translation.model', 'deepl');
@@ -90,7 +90,7 @@ it('builds the AI translator on the translation choice', function (): void {
     $service = new TranslationService;
     $inner = (new ReflectionProperty($service, 'service'))->getValue($service);
 
-    expect($inner)->toBeInstanceOf(Modules\AI\Services\Translation\AiTranslationService::class)
+    expect($inner)->toBeInstanceOf(Laraplate\AI\Services\Translation\AiTranslationService::class)
         ->and((new ReflectionProperty($inner, 'provider'))->getValue($inner))->toBe('ollama')
         ->and((new ReflectionProperty($inner, 'model'))->getValue($inner))->toBe('phi3');
 });

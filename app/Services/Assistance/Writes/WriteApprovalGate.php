@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Writes;
+namespace Laraplate\AI\Services\Assistance\Writes;
 
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Ai\Agents\ChatAgent;
-use Modules\AI\Models\WriteProposal;
-use Modules\AI\Services\Tools\ToolDefinition;
+use Laraplate\AI\Ai\Agents\ChatAgent;
+use Laraplate\AI\Models\WriteProposal;
+use Laraplate\AI\Services\Tools\ToolDefinition;
 use NeuronAI\Agent\AgentState;
 use NeuronAI\Agent\Interrupt\ApprovalRequest;
 use Throwable;

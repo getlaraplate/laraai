@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
-use Modules\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
-use Modules\AI\Ai\Embeddings\EmbeddingModelRegistry;
-use Modules\AI\Contracts\IEmbeddingService;
-use Modules\AI\Jobs\GenerateEmbeddingsJob;
-use Modules\AI\Services\ModelEmbeddingSynchronizer;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\Core\Events\ModelPreProcessingCompleted;
-use Modules\Core\Models\ModelEmbedding;
+use Laraplate\AI\Ai\Embeddings\EmbeddingDimensionMismatch;
+use Laraplate\AI\Ai\Embeddings\EmbeddingModelRegistry;
+use Laraplate\AI\Contracts\IEmbeddingService;
+use Laraplate\AI\Jobs\GenerateEmbeddingsJob;
+use Laraplate\AI\Services\ModelEmbeddingSynchronizer;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\Core\Models\ModelEmbedding;
 use NeuronAI\RAG\Document;
 
 const PROFILE_ACTIVE = 'openai_compatible:intfloat/multilingual-e5-small';

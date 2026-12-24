@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Tests\Stubs\Documentation;
+namespace Laraplate\AI\Tests\Stubs\Documentation;
 
 use Closure;
-use Modules\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
-use Modules\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
-use Modules\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
-use Modules\AI\Services\Documentation\PermissionRequirementPatterns;
+use Laraplate\AI\Ai\Rag\Retrieval\DeveloperDocumentationRetrieval;
+use Laraplate\AI\Ai\Rag\Retrieval\DocumentationRetrievalContext;
+use Laraplate\AI\Ai\Rag\Retrieval\InAppDocumentationRetrieval;
+use Laraplate\AI\Services\Documentation\PermissionRequirementPatterns;
 use NeuronAI\RAG\Document;
 
 final class FakeDocumentationSearch
@@ -150,7 +150,7 @@ final class FakeDocumentationSearch
             return false;
         }
 
-        if ($context->docScope === \Modules\AI\Services\Assistance\Scope\DocScope::Module && $context->moduleKey !== null) {
+        if ($context->docScope === \Laraplate\AI\Services\Assistance\Scope\DocScope::Module && $context->moduleKey !== null) {
             $module = $metadata['module'] ?? null;
             $crossCutting = ($metadata['cross_cutting_user'] ?? false) === true;
 

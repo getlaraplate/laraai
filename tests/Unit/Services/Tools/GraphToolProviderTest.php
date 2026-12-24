@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use Illuminate\Http\Request;
-use Modules\AI\Enums\AssistantProfile;
-use Modules\AI\Enums\AssistantTenantScope;
-use Modules\AI\Services\Assistance\AssistantAccessContext;
-use Modules\AI\Services\Tools\CompositeContextualToolProvider;
-use Modules\AI\Services\Tools\ContextualToolProviderInterface;
-use Modules\AI\Services\Tools\GraphToolProvider;
-use Modules\AI\Services\Tools\ToolRegistry;
-use Modules\Core\Graph\Contracts\GraphToolGatewayInterface;
-use Modules\Core\Graph\Data\GraphSearchToolInput;
-use Modules\Core\Models\User;
+use Laraplate\AI\Enums\AssistantProfile;
+use Laraplate\AI\Enums\AssistantTenantScope;
+use Laraplate\AI\Services\Assistance\AssistantAccessContext;
+use Laraplate\AI\Services\Tools\CompositeContextualToolProvider;
+use Laraplate\AI\Services\Tools\ContextualToolProviderInterface;
+use Laraplate\AI\Services\Tools\GraphToolProvider;
+use Laraplate\AI\Services\Tools\ToolRegistry;
+use Laraplate\Core\Graph\Contracts\GraphToolGatewayInterface;
+use Laraplate\Core\Graph\Data\GraphSearchToolInput;
+use Laraplate\Core\Models\User;
 
 function graphToolAccessContext(AssistantProfile $profile = AssistantProfile::InAppAssistance): AssistantAccessContext
 {

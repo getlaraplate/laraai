@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchCorpus;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchIndexes;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
-use Modules\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
-use Modules\AI\Database\Seeders\AIDatabaseSeeder;
-use Modules\AI\Jobs\IndexDocumentsChunkJob;
-use Modules\AI\Jobs\SwitchEmbeddingModelJob;
-use Modules\AI\Tests\Stubs\EmbeddableTestModel;
-use Modules\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
-use Modules\Core\Events\ModelPreProcessingCompleted;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchCorpus;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchIndexes;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchOrchestrator;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchState;
+use Laraplate\AI\Ai\Embeddings\Switching\EmbeddingSwitchStore;
+use Laraplate\AI\Database\Seeders\AIDatabaseSeeder;
+use Laraplate\AI\Jobs\IndexDocumentsChunkJob;
+use Laraplate\AI\Jobs\SwitchEmbeddingModelJob;
+use Laraplate\AI\Tests\Stubs\EmbeddableTestModel;
+use Laraplate\AI\Tests\Stubs\EmbeddingSwitchHarness as Harness;
+use Laraplate\Core\Events\ModelPreProcessingCompleted;
 
 beforeEach(function (): void {
     Event::fake([ModelPreProcessingCompleted::class]);

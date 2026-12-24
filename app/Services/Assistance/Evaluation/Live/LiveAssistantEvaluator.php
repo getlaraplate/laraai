@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services\Assistance\Evaluation\Live;
+namespace Laraplate\AI\Services\Assistance\Evaluation\Live;
 
 use Closure;
-use Modules\AI\Services\Assistance\AssistanceGuardrailPipeline;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
-use Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
+use Laraplate\AI\Services\Assistance\AssistanceGuardrailPipeline;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationCase;
+use Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationDataset;
 use NeuronAI\Evaluation\BaseEvaluator;
 use NeuronAI\Evaluation\Contracts\DatasetInterface;
 use NeuronAI\Evaluation\Dataset\ArrayDataset;
@@ -16,7 +16,7 @@ use RuntimeException;
 
 /**
  * Level 2 of the assistant evaluation: the cases of an assistant dataset against the live model, on Neuron's
- * evaluation runner. Level 1 ({@see \Modules\AI\Services\Assistance\Evaluation\AssistantEvaluationService})
+ * evaluation runner. Level 1 ({@see \Laraplate\AI\Services\Assistance\Evaluation\AssistantEvaluationService})
  * scripts the model to check the plumbing; this one lets the configured model answer and checks what it did.
  *
  * Every case is a Neuron dataset item; `run()` asks the assistant through `$runner`, and `evaluate()` records

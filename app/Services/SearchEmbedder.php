@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Services;
+namespace Laraplate\AI\Services;
 
-use Modules\Core\Search\Contracts\ITextEmbedder;
+use Laraplate\Core\Search\Contracts\ITextEmbedder;
 
 /**
  * Bridge between the search pipeline and the AI module's EmbeddingService.

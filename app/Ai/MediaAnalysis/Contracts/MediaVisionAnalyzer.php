@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Ai\MediaAnalysis\Contracts;
+namespace Laraplate\AI\Ai\MediaAnalysis\Contracts;
 
-use Modules\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
-use Modules\AI\Ai\MediaAnalysis\MediaVisionResult;
+use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisModelProfile;
+use Laraplate\AI\Ai\MediaAnalysis\MediaVisionResult;
 
 /**
  * Vision analysis of an image file (M6, M20). Implementations call a vision model

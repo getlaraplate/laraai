@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\AI\Jobs;
+namespace Laraplate\AI\Jobs;
 
 use function ai_config_bool;
 use function ai_config_float;
@@ -14,16 +14,16 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Modules\AI\Data\ModerationResult;
-use Modules\AI\Enums\ModerationApprovalMode;
-use Modules\AI\Enums\ModerationVerdict;
-use Modules\AI\Services\ModerationService;
-use Modules\AI\Services\ModerationSystemUser;
-use Modules\Core\Events\ModificationPreProcessingCompleted;
-use Modules\Core\Models\Modification;
-use Modules\Core\Models\User;
-use Modules\Core\Services\ModerationAdapterRegistry;
-use Modules\Core\Services\ModificationVoteService;
+use Laraplate\AI\Data\ModerationResult;
+use Laraplate\AI\Enums\ModerationApprovalMode;
+use Laraplate\AI\Enums\ModerationVerdict;
+use Laraplate\AI\Services\ModerationService;
+use Laraplate\AI\Services\ModerationSystemUser;
+use Laraplate\Core\Events\ModificationPreProcessingCompleted;
+use Laraplate\Core\Models\Modification;
+use Laraplate\Core\Models\User;
+use Laraplate\Core\Services\ModerationAdapterRegistry;
+use Laraplate\Core\Services\ModificationVoteService;
 use Throwable;
 
 final class ApproveModificationJob implements ShouldQueue
