@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [5.0.0] - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- *(ai)* Describe the feature module allowlist by the resolved module
+- *(ai)* Find documentation and the AI vendor in the vendor layout
+- *(ai)* Declare laravel/prompts, which its commands import (bootstrap Task 13, final review)
+
+### 💼 Other
+
+- *(ai)* Declare dependencies and the library type
+- *(ai)* Declare the packages AI uses directly
+- Require the new majors of the Laraplate modules
+
+### 🚜 Refactor
+
+- *(core)* Derive module classes through the namespace resolver
+- [**breaking**] Move the module namespace to Laraplate\AI
+
+### 📚 Documentation
+
+- *(ai)* Drop the module installer instructions
+- *(ai)* Document installing into an application
+- Say the install enables the module in the modules table too (bootstrap global review, DOCS-I7)
+
+### 🧪 Testing
+
+- *(ai)* Derive the native modules of the path test from Core's suggest (bootstrap Task 4, follow-up)
+
 ## [4.0.1] - 2026-12-14
 
 ### 🧪 Testing
