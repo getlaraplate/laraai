@@ -9,8 +9,11 @@ use Laraplate\AI\Jobs\AnalyzeMediaJob;
 use Laraplate\AI\Models\MediaAnalysis;
 use Laraplate\Core\Filament\Resources\Media\Pages\ViewMedia;
 use Laraplate\Core\Models\Media;
+use Laraplate\Core\Models\Permission;
 use Laraplate\Core\Models\Role;
 use Laraplate\Core\Models\User;
+use Laraplate\Core\Support\PermissionName;
+use Laraplate\Core\Tests\Support\BackofficeBrowser;
 use Livewire\Livewire;
 
 function aiPanelUser(): User
@@ -99,4 +102,28 @@ it('hides the AI panel and action when the switch is off', function (): void {
         ->assertOk()
         ->assertDontSee('the enduring idea')
         ->assertActionDoesNotExist('reanalyzeMedia');
+});
+
+it('offers the new analysis to who may update the record the media belongs to', function (): void {
+    config()->set('ai.features.media_analysis.enabled', true);
+    $media = claimedMediaWithAnalysis();
+    $owner = User::factory()->create();
+    $media->forceFill(['model_type' => $owner->getMorphClass(), 'model_id' => $owner->getKey()])->saveQuietly();
+    Permission::findOrCreate(PermissionName::forClass(User::class, 'select'), 'web');
+    $user = BackofficeBrowser::signIn($media, 'select', 'update');
+
+    Livewire::test(ViewMedia::class, ['record' => $media->getKey()])->assertOk()->assertActionHidden('reanalyzeMedia');
+    BackofficeBrowser::grant($user, PermissionName::forClass(User::class, 'update'));
+    Livewire::test(ViewMedia::class, ['record' => $media->getKey()])->assertOk()->assertActionVisible('reanalyzeMedia');
+});
+
+it('asks the permission of the media itself when nothing owns it', function (): void {
+    config()->set('ai.features.media_analysis.enabled', true);
+    $media = claimedMediaWithAnalysis();
+    $media->forceFill(['model_id' => 999_999])->saveQuietly();
+    $user = BackofficeBrowser::signIn($media, 'select');
+
+    Livewire::test(ViewMedia::class, ['record' => $media->getKey()])->assertOk()->assertActionHidden('reanalyzeMedia');
+    BackofficeBrowser::grant($user, PermissionName::forClass(Media::class, 'update'));
+    Livewire::test(ViewMedia::class, ['record' => $media->getKey()])->assertOk()->assertActionVisible('reanalyzeMedia');
 });

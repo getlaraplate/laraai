@@ -13,7 +13,10 @@ use Illuminate\Database\Eloquent\Model;
 use Laraplate\AI\Ai\MediaAnalysis\MediaAnalysisGate;
 use Laraplate\AI\Jobs\AnalyzeMediaJob;
 use Laraplate\AI\Models\MediaAnalysis;
+use Laraplate\Core\Authorization\ResolvingAuthorization;
+use Laraplate\Core\Casts\ActionEnum;
 use Laraplate\Core\Filament\Contracts\IResourceSchemaContributor;
+use Laraplate\Core\Filament\Support\PanelAbilities;
 use Laraplate\Core\Models\Media;
 
 /**
@@ -99,6 +102,7 @@ final readonly class MediaAnalysisSchemaContributor implements IResourceSchemaCo
                 ->label(__('ai.actions.reanalyze'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->requiresConfirmation()
+                ->authorize(static fn (): bool => PanelAbilities::may(ActionEnum::Update, self::governing($record)))
                 ->modalDescription(__('ai.messages.reanalyzeDescription'))
                 ->action(static function () use ($record): void {
                     dispatch(new AnalyzeMediaJob($record));
@@ -109,6 +113,15 @@ final readonly class MediaAnalysisSchemaContributor implements IResourceSchemaCo
                         ->send();
                 }),
         ];
+    }
+
+    /**
+     * The record whose permission governs the media: its owner, or the media itself when nothing owns it. Read to
+     * answer, so it does not ask whether who is signed in may read it.
+     */
+    private static function governing(Media $media): Model
+    {
+        return ResolvingAuthorization::resolve(static fn (): Model => $media->model ?? $media);
     }
 
     private function analysisFor(Media $media): ?MediaAnalysis
