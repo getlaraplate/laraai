@@ -34,4 +34,5 @@ analysis is deleted too.
 
 On a media's view (in the media gallery, or on its content or ticket) an "AI analysis" panel shows the
 idea, intent, entities and any transcript or extracted text, with a "Re-analyze" button to run the
-analysis again. The panel and the button appear only while media analysis is switched on.
+analysis again. The panel and the button appear only while media analysis is switched on, and the button only
+to who may edit the record the media belongs to.

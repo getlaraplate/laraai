@@ -65,7 +65,9 @@ only while the master switch is on:
 
 - a read-only "AI analysis" infolist section (idea/intent/entities/transcript/OCR/status plus the
   provenance of AI-generated fields), looked up by the media's `content_hash`;
-- a "Re-analyze" record action that re-dispatches `AnalyzeMediaJob` for the media.
+- a "Re-analyze" record action that re-dispatches `AnalyzeMediaJob` for the media. It asks `update` on the record
+  that owns the media, as its curation does, or on the media when it has no owner
+  (`PanelAbilities`, in the Core with the permissions of the backoffice).
 
 Both are consumed by the Core `MediaResource` gallery view (`Modules/Core/docs/rag/MODULE.md`, "Media
 gallery and curation"); when the switch is off, neither appears.
